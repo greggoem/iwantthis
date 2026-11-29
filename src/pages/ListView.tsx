@@ -47,7 +47,7 @@ export default function ListView() {
   const [editClaim, setEditClaim] = useState<Item | null>(null)
   const [ggSeed, setGgSeed] = useState<GGSeed | null>(null)
   // Après un achat : inviter à créer (ou partager) sa propre liste — moteur de bouche-à-oreille
-  const [nudge, setNudge] = useState<{ title: string; empty: boolean } | null>(null)
+  const [nudge, setNudge] = useState<{ title: string; empty: boolean; sees: boolean } | null>(null)
   const [prefs, setPrefs, cycleSort] = useViewPrefs()
 
   const load = useCallback(async () => {
@@ -115,7 +115,13 @@ export default function ListView() {
       const { count } = await supabase.from('items').select('id', { count: 'exact', head: true }).eq('list_id', (mine as { id: string }).id)
       empty = !count
     }
-    setNudge({ title: claimed?.title ?? '', empty })
+    // la personne voit-elle déjà ma liste ? (nous sommes dans un même événement : elle voit ma liste)
+    let sees = false
+    if (mine && !list?.child_name && list?.owner_id) {
+      const { count } = await supabase.from('event_members').select('event_id', { count: 'exact', head: true }).eq('user_id', list.owner_id)
+      sees = Boolean(count)
+    }
+    setNudge({ title: claimed?.title ?? '', empty, sees })
   }
 
   /** Copie l'idée d'un proche dans MA liste (titre, lien, détails, prix, image) */
@@ -202,6 +208,7 @@ export default function ListView() {
         kid={Boolean(group)}
         dim={obsolete}
         highlight={Boolean(c)}
+        ribbon={c && !gg && c.bought === false ? (mine ? 'À acheter' : 'Réservé') : 'Acheté'}
         status={gg
           ? <span className="chip chip-ok"><Icon name="users" size={13} /><span className="ell">Cadeau commun</span></span>
           : mine && c.bought === false
@@ -287,14 +294,14 @@ export default function ListView() {
           <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-start', gap: '.5rem' }}>
             <div className="stack" style={{ gap: '.35rem' }}>
               <strong>{nudge.title ? `C'est noté pour « ${nudge.title} ».` : `C'est noté.`} {myKid || keeper ? '' : `${owner} n'en saura rien.`}</strong>
-              {nudge.empty
+              {!nudge.empty && nudge.sees ? null : nudge.empty
                 ? <span>Et vous, qu'est-ce qui vous ferait plaisir ? Créez votre liste en une minute : vos proches éviteront eux aussi les doublons.</span>
                 : <span>Votre liste est prête : partagez-la à {myKid || keeper ? 'vos proches' : owner}, pour que la surprise marche dans les deux sens.</span>}
-              <div className="row" style={{ gap: '.5rem' }}>
+              {!(!nudge.empty && nudge.sees) && <div className="row" style={{ gap: '.5rem' }}>
                 {nudge.empty
                   ? <Link className="btn btn-primary btn-sm" to="/?add=1">Ajouter ma première envie</Link>
                   : <Link className="btn btn-primary btn-sm" to="/">Partager ma liste</Link>}
-              </div>
+              </div>}
             </div>
             <IconButton icon="x" label="Fermer" onClick={() => setNudge(null)} />
           </div>

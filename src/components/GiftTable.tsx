@@ -150,6 +150,7 @@ export interface GiftProps {
   actions?: ReactNode
   children?: ReactNode          // zone dépliée (ex. choix de l'occasion)
   highlight?: boolean
+  ribbon?: string               // texte du bandeau quand highlight (« Acheté » par défaut)
 }
 
 export function GiftRow({ item, status, actions, children, highlight, kid, dim }: GiftProps) {
@@ -195,10 +196,10 @@ function Clamp({ text, as = 'strong', className = '', wrap }: { text: string; as
   )
 }
 
-export function GiftCard({ item, status, actions, children, highlight, dim }: GiftProps) {
+export function GiftCard({ item, status, actions, children, highlight, dim, ribbon = 'Acheté' }: GiftProps) {
   return (
     <article className={`gcard ${highlight ? 'is-claimed' : ''} ${dim ? 'dim' : ''}`}>
-      <ItemAnchor url={item.url} className="gcard-img"><Pic src={item.image_url} alt={item.title} />{highlight && <span className="claimed-ribbon"><Icon name="check" size={14} /> Acheté</span>}{item.is_favorite && <span className="fav-ribbon"><Icon name="star" size={13} /> Favori</span>}</ItemAnchor>
+      <ItemAnchor url={item.url} className="gcard-img"><Pic src={item.image_url} alt={item.title} />{highlight && <span className={`claimed-ribbon${ribbon === 'Acheté' ? '' : ' todo'}`}><Icon name={ribbon === 'Acheté' ? 'check' : 'clock'} size={14} /> {ribbon}</span>}{item.is_favorite && <span className="fav-ribbon"><Icon name="star" size={13} /> Favori</span>}</ItemAnchor>
       <div className="gcard-body">
         <Clamp text={item.title} wrap={el => <ItemAnchor url={item.url} className="title-link">{item.is_favorite && <span className="fav-star" title="Favori"><Icon name="star" size={15} /></span>}{el}</ItemAnchor>} />
         {item.details && <Clamp as="p" className="small g-details" text={item.details} />}

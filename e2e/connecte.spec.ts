@@ -101,7 +101,7 @@ test('partage : B voit la liste de A, achète, et A ne voit pas l\'achat (surpri
   await expect(row.getByText('Vous · à acheter')).toBeVisible()
   // Invitation à créer / partager sa propre liste après l'achat
   await expect(pageB.getByTestId('apres-achat')).toBeVisible()
-  await expect(pageB.getByTestId('apres-achat').getByRole('link', { name: /Ajouter ma première envie|Partager ma liste/ })).toBeVisible()
+  await expect(pageB.getByTestId('apres-achat')).toContainText("C'est noté")
   await capture(pageB, info, 'liste-du-proche-apres-achat')
   // puis « C'est acheté » (l'envie a un prix : pas de question)
   await row.getByRole('button', { name: "C'est acheté" }).click()

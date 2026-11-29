@@ -99,7 +99,7 @@ test('partage : B voit la liste de A, achète, et A ne voit pas l\'achat (surpri
   // pas de date de remise par défaut sans événement à venir : on en choisit une
   if (!(await pageB.getByRole('button', { name: 'Confirmer' }).isEnabled())) {
     await pageB.getByLabel('Autre date de remise').check()
-    await pageB.getByLabel('Date de remise').fill(new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10))
+    await pageB.getByLabel('Date de remise', { exact: true }).fill(new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10))
   }
   await capture(pageB, info, 'achat-choix-date')
   await pageB.getByRole('button', { name: 'Confirmer' }).click()

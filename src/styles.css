@@ -1267,3 +1267,7 @@ button.ev-add:hover { color: var(--ink); border-color: var(--ink-3, #999); }
 .claimed-ribbon.todo { background: #fff3d6; color: #8a5a00; }
 .gifts-list .gl-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .15rem; }
 .gifts-list .gl-main .gl-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.kpi-now { font-size: .85rem; font-weight: 600; color: var(--ink-2); letter-spacing: 0; }
+.kpi-up { color: var(--ok); font-weight: 600; }
+.kpi-down { color: #b45309; font-weight: 600; }
+.kpi-total { font-size: .78rem; color: var(--muted); }

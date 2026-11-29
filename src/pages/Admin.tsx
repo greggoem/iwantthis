@@ -50,12 +50,20 @@ const sum = (a: number[]) => a.reduce((x, y) => x + y, 0)
 const UNIT_TXT: Record<Unit, string> = { day: '30 derniers jours', week: '16 dernières semaines', month: '12 derniers mois' }
 const PER: Record<Unit, string> = { day: 'par jour', week: 'par semaine', month: 'par mois' }
 
-function Kpi({ label, value, added, spark }: { label: string; value: number; added: number; spark: number[] }) {
+const SPAN_TXT: Record<Unit, string> = { day: '30 jours', week: '16 semaines', month: '12 mois' }
+const NOW_TXT: Record<Unit, [string, string]> = { day: ["aujourd'hui", 'hier'], week: ['cette semaine', 'semaine passée'], month: ['ce mois-ci', 'mois passé'] }
+
+/** Chiffre clé : nouveaux de la période en cours (jour, semaine ou mois), comparés à la précédente, puis le total */
+function Kpi({ label, value, news, unit, spark }: { label: string; value: number; news: number[]; unit: Unit; spark: number[] }) {
+  const cur = news[news.length - 1] ?? 0, prev = news[news.length - 2] ?? 0
+  const [now, before] = NOW_TXT[unit]
+  const diff = cur - prev
   return (
     <div className="kpi">
       <span className="kpi-label">{label}</span>
-      <span className="kpi-value">{value}</span>
-      <span className="kpi-delta">{added > 0 ? `+${added}` : '0'} sur la période</span>
+      <span className="kpi-value">{cur > 0 ? `+${cur}` : '0'} <span className="kpi-now">{now}</span></span>
+      <span className="kpi-delta">{before} : {prev}{diff !== 0 && <span className={diff > 0 ? 'kpi-up' : 'kpi-down'}> ({diff > 0 ? '+' : ''}{diff})</span>}</span>
+      <span className="kpi-total">{value} au total · +{sum(news)} sur {SPAN_TXT[unit]}</span>
       <Sparkline values={spark} />
     </div>
   )
@@ -104,11 +112,11 @@ function StatsTab({ onDenied }: { onDenied: () => void }) {
       <Notice>{err}</Notice>
 
       <div className="kpis">
-        <Kpi label="Inscrits" value={u.total} added={sum(S.users.new)} spark={cumul(S.users)} />
-        <Kpi label="Listes" value={s.lists.total} added={sum(S.lists.new)} spark={cumul(S.lists)} />
-        <Kpi label="Envies" value={s.items.total} added={sum(S.items.new)} spark={cumul(S.items)} />
-        <Kpi label="Achats" value={s.claims.total} added={sum(S.claims.new)} spark={cumul(S.claims)} />
-        <Kpi label="Événements" value={s.events.total} added={sum(S.events.new)} spark={cumul(S.events)} />
+        <Kpi label="Inscrits" value={u.total} news={S.users.new} unit={unit} spark={cumul(S.users)} />
+        <Kpi label="Listes" value={s.lists.total} news={S.lists.new} unit={unit} spark={cumul(S.lists)} />
+        <Kpi label="Envies" value={s.items.total} news={S.items.new} unit={unit} spark={cumul(S.items)} />
+        <Kpi label="Achats" value={s.claims.total} news={S.claims.new} unit={unit} spark={cumul(S.claims)} />
+        <Kpi label="Événements" value={s.events.total} news={S.events.new} unit={unit} spark={cumul(S.events)} />
       </div>
 
       <div className="dash-grid">

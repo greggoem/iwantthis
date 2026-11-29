@@ -790,8 +790,10 @@ export default function MyList() {
                 {fresh.map(it => (
                   <li key={it.id}>
                     <Thumb src={it.image_url} alt={it.title} />
-                    <span className="gl-title">{it.title}</span>
-                    <span className="chip chip-ok"><Icon name="gift" size={13} /><span className="ell">{claims[it.id].claimed_by_name}</span></span>
+                    <div className="gl-main">
+                      <span className="gl-title">{it.title}</span>
+                      <span><span className="chip chip-ok"><Icon name="gift" size={13} /><span className="ell">offert par {claims[it.id].claimed_by_name}</span></span></span>
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -862,8 +864,10 @@ export default function MyList() {
             {archive.map(it => (
               <li key={it.id}>
                 <Thumb src={it.image_url} alt={it.title} />
-                <span className="gl-title">{it.title}</span>
-                <span className="muted small">offert par {claims[it.id].claimed_by_name} · {formatDateShort(claims[it.id].reveal_on)}</span>
+                <div className="gl-main">
+                  <span className="gl-title">{it.title}</span>
+                  <span className="muted small">offert par {claims[it.id].claimed_by_name} · {formatDateShort(claims[it.id].reveal_on)}</span>
+                </div>
               </li>
             ))}
           </ul>

@@ -36,7 +36,7 @@ export default function ListView() {
   const [err, setErr] = useState('')
   const [claimingId, setClaimingId] = useState<string | null>(null)
   const [choice, setChoice] = useState('custom')
-  const [customDate, setCustomDate] = useState(todayISO())
+  const [customDate, setCustomDate] = useState('')
   const discreet = false   // option « discret » mise en pause (la base la gère toujours)
   const [stage, setStage] = useState<'later' | 'done'>('later')   // « Je vais l'acheter » ou « Déjà acheté »
   const [paid, setPaid] = useState('')                             // prix payé, facultatif, si l'envie n'a pas de prix
@@ -84,9 +84,11 @@ export default function ListView() {
 
   const startClaim = (itemId: string) => {
     setClaimingId(itemId)
+    // pas de date par défaut : sans événement à venir, la personne choisit elle-même la date de remise
+    // (sinon un cadeau acheté aujourd'hui serait dévoilé dès demain)
     const upcoming = events.find(e => e.event_date >= todayISO())
-    setChoice(upcoming ? upcoming.id : events[0]?.id ?? 'custom')
-    setCustomDate(todayISO())
+    setChoice(upcoming ? upcoming.id : 'custom')
+    setCustomDate('')
     setStage('later'); setPaid('')
   }
 
@@ -244,7 +246,7 @@ export default function ListView() {
             )}
             {stage === 'later' && <p className="small muted" style={{ margin: 0 }}>Personne d'autre ne pourra plus la prendre. Vous la retrouverez dans « À offrir », et on vous rappellera de l'acheter avant la date de remise.</p>}
             <strong className="small">Pour quelle occasion ?</strong>
-            {events.map(e => (
+            {events.filter(e => e.event_date >= todayISO()).map(e => (
               <label key={e.id} className="radio">
                 <input type="radio" name="occ" checked={choice === e.id} onChange={() => setChoice(e.id)} />
                 {e.name} <span className="muted">· {formatDateShort(e.event_date)}</span>
@@ -255,14 +257,15 @@ export default function ListView() {
               Autre date de remise
             </label>
             {choice === 'custom' && (
-              <input type="date" value={customDate} min={todayISO()} onChange={e => setCustomDate(e.target.value)} />
+              <input type="date" value={customDate} min={todayISO()} onChange={e => setCustomDate(e.target.value)} aria-label="Date de remise" />
             )}
+            {revealDate && revealDate <= todayISO() && <p className="small" style={{ margin: 0, color: '#b45309' }}>Attention : avec une remise aujourd'hui, {myKid || keeper ? 'le cadeau' : owner} {myKid || keeper ? 'apparaîtra comme reçu' : 'verra ce cadeau'} dès demain.</p>}
             <p className="small muted">
-              {myKid ? `Vos proches verront que c'est acheté ; remise prévue le ${revealDate ? formatDateShort(revealDate) : '…'}.` : keeper ? `${keeper} verra votre achat (pour éviter les doublons) ; remise prévue le ${revealDate ? formatDateShort(revealDate) : '…'}.` : `${owner} ne verra l'achat qu'à partir du lendemain du ${revealDate ? formatDateShort(revealDate) : '…'}.`}
+              {!revealDate ? 'Indiquez la date à laquelle vous offrirez ce cadeau : la personne ne le verra qu\'à partir du lendemain.' : myKid ? `Vos proches verront que c'est acheté ; remise prévue le ${revealDate ? formatDateShort(revealDate) : '…'}.` : keeper ? `${keeper} verra votre achat (pour éviter les doublons) ; remise prévue le ${revealDate ? formatDateShort(revealDate) : '…'}.` : `${owner} ne verra l'achat qu'à partir du lendemain du ${revealDate ? formatDateShort(revealDate) : '…'}.`}
               {group?.pick_one && ' Les autres options du groupe seront alors marquées « plus nécessaire ».'}
             </p>
             <div className="row">
-              <button className="btn btn-primary btn-sm" disabled={busy || (choice === 'custom' && !customDate)} onClick={confirmClaim}>Confirmer</button>
+              <button className="btn btn-primary btn-sm" disabled={busy || !choice || (choice === 'custom' && !customDate)} onClick={confirmClaim}>Confirmer</button>
               <button className="btn btn-ghost btn-sm" onClick={() => setClaimingId(null)}>Annuler</button>
             </div>
           </div>

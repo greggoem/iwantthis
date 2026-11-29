@@ -3,6 +3,7 @@ import { Link, Navigate } from 'react-router-dom'
 import { useConfirm } from '../components/Confirm'
 import { supabase, errMsg } from '../lib/supabase'
 import { Notice, Spinner } from '../components/ui'
+import { formatDateShort } from '../lib/format'
 import Icon from '../components/Icon'
 import { SeriesChart, Sparkline, HBars, type Unit } from '../components/AdminCharts'
 
@@ -200,7 +201,7 @@ function StatsTab({ onDenied }: { onDenied: () => void }) {
               <p className="small muted">Pistes pour de nouvelles candidatures (Awin, programmes en direct).</p>
             </div>
           </div>
-          <p className="small muted">Les clics sur les liens ne sont pas encore comptés : les revenus réels se consultent chez Amazon Partenaires et Awin.</p>
+          <p className="small muted">Les revenus relevés chez les partenaires sont dans l'onglet Partenaires.</p>
         </Panel>
       </div>
     </div>
@@ -233,6 +234,55 @@ function PartnerRow({ p, onSave }: { p: Partner; onSave: (id: string, status: St
 }
 
 /** Partenaires d'affiliation : actifs (liens parrainés), en attente, en pause, refusés */
+interface Earning {
+  network: string; account: string; checked_on: string
+  month_earnings: number | null; last30_earnings: number | null; pending: number | null; approved: number | null
+  clicks: number | null; orders: number | null; shipped: number | null; notes: string | null
+}
+const eur = (n: number | null | undefined) => (n === null || n === undefined ? '–' : Number(n).toLocaleString('fr-BE', { style: 'currency', currency: 'EUR' }))
+
+/** Revenus : dernier relevé de chaque compte partenaire (relevé quotidien) */
+function Earnings() {
+  const [data, setData] = useState<{ latest: Earning[] } | null>(null)
+  const [err, setErr] = useState('')
+  useEffect(() => {
+    supabase.rpc('admin_partner_earnings').then(({ data: d, error }) => {
+      if (error) { setErr(errMsg(error)); setData({ latest: [] }) } else setData(d as { latest: Earning[] })
+    })
+  }, [])
+  if (!data) return <Spinner />
+  const rows = data.latest
+  const sum = (k: keyof Earning) => rows.reduce((t, r) => t + Number(r[k] ?? 0), 0)
+  const last = rows.reduce((d, r) => (r.checked_on > d ? r.checked_on : d), '')
+  return (
+    <section className="dash-panel wide" style={{ marginBottom: '1rem' }}>
+      <h2>Revenus</h2>
+      <Notice>{err}</Notice>
+      {rows.length === 0 ? <p className="small muted">Pas encore de relevé.</p> : <>
+        <div className="stat-grid">
+          <Tile label="Gains ce mois-ci" value={eur(sum('month_earnings'))} hint="tous partenaires" />
+          <Tile label="30 derniers jours" value={eur(sum('last30_earnings'))} />
+          <Tile label="Clics ce mois-ci" value={sum('clicks')} />
+          <Tile label="Articles commandés" value={sum('orders')} hint={`${sum('shipped')} livrés`} />
+        </div>
+        <div style={{ overflowX: 'auto' }}>
+          <table className="dash-table">
+            <thead><tr><th>Compte</th><th>Ce mois</th><th>30 jours</th><th>Clics</th><th>Commandés</th><th>Livrés</th><th>En attente</th><th>Relevé</th></tr></thead>
+            <tbody>{rows.map(r => (
+              <tr key={r.account} title={r.notes ?? undefined}>
+                <td><strong>{r.account}</strong><br /><span className="small muted">{r.network}</span></td>
+                <td>{eur(r.month_earnings)}</td><td>{eur(r.last30_earnings)}</td><td>{r.clicks ?? '–'}</td><td>{r.orders ?? '–'}</td><td>{r.shipped ?? '–'}</td>
+                <td>{eur(r.pending)}</td><td className="small">{formatDateShort(r.checked_on)}{r.notes ? <><br /><span className="muted">{r.notes}</span></> : null}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </div>
+        <p className="small muted">Relevé chaque matin dans les espaces partenaires (Amazon, Awin, bol). Dernier relevé : {last ? formatDateShort(last) : '–'}. Les gains Amazon du mois deviennent définitifs après livraison ; ceux d'Awin et de bol après validation par le marchand.</p>
+      </>}
+    </section>
+  )
+}
+
 function PartnersTab() {
   const [rows, setRows] = useState<Partner[] | null>(null)
   const [err, setErr] = useState('')
@@ -257,6 +307,7 @@ function PartnersTab() {
   const counts = (Object.keys(STATUS_LABEL) as Status[]).map(k => ({ k, n: group(k).length }))
   return (
     <div>
+      <Earnings />
       <p className="small muted">Seuls les partenaires <strong>actifs</strong> parrainent les liens des envies. Un partenaire en attente n'est pas encore validé par le réseau : ses liens restent normaux.</p>
       <Notice>{err}</Notice><Notice kind="ok">{msg}</Notice>
       <div className="stat-grid">{counts.map(c => <Tile key={c.k} label={STATUS_LABEL[c.k]} value={c.n} />)}</div>

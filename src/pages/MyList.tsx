@@ -636,10 +636,14 @@ export default function MyList() {
       if (error) return errMsg(error)
       setModal(null); await load(); return null
     }
+    // évite les doublons (double clic, ou liste créée une deuxième fois en pensant que la première n'a pas marché)
+    const same = lists.find(l => l.child_name && l.child_name.trim().toLowerCase() === c.name.toLowerCase())
+    if (same) return `Vous avez déjà une liste pour ${same.child_name}. Ouvrez-la depuis vos listes, ou choisissez un autre prénom.`
     const { data, error } = await supabase.rpc('create_child_list', { p_name: c.name, p_age: c.age || null, p_color: c.color, p_in_events: c.inEvents, p_kind: c.kind })
     if (error) return errMsg(error)
     const nl = (Array.isArray(data) ? data[0] : data) as Wishlist
     setModal(null)
+    await load()
     setParams({ liste: nl.id })
     setMsg(`La liste de ${c.name} est prête : ajoutez ses envies.`)
     return null

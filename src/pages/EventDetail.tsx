@@ -189,6 +189,22 @@ export default function EventDetail() {
   }
   // proche sans compte (ou enfant) : sa liste est créée et affichée dans cet événement
   const createManaged = async (c: ChildDraft): Promise<string | null> => {
+    // déjà une liste à ce prénom (enfant ou proche que je gère) ? on l'ajoute à l'événement au lieu d'en créer une deuxième
+    const [{ data: own }, { data: mgd }] = await Promise.all([
+      supabase.from('wishlists').select('id,child_name').eq('owner_id', me).not('child_name', 'is', null),
+      supabase.from('list_managers').select('list_id,wishlists(id,child_name)').eq('user_id', me),
+    ])
+    const mine = [...((own as { id: string; child_name: string }[]) ?? []),
+      ...(((mgd as unknown as { wishlists: { id: string; child_name: string | null } | null }[]) ?? []).map(m => m.wishlists).filter(Boolean) as { id: string; child_name: string }[])]
+    const same = mine.find(l => l.child_name?.trim().toLowerCase() === c.name.toLowerCase())
+    if (same) {
+      const { error } = await supabase.from('event_child_lists').upsert({ event_id: id!, list_id: same.id, shown: true })
+      if (error) return errMsg(error)
+      setAddManaged(false); setInviteOpen(false)
+      setErr(''); setMsg(`Vous aviez déjà une liste pour ${same.child_name} : elle fait maintenant partie de l'événement.`)
+      await load()
+      return null
+    }
     const { data, error } = await supabase.rpc('create_child_list', { p_name: c.name, p_age: c.age || null, p_color: c.color, p_in_events: c.inEvents, p_kind: c.kind })
     if (error) return errMsg(error)
     const nl = (Array.isArray(data) ? data[0] : data) as { id: string }

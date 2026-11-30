@@ -642,6 +642,12 @@ export default function MyList() {
     const { data, error } = await supabase.rpc('create_child_list', { p_name: c.name, p_age: c.age || null, p_color: c.color, p_in_events: c.inEvents, p_kind: c.kind })
     if (error) return errMsg(error)
     const nl = (Array.isArray(data) ? data[0] : data) as Wishlist
+    // événements à venir choisis : visible dans ceux-là (même si « prochains événements » est décoché)
+    const rows = [...(c.events ?? []).map(e => ({ event_id: e, list_id: nl.id, shown: true })), ...(c.skipEvents ?? []).map(e => ({ event_id: e, list_id: nl.id, shown: false }))]
+    if (rows.length) {
+      const { error: ee } = await supabase.from('event_child_lists').upsert(rows)
+      if (ee) setErr(errMsg(ee))
+    }
     setModal(null)
     await load()
     setParams({ liste: nl.id })
@@ -892,7 +898,7 @@ export default function MyList() {
               ? { name: modal.list.child_name ?? '', age: modal.list.child_age ?? '', color: modal.list.child_color ?? 'corail', inEvents: modal.list.in_events !== false, kind: modal.list.managed_kind === 'proche' ? 'proche' : 'enfant' }
               : { name: '', age: '', color: nextColor(), inEvents: true, kind: 'enfant' }}
             submitLabel={n => modal.list ? 'Enregistrer' : `Créer la liste de ${n}`}
-            onCancel={closeModal} onSubmit={c => saveChild(c, modal.list)}
+            onCancel={closeModal} onSubmit={c => saveChild(c, modal.list)} pickEvents={!modal.list}
             onDelete={modal.list && modal.list.owner_id === profile?.id ? () => deleteChild(modal.list!) : undefined} />
         </Modal>
       )}

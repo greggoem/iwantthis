@@ -180,6 +180,7 @@ async function mock(route, o) {
     if (sel.includes('event_members(count)')) return ok([EV, EV2].map((e) => ({ ...evRow(e), event_members: [{ count: e.id === 'E1' ? 4 : 3 }] })))
     return ok([evRow(EV), EV2].map((e) => ({ ...e, event_members: MEMBERS.map((m) => ({ user_id: m })) })))
   }
+  if (p.endsWith('/event_members') && sel.includes('events(')) return ok([{ events: EV }, { events: EV2 }])
   if (p.endsWith('/event_members')) return ok(MEMBERS.map((m) => ({ event_id: 'E1', user_id: m, in_draw: true, profiles: { display_name: NAMES[m] } })))
   if (p.endsWith('/draw_assignments')) return ok(o.draw ? { receiver_id: JULIE } : null)
   return ok([])
@@ -200,8 +201,8 @@ await shoot('liste-3-liste', '#/', [], { kids: false },
 // 10 · Ajouter un enfant
 await shoot('enfant-1-menu', '#/', [click(MENU)], { kids: false },
   [{ n: 1, sel: MENU, at: 'tr' }, { n: 2, sel: 'text=Ajouter un enfant ou un proche', at: 'l' }])
-await shoot('enfant-2-formulaire', '#/', [click(MENU), click('text=Ajouter un enfant ou un proche'), fill('.kid-fields input[required]', 'Tom'), fill('.kid-fields input:not([required])', '7'), click('button[aria-label="Bleu"]')], { kids: false },
-  [{ n: 1, sel: '.kid-fields input[required]', at: 'tl' }, { n: 2, sel: '.kid-color', at: 'l' }, { n: 3, sel: 'button:has-text("Créer la liste")', at: 'tl' }])
+await shoot('enfant-2-formulaire', '#/', [click(MENU), click('text=Ajouter un enfant ou un proche'), fill('.kid-fields input[required]', 'Tom'), fill('.kid-fields input:not([required])', '7'), click('button[aria-label="Bleu"]'), click('.kid-events .kid-check >> nth=0')], { kids: false },
+  [{ n: 1, sel: '.kid-fields input[required]', at: 'tl' }, { n: 2, sel: '.kid-color', at: 'l' }, { n: 3, sel: '.kid-events', at: 'tl' }, { n: 4, sel: 'button:has-text("Créer la liste")', at: 'tl' }])
 await shoot('enfant-3-liste', '#/?liste=K1', [], {},
   [{ n: 1, sel: '.lpill.on', at: 'tr' }, { n: 2, sel: '.title-sub a', at: 'r' }])
 await shoot('enfant-4-pour-qui', '#/?liste=K1', [click('.page-actions .btn-primary'), fill('.add-step input[type=url]', 'https://www.example.com/caserne'), click('button:has-text("Continuer")'), (p) => p.waitForTimeout(900)], {},

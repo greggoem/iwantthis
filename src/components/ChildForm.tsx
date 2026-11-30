@@ -1,15 +1,31 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
+import { supabase } from '../lib/supabase'
+import { useAuth } from '../lib/auth'
+import { formatDateShort, todayISO } from '../lib/format'
 import { KID_COLORS, KID_COLOR_KEYS } from '../lib/kids'
 import { Notice } from './ui'
 
-export interface ChildDraft { name: string; age: string; color: string; inEvents: boolean; kind: 'enfant' | 'proche' }
+export interface ChildDraft { name: string; age: string; color: string; inEvents: boolean; kind: 'enfant' | 'proche'; events?: string[]; skipEvents?: string[] }
 
 /** Ajouter ou modifier une liste gérée : un enfant, ou un adulte sans compte (prénom, âge, couleur, partage dans les événements) */
-export default function ChildForm({ initial, submitLabel, onSubmit, onCancel, onDelete }: {
+export default function ChildForm({ initial, submitLabel, onSubmit, onCancel, onDelete, pickEvents }: {
   initial: ChildDraft; submitLabel: (name: string) => string
   onSubmit: (d: ChildDraft) => Promise<string | null>; onCancel: () => void; onDelete?: () => void
+  pickEvents?: boolean   // création : choisir les événements à venir auxquels il participe
 }) {
-  const [d, setD] = useState<ChildDraft>(initial)
+  const { session } = useAuth()
+  const [d, setD] = useState<ChildDraft>(pickEvents ? { ...initial, inEvents: false, events: [] } : initial)
+  const [evs, setEvs] = useState<{ id: string; name: string; event_date: string }[] | null>(null)
+  useEffect(() => {
+    if (!pickEvents || !session) return
+    supabase.from('event_members').select('events(id,name,event_date)').eq('user_id', session.user.id).then(({ data }) => {
+      const list = ((data as unknown as { events: { id: string; name: string; event_date: string } | null }[]) ?? [])
+        .map(r => r.events).filter((e): e is { id: string; name: string; event_date: string } => Boolean(e) && e!.event_date >= todayISO())
+        .sort((a, b) => a.event_date.localeCompare(b.event_date))
+      setEvs(list)
+    })
+  }, [pickEvents, session])
+  const toggleEv = (id: string) => setD(x => ({ ...x, events: x.events?.includes(id) ? x.events.filter(e => e !== id) : [...(x.events ?? []), id] }))
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
   const letter = (d.name.trim()[0] ?? '?').toUpperCase()
@@ -17,7 +33,8 @@ export default function ChildForm({ initial, submitLabel, onSubmit, onCancel, on
     e.preventDefault()
     if (!d.name.trim()) { setErr('Indiquez le prénom.'); return }
     setBusy(true); setErr('')
-    const m = await onSubmit({ ...d, name: d.name.trim(), age: d.age.trim() })
+    const skipEvents = pickEvents ? (evs ?? []).map(e => e.id).filter(id => !d.events?.includes(id)) : undefined
+    const m = await onSubmit({ ...d, name: d.name.trim(), age: d.age.trim(), skipEvents })
     setBusy(false)
     if (m) setErr(m)
   }
@@ -49,10 +66,29 @@ export default function ChildForm({ initial, submitLabel, onSubmit, onCancel, on
           ))}
         </div>
       </fieldset>
-      <label className="kid-check">
-        <input type="checkbox" checked={d.inEvents} onChange={e => setD({ ...d, inEvents: e.target.checked })} />
-        <span><strong>Partager dans mes événements</strong><br /><span className="muted small">Sa liste est visible des invités de vos événements. Réglable aussi événement par événement.</span></span>
-      </label>
+      {pickEvents ? (
+        <fieldset className="kid-events">
+          <legend>Participe à quels événements ?</legend>
+          {evs === null ? <p className="small muted">Chargement…</p> : evs.length === 0
+            ? <p className="small muted" style={{ margin: 0 }}>Vous n'avez pas d'événement à venir.</p>
+            : evs.map(ev => (
+              <label key={ev.id} className="kid-check">
+                <input type="checkbox" checked={Boolean(d.events?.includes(ev.id))} onChange={() => toggleEv(ev.id)} />
+                <span><strong>{ev.name}</strong> <span className="muted small">· {formatDateShort(ev.event_date)}</span></span>
+              </label>
+            ))}
+          <label className="kid-check">
+            <input type="checkbox" checked={d.inEvents} onChange={e => setD({ ...d, inEvents: e.target.checked })} />
+            <span>Aussi dans mes <strong>prochains</strong> événements<br /><span className="muted small">Ceux que vous créerez ou rejoindrez plus tard. Réglable ensuite événement par événement.</span></span>
+          </label>
+          {evs && evs.length > 0 && !d.events?.length && !d.inEvents && <p className="small muted" style={{ margin: 0 }}>Sans événement coché, sa liste n'est visible que des personnes à qui vous l'envoyez.</p>}
+        </fieldset>
+      ) : (
+        <label className="kid-check">
+          <input type="checkbox" checked={d.inEvents} onChange={e => setD({ ...d, inEvents: e.target.checked })} />
+          <span><strong>Partager dans mes événements</strong><br /><span className="muted small">Sa liste est visible des invités de vos événements. Réglable aussi événement par événement.</span></span>
+        </label>
+      )}
       <div className="row between wrap gap">
         {onDelete ? <button type="button" className="btn btn-ghost danger" onClick={onDelete}>Supprimer sa liste</button> : <span />}
         <div className="row gap">

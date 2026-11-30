@@ -77,11 +77,7 @@ export default function ChildForm({ initial, submitLabel, onSubmit, onCancel, on
                 <span><strong>{ev.name}</strong> <span className="muted small">· {formatDateShort(ev.event_date)}</span></span>
               </label>
             ))}
-          <label className="kid-check">
-            <input type="checkbox" checked={d.inEvents} onChange={e => setD({ ...d, inEvents: e.target.checked })} />
-            <span>Aussi dans mes <strong>prochains</strong> événements<br /><span className="muted small">Ceux que vous créerez ou rejoindrez plus tard. Réglable ensuite événement par événement.</span></span>
-          </label>
-          {evs && evs.length > 0 && !d.events?.length && !d.inEvents && <p className="small muted" style={{ margin: 0 }}>Sans événement coché, sa liste n'est visible que des personnes à qui vous l'envoyez.</p>}
+          {evs && evs.length > 0 && !d.events?.length && <p className="small muted" style={{ margin: 0 }}>Sans événement coché, sa liste n'est visible que des personnes à qui vous l'envoyez.</p>}
         </fieldset>
       ) : (
         <label className="kid-check">

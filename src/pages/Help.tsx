@@ -208,7 +208,7 @@ const SECTIONS: Section[] = [
       },
       {
         title: 'Son prénom, son âge, sa couleur',
-        text: <>Indiquez son prénom <N n={1} /> (l'âge est facultatif) et choisissez la couleur de sa pastille <N n={2} />. Cochez les événements à venir auxquels il participe <N n={3} /> : les invités de ces événements verront sa liste. Cochez aussi <strong>prochains événements</strong> s'il doit apparaître dans ceux que vous créerez plus tard. Puis <strong>Créer la liste</strong> <N n={4} />.</>,
+        text: <>Indiquez son prénom <N n={1} /> (l'âge est facultatif) et choisissez la couleur de sa pastille <N n={2} />. Cochez les événements à venir auxquels il participe <N n={3} /> : les invités de ces événements verront sa liste. Puis <strong>Créer la liste</strong> <N n={4} />.</>,
         shots: [{ src: 'enfant-2-formulaire', alt: 'Fenêtre « Ajouter un enfant »' }],
       },
       {

@@ -144,9 +144,9 @@ const SECTIONS: Section[] = [
         shots: [{ src: 'surprise-1', alt: 'Envies marquées « Surprise »' }],
       },
       {
-        title: 'Le lendemain, on découvre',
-        text: <>Le lendemain de la date de remise, un bandeau vous attend : touchez <strong>Découvrir</strong> <N n={1} /> pour voir qui vous a offert quoi. Les cadeaux reçus sont ensuite rangés dans vos archives.</>,
-        shots: [{ src: 'surprise-2', alt: 'Bandeau « Un cadeau vous attend ! »' }],
+        title: 'Après la remise, les archives',
+        text: <>Vous avez reçu vos cadeaux : pas de message ni d'e-mail pour vous les annoncer. Le lendemain de la date de remise, ils quittent simplement votre liste et sont rangés en bas de page, dans <strong>Cadeaux reçus · archives</strong> <N n={1} />, avec qui vous les a offerts. Pratique pour ne pas redemander la même chose.</>,
+        shots: [{ src: 'surprise-2', alt: 'Archives des cadeaux reçus' }],
       },
     ],
   },

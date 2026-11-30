@@ -454,7 +454,6 @@ export default function MyList() {
   const [lists, setLists] = useState<Wishlist[]>([])   // la sienne d'abord, puis celles des enfants
   const [items, setItems] = useState<Item[]>([])
   const [claims, setClaims] = useState<Record<string, Claim>>({})
-  const [opened, setOpened] = useState(false)   // cadeaux reçus découverts pendant cette visite
   const [modal, setModal] = useState<ModalState>(null)
   const [err, setErr] = useState('')
   const [msg, setMsg] = useState('')
@@ -507,7 +506,8 @@ export default function MyList() {
   const pick = (id: string) => setParams(id === lists[0]?.id ? {} : { liste: id })
   // cadeaux reçus : « nouveaux » tant que la personne ne les a pas découverts, puis archivés
   // (liste d'enfant : le parent voit les achats au fil de l'eau, rien n'est archivé)
-  const seen = (id: string) => !kidList && Boolean(claims[id]?.owner_seen_at)
+  // pas d'annonce « un cadeau vous attend » : la personne l'a reçu en main propre, il passe directement aux archives
+  const seen = (id: string) => !kidList && Boolean(claims[id])
   const archivedIds = new Set<string>()
   for (const g of items.filter(i => i.is_group)) {
     const ks = items.filter(k => k.parent_id === g.id)
@@ -518,13 +518,7 @@ export default function MyList() {
   for (const i of items) if (!i.is_group && !i.parent_id && seen(i.id)) archivedIds.add(i.id)
   const activeItems = items.filter(i => !archivedIds.has(i.id))
   const byTitle = (a: Item, b: Item) => a.title.localeCompare(b.title, 'fr')
-  const fresh = kidList ? [] : items.filter(i => !i.is_group && claims[i.id] && !claims[i.id].owner_seen_at).sort(byTitle)
   const archive = items.filter(i => !i.is_group && seen(i.id)).sort((a, b) => (claims[b.id].reveal_on).localeCompare(claims[a.id].reveal_on) || byTitle(a, b))
-  const discover = async () => {
-    setOpened(true)
-    const { error } = await supabase.rpc('mark_gifts_seen')
-    if (error) setErr(errMsg(error))
-  }
 
   const { tops, kids } = groupTree(activeItems)
   const nGifts = activeItems.filter(i => !i.is_group).length
@@ -784,34 +778,6 @@ export default function MyList() {
       <Notice>{err}</Notice><Notice kind="ok">{msg}</Notice>
       <OffersCard offers={offers} onDone={(m, id) => { setMsg(m); setParams(id ? { liste: id } : {}); load() }} />
 
-      {fresh.length > 0 && (
-        <section className="gifts-banner" aria-live="polite">
-          <div className="gifts-banner-head">
-            <span className="gb-ico"><Icon name="gift" size={22} /></span>
-            <div className="gb-text">
-              <strong>{fresh.length === 1 ? 'Un cadeau vous attend !' : `${fresh.length} cadeaux vous attendent !`}</strong>
-              <span className="muted small">Ils étaient une surprise jusqu'à hier : découvrez qui vous a offert quoi.</span>
-            </div>
-            {!opened && <button className="btn btn-primary" onClick={discover}>Découvrir</button>}
-          </div>
-          {opened && (
-            <>
-              <ul className="gifts-list">
-                {fresh.map(it => (
-                  <li key={it.id}>
-                    <Thumb src={it.image_url} alt={it.title} />
-                    <div className="gl-main">
-                      <span className="gl-title">{it.title}</span>
-                      <span><span className="chip chip-ok"><Icon name="gift" size={13} /><span className="ell">offert par {claims[it.id].claimed_by_name}</span></span></span>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-              <p className="small muted">À votre prochaine visite, ces cadeaux seront rangés dans vos archives.</p>
-            </>
-          )}
-        </section>
-      )}
 
       {items.length > 0 && (
         <ViewBar prefs={prefs} onChange={setPrefs} left={<>

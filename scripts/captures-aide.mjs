@@ -240,7 +240,7 @@ await shoot('commun-2-suivi', '#/commun/G1', [], { gg: true }, [{ n: 1, sel: '.g
 await shoot('commun-3-fermer', '#/commun/G1', [click('text=Fermer la cagnotte')], { gg: true, ggFree: true }, [{ n: 1, sel: '.gg-option', at: 'tl' }])
 // 7 · La surprise
 await shoot('surprise-1', '#/', [], { kids: false }, [{ n: 1, sel: '.chip-quiet', at: 'tl' }])
-await shoot('surprise-2', '#/', [], { kids: false, revealed: true }, [{ n: 1, sel: '.gifts-banner .btn-primary', at: 'tl' }])
+await shoot('surprise-2', '#/', [click('.gifts-archive summary'), scrollTo('.gifts-archive')], { kids: false, revealed: true }, [{ n: 1, sel: '.gifts-archive summary', at: 'tl' }])
 // 8 · Événements
 await shoot('event-1-liste', '#/evenements', [], {}, [{ n: 1, sel: '.page-head .btn-primary', at: 'tl' }])
 await shoot('event-2-detail', '#/evenements/E1', [], {}, [{ n: 1, sel: '.ev-btns .btn-primary', at: 'tl' }])

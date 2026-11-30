@@ -71,6 +71,7 @@ export interface MemberRow {
   event_id: string
   user_id: string
   in_draw: boolean
+  kids_only?: boolean   // « je participe seulement pour mes enfants » : sa liste n'est pas montrée, pas dans les tirages
   profiles: { display_name: string } | null
 }
 

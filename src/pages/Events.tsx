@@ -22,6 +22,8 @@ export default function Events() {
   const [pending, setPending] = useState<Pending[]>([])
   const [creating, setCreating] = useState(false)
   const [createErr, setCreateErr] = useState('')
+  const [hasKids, setHasKids] = useState(false)
+  const [kidsOnly, setKidsOnly] = useState(false)
 
   const loadPending = () => supabase.rpc('my_pending_invites').then(({ data }) => setPending((data as Pending[]) ?? []))
   useEffect(() => { loadPending() }, [])
@@ -37,6 +39,14 @@ export default function Events() {
   }
 
   useEffect(() => {
+    // gère-t-on une liste d'enfant ? (pour proposer « seulement pour mes enfants »)
+    Promise.all([
+      supabase.from('wishlists').select('id', { count: 'exact', head: true }).eq('owner_id', session!.user.id).not('child_name', 'is', null),
+      supabase.from('list_managers').select('list_id', { count: 'exact', head: true }).eq('user_id', session!.user.id),
+    ]).then(([a, b]) => setHasKids(Boolean(a.count) || Boolean(b.count)))
+  }, [session])
+
+  useEffect(() => {
     supabase.from('events').select('*,event_members(count)').order('event_date').then(({ data }) => {
       setRows((data as unknown as Row[]) ?? []); setLoading(false)
     })
@@ -46,7 +56,10 @@ export default function Events() {
     e.preventDefault(); setCreateErr('')
     const { data, error } = await supabase.from('events')
       .insert({ name: name.trim(), event_date: date, created_by: session!.user.id }).select('id').single()
-    if (error) setCreateErr(errMsg(error)); else nav(`/evenements/${(data as { id: string }).id}`)
+    if (error) { setCreateErr(errMsg(error)); return }
+    const evId = (data as { id: string }).id
+    if (kidsOnly) await supabase.rpc('set_event_kids_only', { p_event: evId, p_on: true })
+    nav(`/evenements/${evId}`)
   }
 
   if (loading) return <Spinner />
@@ -110,6 +123,12 @@ export default function Events() {
             <label>Date de remise des cadeaux
               <input required type="date" value={date} onChange={e => setDate(e.target.value)} />
             </label>
+            {hasKids && (
+              <label className="kid-check">
+                <input type="checkbox" checked={kidsOnly} onChange={e => setKidsOnly(e.target.checked)} />
+                <span><strong>Je participe seulement pour mes enfants</strong><br /><span className="muted small">Votre liste n'est pas montrée dans cet événement et vous n'êtes pas dans les tirages. Vous organisez et suivez vos enfants.</span></span>
+              </label>
+            )}
             <div className="modal-foot">
               <button type="button" className="btn btn-ghost" onClick={() => { setCreating(false); setCreateErr('') }}>Annuler</button>
               <button className="btn btn-primary">Créer l'événement</button>

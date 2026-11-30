@@ -71,7 +71,7 @@ export default function EventDetail() {
     const { data: e } = await supabase.from('events').select('*').eq('id', id!).maybeSingle()
     if (!e) { setEv(null); setLoading(false); return }
     setEv(e as EventRow)
-    const { data: m } = await supabase.from('event_members').select('event_id,user_id,in_draw,profiles(display_name)').eq('event_id', id!)
+    const { data: m } = await supabase.from('event_members').select('event_id,user_id,in_draw,kids_only,profiles(display_name)').eq('event_id', id!)
     const mem = ((m as unknown as MemberRow[]) ?? []).sort((a, b) => (a.profiles?.display_name ?? '').localeCompare(b.profiles?.display_name ?? ''))
     setMembers(mem)
     const [w, dr, inv, ov, kl] = await Promise.all([
@@ -121,6 +121,13 @@ export default function EventDetail() {
     const { error } = await supabase.rpc('set_event_list_shown', { p_event: id!, p_list: k.id, p_shown: shown })
     if (error) { setErr(errMsg(error)); load() }
   }
+  const meRow = members.find(m => m.user_id === me)
+  const iManageKids = kidLists.some(k => k.owner_id === me || k.managers.includes(me))
+  const setKidsOnly = async (on: boolean) => {
+    if (on && !(await confirm({ title: 'Participer seulement pour vos enfants ?', message: 'Votre liste ne sera plus visible dans cet événement et vous serez retiré des tirages pas encore faits. Les tirages déjà faits ne changent pas.', confirmLabel: 'Oui, seulement pour mes enfants' }))) return
+    await run(() => supabase.rpc('set_event_kids_only', { p_event: id!, p_on: on }),
+      on ? 'C\'est noté : vous participez seulement pour vos enfants.' : 'Vous participez de nouveau vous-même : votre liste est visible dans cet événement.')
+  }
   const removeKid = async (k: KidRow) => {
     const mine = k.owner_id === me
     if (!(await confirm({ title: `Retirer ${k.child_name} de l'événement ?`, message: mine ? 'Sa liste ne sera plus visible des invités de cet événement. Vous pourrez la remettre plus tard.' : `Sa liste ne sera plus visible dans cet événement. ${name(k.owner_id)} pourra la remettre.`, confirmLabel: 'Retirer' }))) return
@@ -139,7 +146,7 @@ export default function EventDetail() {
     return () => document.removeEventListener('paste', onPaste)
   })
   const drawCandidates: DrawCandidate[] = [
-    ...members.map(m => ({ pid: m.user_id, kind: 'user' as const, name: m.profiles?.display_name ?? '—', color: null, owner_id: m.user_id, ownerName: m.profiles?.display_name ?? '' })),
+    ...members.filter(m => !m.kids_only).map(m => ({ pid: m.user_id, kind: 'user' as const, name: m.profiles?.display_name ?? '—', color: null, owner_id: m.user_id, ownerName: m.profiles?.display_name ?? '' })),
     ...shownKids.map(k => ({ pid: k.id, kind: 'kid' as const, name: k.child_name, color: k.child_color, owner_id: k.owner_id, ownerName: name(k.owner_id) })),
   ]
 
@@ -452,6 +459,12 @@ export default function EventDetail() {
       )}
 
       <h2 className="mt">Invités ({members.length + shownKids.length})</h2>
+      {meRow && (iManageKids || meRow.kids_only) && (
+        <label className="kid-check" style={{ marginBottom: '.6rem' }}>
+          <input type="checkbox" checked={Boolean(meRow.kids_only)} onChange={e => setKidsOnly(e.target.checked)} />
+          <span><strong>Je participe seulement pour mes enfants</strong><br /><span className="muted small">Votre liste n'est pas montrée ici et vous n'êtes pas dans les tirages. Vous gardez la main sur les listes de vos enfants.</span></span>
+        </label>
+      )}
       <ul className="items">
         {guests.map(g => g.kid ? (
           <li key={g.kid.id} className="card item">
@@ -471,10 +484,13 @@ export default function EventDetail() {
               <strong>{m.profiles?.display_name ?? '—'}</strong>
               {m.user_id === ev.created_by && <span className="tag">organisateur</span>}
               {m.user_id === me && <span className="tag">vous</span>}
-              {lists[m.user_id] && <span className="small muted wish-count">{envies(counts[m.user_id] ?? 0)}</span>}
+              {m.kids_only && <span className="tag">pour ses enfants</span>}
+              {!m.kids_only && lists[m.user_id] && <span className="small muted wish-count">{envies(counts[m.user_id] ?? 0)}</span>}
             </div>
             <div className="item-actions">
-              {m.user_id === me
+              {m.kids_only
+                ? null
+                : m.user_id === me
                 ? <Link className="btn btn-sm" to="/">Ma liste</Link>
                 : lists[m.user_id] ? <Link className="btn btn-sm" to={`/listes/${lists[m.user_id]}`}>Voir sa liste</Link>
                 : <span className="small muted">pas encore de liste</span>}

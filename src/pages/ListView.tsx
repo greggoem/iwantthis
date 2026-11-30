@@ -15,6 +15,7 @@ import { sortItems, useViewPrefs } from '../lib/view'
 import { groupTree } from '../lib/groups'
 import ClaimDateModal from '../components/ClaimDateModal'
 import PriceModal from '../components/PriceModal'
+import Modal from '../components/Modal'
 import GroupGiftForm from '../components/GroupGiftForm'
 import type { GGSeed } from '../lib/groupGifts'
 
@@ -233,7 +234,14 @@ export default function ListView() {
           {!obsolete && <IconButton icon={copied.has(it.id) ? 'check' : 'copy'} label={copied.has(it.id) ? 'Ajouté à votre liste' : 'Copier cette idée dans ma liste'} onClick={() => copyIdea(it)} />}
         </>}
       >
-        {claimingId === it.id && (
+      </Row>
+    )
+  }
+  const revealDate = choice === 'custom' ? customDate : events.find(e => e.id === choice)?.event_date
+  const claimIt = claimingId ? [...items, ...Object.values(kids).flat()].find(i => i.id === claimingId) : undefined
+  const group = claimIt ? items.find(g => (kids[g.id] ?? []).some(k => k.id === claimIt.id)) : undefined
+  const claimModal = claimIt && ((it: Item) => (
+    <Modal title={`Je l'offre : ${it.title.length > 60 ? it.title.slice(0, 57) + '…' : it.title}`} onClose={() => setClaimingId(null)}>
           <div className="claimbox stack">
             <div className="seg" role="radiogroup" aria-label="Où en êtes-vous ?" style={{ margin: 0 }}>
               <button type="button" role="radio" aria-checked={stage === 'later'} className={stage === 'later' ? 'on' : ''} onClick={() => setStage('later')}>Je vais l'acheter</button>
@@ -265,16 +273,13 @@ export default function ListView() {
               {group?.pick_one && ' Les autres options du groupe seront alors marquées « plus nécessaire ».'}
             </p>
             <div className="row">
-              <button className="btn btn-primary btn-sm" disabled={busy || !choice || (choice === 'custom' && !customDate)} onClick={confirmClaim}>Confirmer</button>
-              <button className="btn btn-ghost btn-sm" onClick={() => setClaimingId(null)}>Annuler</button>
+              <button className="btn btn-primary" disabled={busy || !choice || (choice === 'custom' && !customDate)} onClick={confirmClaim}>Confirmer</button>
+              <button className="btn btn-ghost" onClick={() => setClaimingId(null)}>Annuler</button>
             </div>
           </div>
-        )}
-      </Row>
-    )
-  }
+    </Modal>
+  ))(claimIt)
   const pricingModal = pricing && <PriceModal title={pricing.title} onClose={() => setPricing(null)} onDone={p => markBought(pricing.id, p)} />
-  const revealDate = choice === 'custom' ? customDate : events.find(e => e.id === choice)?.event_date
 
   return (
     <div>
@@ -313,6 +318,7 @@ export default function ListView() {
       {items.length === 0 && <p className="muted">Cette liste est encore vide.</p>}
       {ggSeed && <GroupGiftForm seed={ggSeed} onClose={() => setGgSeed(null)} />}
       {pricingModal}
+      {claimModal}
       {editClaim && claims[editClaim.id] && (
         <ClaimDateModal itemId={editClaim.id} title={editClaim.title} ownerId={list.owner_id} ownerName={owner}
           eventId={claims[editClaim.id].event_id} revealOn={claims[editClaim.id].reveal_on} discreet={claims[editClaim.id].discreet}

@@ -1273,3 +1273,4 @@ button.ev-add:hover { color: var(--ink); border-color: var(--ink-3, #999); }
 .kpi-total { font-size: .78rem; color: var(--muted); }
 .kid-events { border: 1px solid var(--line-soft); border-radius: 12px; padding: .6rem .8rem; display: flex; flex-direction: column; gap: .45rem; margin: 0; }
 .kid-events legend { font-weight: 600; padding: 0 .3rem; }
+.modal .claimbox { background: none; padding: 0; border: 0; }

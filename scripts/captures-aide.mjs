@@ -186,7 +186,7 @@ async function mock(route, o) {
   return ok([])
 }
 
-const browser = chromium.launch()
+const browser = chromium.launch(process.env.PW_CHROME_PATH ? { executablePath: process.env.PW_CHROME_PATH } : {})
 const click = (sel) => (p) => p.click(sel)
 const fill = (sel, v) => (p) => p.fill(sel, v)
 

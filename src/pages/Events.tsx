@@ -40,10 +40,7 @@ export default function Events() {
 
   useEffect(() => {
     // gère-t-on une liste d'enfant ? (pour proposer « seulement pour mes enfants »)
-    Promise.all([
-      supabase.from('wishlists').select('id', { count: 'exact', head: true }).eq('owner_id', session!.user.id).not('child_name', 'is', null),
-      supabase.from('list_managers').select('list_id', { count: 'exact', head: true }).eq('user_id', session!.user.id),
-    ]).then(([a, b]) => setHasKids(Boolean(a.count) || Boolean(b.count)))
+    supabase.rpc('my_child_lists').then(({ data }) => setHasKids(((data as unknown[]) ?? []).length > 0))
   }, [session])
 
   useEffect(() => {

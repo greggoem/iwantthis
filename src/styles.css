@@ -1275,3 +1275,8 @@ button.ev-add:hover { color: var(--ink); border-color: var(--ink-3, #999); }
 .kid-events legend { font-weight: 600; padding: 0 .3rem; }
 .modal .claimbox { background: none; padding: 0; border: 0; }
 .draw-guests textarea { width: 100%; resize: vertical; }
+.guest-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto auto; gap: .4rem; align-items: center; }
+.guest-row input[type="email"], .guest-row input:not([type]) { min-width: 0; }
+.guest-kid { display: inline-flex; align-items: center; gap: .25rem; white-space: nowrap; }
+.draw-addmore { display: flex; flex-direction: column; gap: .35rem; }
+@media (max-width: 560px) { .guest-row { grid-template-columns: minmax(0, 1fr) auto auto; } .guest-row input[type="email"] { grid-column: 1 / -1; grid-row: 2; } }

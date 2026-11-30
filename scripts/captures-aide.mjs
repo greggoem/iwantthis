@@ -129,6 +129,7 @@ async function mock(route, o) {
       members: [m(ME, 'Léa', { organizer: true, me: true, paid: true, amount: o.ggFree ? 100 : 62.25 }), m(JULIE, 'Julie', { organizer: true, paid: true, amount: o.ggFree ? 80 : 62.25 }), m(MARC, 'Marc', { amount: o.ggFree ? 70 : 62.25 }), m(PAUL, 'Paul', { amount: o.ggFree ? 50 : 62.25 }), m('x', 'Mamie Jo', { answer: 'pending', amount: null, paid: null })],
       extras: [] })
   }
+  if (p.endsWith('/rpc/my_contacts')) return ok(o.guests ? [{ user_id: 'U9', display_name: 'Christophe', status: null }] : [])
   if (p.endsWith('/rpc/my_child_lists')) return ok(o.kids ? [TOM] : [])
   if (p.endsWith('/rpc/list_managers_info')) return ok({ owner: { id: ME, name: 'Léa' }, managers: [], invites: [], transfer: null })
   if (p.endsWith('/rpc/event_child_lists_info')) return ok(o.kids ? [{ ...TOM, managers: [ME], managed_kind: 'enfant', count: 3, mine: true, shown: true }] : [])
@@ -250,8 +251,8 @@ await shoot('event-4-rejoindre', '#/e/noel24', [], {}, [{ n: 1, sel: 'button:has
 // 9 · Tirage
 await shoot('tirage-1', '#/evenements/E1', [scrollTo('#tirage')], { drawOn: true }, [{ n: 1, sel: '.draw-launch', at: 'tl' }])
 await shoot('tirage-invites', '#/evenements/E1', [scrollTo('#tirage'), click('.draw-org button:has-text("Modifier")'), click('button:has-text("pas encore inscrites")'),
-  (p) => p.fill('.draw-guests textarea', 'Sophie, sophie@exemple.be\nMax, max@exemple.be'), scrollTo('.draw-guests .btn-primary')], { drawOn: true, guests: true },
-  [{ n: 1, sel: '.draw-guests textarea', at: 'tl' }, { n: 2, sel: '.draw-guests .kid-check', at: 'tl' }, { n: 3, sel: '.draw-guests .btn-primary', at: 'tl' }])
+  (p) => p.fill('.guest-row input >> nth=0', 'Max'), (p) => p.fill('.guest-row input[type=email] >> nth=0', 'max@exemple.be'), scrollTo('.draw-guests .btn-primary')], { drawOn: true, guests: true },
+  [{ n: 1, sel: '.draw-addmore', at: 'tl' }, { n: 2, sel: '.guest-row', at: 'tl' }, { n: 3, sel: '.draw-guests .btn-primary', at: 'tl' }])
 await shoot('tirage-groupe', '#/evenements/E1', [scrollTo('#tirage'), click('.draw-org button:has-text("Modifier")'), click('button:has-text("Ajouter un groupe")'),
   click('.draw-pairing .draw-chip:has-text("Marc")'), click('.draw-pairing .draw-chip:has-text("Paul")'), scrollTo('.draw-pairing .btn-primary')], { drawOn: true },
   [{ n: 1, sel: '.draw-pairing .draw-chips', at: 'tl' }, { n: 2, sel: '.draw-pairing .btn-primary', at: 'tl' }])

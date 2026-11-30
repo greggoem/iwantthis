@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase, errMsg } from '../lib/supabase'
 import { formatDateShort } from '../lib/format'
-import { IconButton, Notice } from './ui'
+import { Notice } from './ui'
 import { PersonDot } from './ListPills'
 import { useConfirm } from './Confirm'
 import Icon from './Icon'
@@ -249,7 +249,7 @@ export default function Draws({ eventId, isOrg, me, candidates, pendingInvites, 
       )}
 
       {editing && (
-        <DrawEditor eventId={eventId} draw={editing === 'new' ? null : editing} draws={draws} candidates={candidates} me={me} isFirst={!draws.length} onGuests={onChanged}
+        <DrawEditor eventId={eventId} draw={editing === 'new' ? null : editing} draws={draws} candidates={candidates} me={me} isFirst={!draws.length}
           onClose={() => setEditing(null)}
           onSaved={async (name, isNew) => { setEditing(null); setErr(''); setMsg(isNew ? `Tirage « ${name} » créé.` : 'Tirage enregistré.'); await load(); onChanged?.() }} />
       )}
@@ -257,62 +257,10 @@ export default function Draws({ eventId, isOrg, me, candidates, pendingInvites, 
   )
 }
 
-function DrawEditor({ eventId, draw, draws, candidates, me, isFirst, onClose, onSaved, onGuests }: {
+function DrawEditor({ eventId, draw, draws, candidates, me, isFirst, onClose, onSaved }: {
   eventId: string; draw: Draw | null; draws: Draw[]; candidates: DrawCandidate[]; me: string; isFirst: boolean
-  onClose: () => void; onSaved: (name: string, isNew: boolean) => void; onGuests?: () => void
+  onClose: () => void; onSaved: (name: string, isNew: boolean) => void
 }) {
-  // ajouter des personnes pas encore inscrites : prénom + e-mail (+ enfant : e-mail du parent)
-  type GuestRow = { name: string; email: string; kid: boolean }
-  const emptyRow = (): GuestRow => ({ name: '', email: '', kid: false })
-  const [guestOpen, setGuestOpen] = useState(false)
-  const [rows, setRows] = useState<GuestRow[]>([emptyRow()])
-  const [guestErr, setGuestErr] = useState('')
-  const [guestBusy, setGuestBusy] = useState(false)
-  const setRow = (i: number, p: Partial<GuestRow>) => setRows(rs => rs.map((r, j) => (j === i ? { ...r, ...p } : r)))
-  const addGuests = async () => {
-    const list = rows.map(r => ({ ...r, name: r.name.trim(), email: r.email.trim() })).filter(r => r.name || r.email)
-    if (!list.length) { setGuestErr('Indiquez au moins un prénom et un e-mail.'); return }
-    const bad = list.find(r => !r.name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(r.email))
-    if (bad) { setGuestErr(!bad.name ? `Il manque le prénom pour ${bad.email}.` : `Adresse e-mail invalide pour ${bad.name}.`); return }
-    setGuestBusy(true); setGuestErr('')
-    const ids: string[] = []
-    for (const r of list) {
-      const { data, error } = await supabase.rpc('add_draw_guest', { p_event: eventId, p_name: r.name, p_email: r.email, p_kid: r.kid })
-      if (error) { setGuestBusy(false); setGuestErr(errMsg(error)); if (ids.length) { setPicked(s => new Set([...s, ...ids])); onGuests?.() } return }
-      ids.push(data as string)
-    }
-    setPicked(s => new Set([...s, ...ids]))
-    setGuestBusy(false); setRows([emptyRow()]); setGuestOpen(false)
-    onGuests?.()
-  }
-
-  // mes proches déjà inscrits (rencontrés dans d'autres événements) et mes enfants, pas encore dans l'événement
-  const [contacts, setContacts] = useState<{ user_id: string; display_name: string; status: string | null }[]>([])
-  const [myKids, setMyKids] = useState<{ id: string; child_name: string; child_color: string | null }[]>([])
-  const [adding, setAdding] = useState<string | null>(null)
-  useEffect(() => {
-    supabase.rpc('my_contacts', { p_event: eventId }).then(({ data }) => setContacts(((data as typeof contacts) ?? []).filter(c => !c.status)))
-    supabase.rpc('my_child_lists').then(({ data }) => setMyKids((data as typeof myKids) ?? []))
-  }, [eventId])
-  const kidsOut = myKids.filter(k => !candidates.some(c => c.pid === k.id))
-  const addContact = async (uid: string) => {
-    setAdding(uid); setGuestErr('')
-    const { data, error } = await supabase.rpc('invite_contacts', { p_event: eventId, p_users: [uid] })
-    setAdding(null)
-    if (error) { setGuestErr(errMsg(error)); return }
-    const inv = ((data as { invite_id: string }[]) ?? [])[0]?.invite_id
-    setContacts(cs => cs.filter(c => c.user_id !== uid))
-    if (inv) setPicked(s => new Set([...s, inv]))
-    onGuests?.()
-  }
-  const addKid = async (lid: string) => {
-    setAdding(lid); setGuestErr('')
-    const { error } = await supabase.rpc('set_event_list_shown', { p_event: eventId, p_list: lid, p_shown: true })
-    setAdding(null)
-    if (error) { setGuestErr(errMsg(error)); return }
-    setPicked(s => new Set([...s, lid]))
-    onGuests?.()
-  }
   const [name, setName] = useState(draw?.name ?? (isFirst ? 'Tirage au sort' : ''))
   const [picked, setPicked] = useState<Set<string>>(() => new Set(draw ? draw.participants.map(p => p.pid) : isFirst ? candidates.filter(c => c.kind === 'user').map(c => c.pid) : []))
   const [blocks, setBlocks] = useState<Block[]>(draw?.blocks ?? [])
@@ -418,46 +366,7 @@ function DrawEditor({ eventId, draw, draws, candidates, me, isFirst, onClose, on
               )
             })}
           </div>
-          {(contacts.length > 0 || kidsOut.length > 0) && (
-            <div className="draw-addmore">
-              <span className="small muted">Ajouter vos proches :</span>
-              <div className="draw-chips">
-                {kidsOut.map(k => (
-                  <button key={k.id} type="button" className="draw-chip off" disabled={adding === k.id} onClick={() => addKid(k.id)} title="Ajouter à l'événement et au tirage">
-                    <PersonDot name={k.child_name} color={k.child_color ?? 'corail'} size={26} /><span>{k.child_name}</span><Icon name="plus" size={13} />
-                  </button>
-                ))}
-                {contacts.map(c => (
-                  <button key={c.user_id} type="button" className="draw-chip off" disabled={adding === c.user_id} onClick={() => addContact(c.user_id)} title="Inviter et ajouter au tirage">
-                    <PersonDot name={c.display_name} color={tint(c.display_name)} size={26} /><span>{c.display_name}</span><Icon name="plus" size={13} />
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-          {guestOpen ? (
-            <div className="draw-pairing draw-guests">
-              <strong className="small">Pas encore inscrits</strong>
-              {rows.map((r, i) => (
-                <div key={i} className="guest-row">
-                  <input value={r.name} onChange={e => setRow(i, { name: e.target.value })} placeholder="Prénom" aria-label={`Prénom (personne ${i + 1})`} autoFocus={i === rows.length - 1} />
-                  <input type="email" inputMode="email" value={r.email} onChange={e => setRow(i, { email: e.target.value })} placeholder={r.kid ? 'E-mail du parent' : 'E-mail'} aria-label={`E-mail (personne ${i + 1})`} />
-                  <label className="guest-kid small"><input type="checkbox" checked={r.kid} onChange={e => setRow(i, { kid: e.target.checked })} /> enfant</label>
-                  {rows.length > 1 && <IconButton icon="x" label="Retirer cette ligne" onClick={() => setRows(rs => rs.filter((_, j) => j !== i))} />}
-                </div>
-              ))}
-              <div><button type="button" className="btn btn-ghost btn-sm" onClick={() => setRows(rs => [...rs, emptyRow()])}><Icon name="plus" size={14} /> Une autre personne</button></div>
-              <p className="small muted" style={{ margin: 0 }}>« enfant » : mettez l'e-mail d'un parent. Après le tirage, chacun reçoit par e-mail le nom qu'il a tiré, avec un lien pour s'inscrire (avec l'adresse de son choix) et voir la liste.</p>
-              {guestErr && <Notice>{guestErr}</Notice>}
-              <div className="row gap">
-                <button type="button" className="btn btn-primary btn-sm" disabled={guestBusy} onClick={addGuests}>{guestBusy ? 'Ajout…' : 'Ajouter au tirage'}</button>
-                <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setGuestOpen(false); setGuestErr('') }}>Annuler</button>
-              </div>
-            </div>
-          ) : (
-            <div><button type="button" className="btn btn-sm" onClick={() => setGuestOpen(true)}><Icon name="mail" size={15} /> Ajouter des personnes pas encore inscrites</button></div>
-          )}
-          {!guestOpen && guestErr && <Notice>{guestErr}</Notice>}
+          <p className="small muted" style={{ margin: 0 }}>Il manque quelqu'un ? Ajoutez-le à l'événement (bouton « Inviter », par son nom et son e-mail) : il apparaît ici, même s'il n'est pas encore inscrit <Icon name="mail" size={12} />.</p>
         </div>
 
         <div className="draw-step">

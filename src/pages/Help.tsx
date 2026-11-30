@@ -192,8 +192,8 @@ const SECTIONS: Section[] = [
       },
       {
         title: 'Avec des personnes pas encore inscrites',
-        text: <>Pas besoin d'attendre que tout le monde rejoigne l'événement. Dans le tirage, touchez vos proches déjà inscrits ou vos enfants pour les ajouter <N n={1} />. Pour les autres, touchez <strong>Ajouter des personnes pas encore inscrites</strong> : un prénom et un e-mail par personne, et pour un enfant cochez « enfant » et mettez l'e-mail d'un parent <N n={2} />. Touchez <strong>Ajouter au tirage</strong> <N n={3} />, puis lancez le tirage. Chacun reçoit par e-mail le nom qu'il a tiré, avec un lien pour s'inscrire (avec l'adresse de son choix) et voir la liste de cette personne. Une relance part 3 jours plus tard, puis 7 jours avant l'événement. Dans « En attente », vous pouvez renvoyer l'e-mail, corriger une adresse, ou relier la personne si elle s'est inscrite autrement (bouton <Icon name="users" size={14} />). Astuce : en créant l'événement, cochez <strong>Faire un tirage au sort</strong> pour arriver directement ici.</>,
-        shots: [{ src: 'tirage-invites', alt: 'Ajouter des personnes pas encore inscrites au tirage' }],
+        text: <>Pas besoin d'attendre que tout le monde soit inscrit. Créez l'événement, puis touchez <strong>Inviter</strong> : choisissez vos proches déjà inscrits <N n={1} />, et pour les autres entrez un nom et un e-mail <N n={2} /> (pour un enfant, cochez « enfant » et mettez l'e-mail d'un parent <N n={3} />). Faites ensuite le tirage tout de suite : les personnes pas encore inscrites y figurent déjà (avec une petite enveloppe). Chacune reçoit par e-mail le nom qu'elle a tiré, avec un lien pour s'inscrire (avec l'adresse de son choix) et voir la liste de cette personne. Une relance part 3 jours plus tard, puis 7 jours avant l'événement. Dans « En attente », vous pouvez renvoyer l'e-mail, corriger une adresse, ou relier la personne si elle s'est inscrite autrement (bouton <Icon name="users" size={14} />).</>,
+        shots: [{ src: 'tirage-invites', alt: 'Inviter des personnes pas encore inscrites avant le tirage' }],
       },
       {
         title: 'Chacun découvre son résultat',

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { PersonDot } from '../components/ListPills'
 import { kidShownIn, managedTag, KID_COLOR_KEYS } from '../lib/kids'
@@ -31,7 +31,6 @@ interface Override { event_id: string; list_id: string; shown: boolean }
 
 export default function EventDetail() {
   const { id } = useParams()
-  const [params, setParams] = useSearchParams()
   const { session } = useAuth()
   const me = session!.user.id
   const nav = useNavigate()
@@ -56,6 +55,7 @@ export default function EventDetail() {
   const [eiErr, setEiErr] = useState('')
   const [invName, setInvName] = useState('')
   const [invEmail, setInvEmail] = useState('')
+  const [invKid, setInvKid] = useState(false)   // enfant pas encore inscrit : e-mail d'un parent
   const [addManaged, setAddManaged] = useState(false)
   const [newDraw, setNewDraw] = useState(0)
   const [hasDraws, setHasDraws] = useState(false)
@@ -95,10 +95,6 @@ export default function EventDetail() {
   }, [id])
 
   useEffect(() => { load() }, [load])
-  // « Faire un tirage au sort » coché à la création : on ouvre directement le nouveau tirage
-  useEffect(() => {
-    if (!loading && ev && ev.created_by === me && params.get('tirage')) { setParams({}, { replace: true }); setHasDraws(true); setNewDraw(n => n + 1) }
-  }, [loading, ev, me, params, setParams])
 
   const name = (uid: string) => members.find(m => m.user_id === uid)?.profiles?.display_name ?? '—'
   const whoManages = (k: KidRow) => {
@@ -190,13 +186,22 @@ export default function EventDetail() {
   const addInvite = async (e: FormEvent) => {
     e.preventDefault()
     setErr(''); setMsg('')
+    if (invKid) {
+      // enfant : participe aux tirages ; le parent reçoit le résultat par e-mail avec un lien pour s'inscrire
+      const { error } = await supabase.rpc('add_draw_guest', { p_event: id, p_name: invName, p_email: invEmail, p_kid: true })
+      if (error) { setErr(errMsg(error)); return }
+      setMsg(`${invName.trim()} est ajouté. Vous pouvez déjà le mettre dans un tirage : le parent recevra son résultat par e-mail, avec un lien pour s'inscrire.`)
+      setInvName(''); setInvEmail(''); setInvKid(false)
+      await load()
+      return
+    }
     const { data, error } = await supabase.rpc('add_event_invite', { p_event: id, p_name: invName, p_email: invEmail })
     if (error) { setErr(errMsg(error)); return }
     const first = invName.trim()
     const mailed = await sendInviteEmail(invEmail)
     const lead = data === 'invited_notified'
       ? `${first} a déjà un compte : elle vient d'être notifiée dans le site et devra accepter pour rejoindre l'événement.`
-      : `${first} n'a pas encore de compte : invitation créée, en attente de son accord.`
+      : `${first} n'a pas encore de compte : invitation créée, en attente de son accord. Vous pouvez déjà l'ajouter à un tirage.`
     setMsg(`${lead} ${mailed}`)
     setInvName(''); setInvEmail('')
     await load()
@@ -435,10 +440,17 @@ export default function EventDetail() {
             <h3 style={{ margin: 0 }}>Par son nom et son e-mail</h3>
             <p className="small muted">La personne reçoit un e-mail (et une notification si elle a déjà un compte) et choisit de rejoindre l'événement ou de refuser : rien n'est visible avant son accord.</p>
             <form className="invite-form" onSubmit={addInvite}>
-              <input required maxLength={80} value={invName} onChange={e => setInvName(e.target.value)} placeholder="Nom (ex. Marie)" aria-label="Nom" />
-              <input required type="email" maxLength={200} value={invEmail} onChange={e => setInvEmail(e.target.value)} placeholder="E-mail" aria-label="E-mail" />
+              <input required maxLength={80} value={invName} onChange={e => setInvName(e.target.value)} placeholder={invKid ? 'Prénom de l\'enfant' : 'Nom (ex. Marie)'} aria-label="Nom" />
+              <input required type="email" maxLength={200} value={invEmail} onChange={e => setInvEmail(e.target.value)} placeholder={invKid ? 'E-mail d\'un parent' : 'E-mail'} aria-label="E-mail" />
               <button className="btn btn-primary">Ajouter</button>
             </form>
+            {isOrg && (
+              <label className="kid-check small">
+                <input type="checkbox" checked={invKid} onChange={e => setInvKid(e.target.checked)} />
+                <span>C'est un <strong>enfant</strong> : l'e-mail est celui d'un parent</span>
+              </label>
+            )}
+            {isOrg && <p className="small muted" style={{ margin: 0 }}>Pas besoin d'attendre qu'ils s'inscrivent pour faire le tirage : ceux qui ne sont pas encore inscrits reçoivent leur résultat par e-mail.</p>}
           </div>
         </Modal>
       )}

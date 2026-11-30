@@ -20,7 +20,7 @@ import Draws, { type DrawCandidate } from '../components/Draws'
 import ContactPicker from '../components/ContactPicker'
 import ChildForm, { type ChildDraft } from '../components/ChildForm'
 
-interface Invite { id: string; name: string; email: string; kid?: boolean; draw_emailed_at?: string | null }
+interface Invite { id: string; name: string; email: string; kid?: boolean; draw_emailed_at?: string | null; hasAccount?: boolean }
 
 const imageFrom = (dt: DataTransfer | null): File | undefined =>
   Array.from(dt?.files ?? []).find(f => f.type.startsWith('image/')) ?? Array.from(dt?.items ?? []).find(i => i.type.startsWith('image/'))?.getAsFile() ?? undefined
@@ -83,7 +83,14 @@ export default function EventDetail() {
       supabase.rpc('event_child_lists_info', { p_event: id! }),   // listes gérées, y compris à deux parents
     ])
     setOverrides((ov.data as Override[]) ?? [])
-    setInvites((inv.data as Invite[]) ?? [])
+    let invs = (inv.data as Invite[]) ?? []
+    if (invs.length) {
+      // l'organisateur voit qui a déjà un compte (il a saisi ces adresses lui-même)
+      const { data: acc } = await supabase.rpc('event_invite_accounts', { p_event: id! })
+      const has = new Set(((acc as { invite_id: string; has_account: boolean }[]) ?? []).filter(a => a.has_account).map(a => a.invite_id))
+      invs = invs.map(i => ({ ...i, hasAccount: has.has(i.id) }))
+    }
+    setInvites(invs)
     type WRow = { id: string; owner_id: string; child_name: string | null; child_age: string | null; child_color: string | null; in_events: boolean; managed_kind: string | null; items?: { count: number }[] }
     const all = (w.data as WRow[]) ?? []
     const wl = all.filter(l => !l.child_name)
@@ -149,8 +156,8 @@ export default function EventDetail() {
   const drawCandidates: DrawCandidate[] = [
     ...members.filter(m => !m.kids_only).map(m => ({ pid: m.user_id, kind: 'user' as const, name: m.profiles?.display_name ?? '—', color: null, owner_id: m.user_id, ownerName: m.profiles?.display_name ?? '' })),
     ...shownKids.map(k => ({ pid: k.id, kind: 'kid' as const, name: k.child_name, color: k.child_color, owner_id: k.owner_id, ownerName: name(k.owner_id) })),
-    // personnes invitées par e-mail, pas encore inscrites : elles peuvent déjà être dans un tirage
-    ...(isOrg ? invites : []).map(i => ({ pid: i.id, kind: 'guest' as const, name: i.name, color: i.kid ? 'corail' : null, owner_id: '', ownerName: '', email: i.email, kidGuest: Boolean(i.kid) })),
+    // personnes invitées par e-mail qui n'ont pas encore rejoint (inscrites ou non) : elles peuvent déjà être dans un tirage
+    ...(isOrg ? invites : []).map(i => ({ pid: i.id, kind: 'guest' as const, name: i.name, color: i.kid ? 'corail' : null, owner_id: '', ownerName: '', email: i.email, kidGuest: Boolean(i.kid), hasAccount: Boolean(i.hasAccount) })),
   ]
 
   const run = async (fn: () => PromiseLike<{ error: { message: string } | null }>, ok = '') => {
@@ -386,7 +393,7 @@ export default function EventDetail() {
             {invites.map(i => (
               <li key={i.id} className="card item">
                 <div className="item-main">
-                  <strong>{i.name}</strong><span className="tag">{i.kid ? 'enfant · pas encore inscrit' : 'pas encore inscrit'}</span>
+                  <strong>{i.name}</strong><span className="tag">{i.kid ? 'enfant · pas encore inscrit' : i.hasAccount ? 'a un compte · pas encore rejoint' : 'pas encore inscrit'}</span>
                   <p className="small muted">{i.kid ? `parent : ${i.email}` : i.email}{inDoneDraw(i) && ` · résultat du tirage envoyé le ${formatDateShort(i.draw_emailed_at!)}`}</p>
                 </div>
                 <div className="item-actions">
@@ -450,7 +457,7 @@ export default function EventDetail() {
                 <span>C'est un <strong>enfant</strong> : l'e-mail est celui d'un parent</span>
               </label>
             )}
-            {isOrg && <p className="small muted" style={{ margin: 0 }}>Pas besoin d'attendre qu'ils s'inscrivent pour faire le tirage : ceux qui ne sont pas encore inscrits reçoivent leur résultat par e-mail.</p>}
+            {isOrg && <p className="small muted" style={{ margin: 0 }}>Pas besoin d'attendre qu'ils s'inscrivent pour faire le tirage : ceux qui n'ont pas encore rejoint l'événement reçoivent leur résultat par e-mail.</p>}
           </div>
         </Modal>
       )}

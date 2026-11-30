@@ -10,8 +10,8 @@ import Modal from './Modal'
 import ActionMenu from './ActionMenu'
 
 /** Participant possible d'un tirage : un invité (compte) ou une liste d'enfant visible dans l'événement */
-/** guest : invité par e-mail, pas encore inscrit (il reçoit le nom tiré par e-mail avec un lien pour s'inscrire) */
-export interface DrawCandidate { pid: string; kind: 'user' | 'kid' | 'guest'; name: string; color: string | null; owner_id: string; ownerName: string; email?: string; kidGuest?: boolean }
+/** guest : invité par e-mail qui n'a pas encore rejoint l'événement, inscrit ou non (il reçoit le nom tiré par e-mail avec un lien) */
+export interface DrawCandidate { pid: string; kind: 'user' | 'kid' | 'guest'; name: string; color: string | null; owner_id: string; ownerName: string; email?: string; kidGuest?: boolean; hasAccount?: boolean }
 interface Participant { pid: string; kind: 'user' | 'kid' | 'guest'; name: string; color: string | null; owner_id: string }
 interface Block { giver: string; receiver: string }
 interface Mine { giver: string; giver_kind: 'me' | 'kid'; giver_name: string; receiver: string; receiver_name: string | null; receiver_kind: 'user' | 'kid'; receiver_color: string | null; receiver_list: string | null }
@@ -104,16 +104,18 @@ export default function Draws({ eventId, isOrg, me, candidates, pendingInvites, 
   }
   const run = async (d: Draw) => {
     const guests = d.participants.filter(p => p.kind === 'guest').map(p => candidates.find(c => c.pid === p.pid)).filter(Boolean) as DrawCandidate[]
-    const guestList = guests.map(g => `${g.name}${g.kidGuest ? ' (parent)' : ''} : ${g.email}`).join('\n')
-    if (d.done_at && !(await confirm({ title: `Refaire « ${d.name} » ?`, message: 'Les résultats actuels de ce tirage seront remplacés et chaque participant sera prévenu.' + (guests.length ? ` Les ${guests.length} personne(s) pas encore inscrite(s) recevront un NOUVEAU nom par e-mail.` : ''), confirmLabel: 'Refaire le tirage', danger: true }))) return
-    if (!d.done_at && guests.length && !(await confirm({ title: 'Vérifiez les adresses', message: `${guests.length === 1 ? 'Cette personne' : `Ces ${guests.length} personnes`} pas encore inscrite${guests.length > 1 ? 's' : ''} recevr${guests.length > 1 ? 'ont' : 'a'} par e-mail le nom tiré, avec un lien pour s'inscrire. Une adresse fausse dévoilerait le secret :\n\n${guestList}`, confirmLabel: 'Lancer le tirage' }))) return
+    const guestList = guests.map(g => `• ${g.name} : ${g.email}${g.kidGuest ? ' (parent)' : g.hasAccount ? ' (a déjà un compte)' : ' (pas encore inscrit)'}`).join('\n')
+    const allHave = guests.every(g => g.hasAccount), noneHave = guests.every(g => !g.hasAccount)
+    const link = allHave ? 'avec un lien pour rejoindre l\'événement' : noneHave ? 'avec un lien pour s\'inscrire' : 'avec un lien pour rejoindre l\'événement (et s\'inscrire si besoin)'
+    if (d.done_at && !(await confirm({ title: `Refaire « ${d.name} » ?`, message: 'Les résultats actuels de ce tirage seront remplacés et chaque participant sera prévenu.' + (guests.length ? ` Les ${guests.length} personne(s) qui n'ont pas encore rejoint l'événement recevront un NOUVEAU nom par e-mail.` : ''), confirmLabel: 'Refaire le tirage', danger: true }))) return
+    if (!d.done_at && guests.length && !(await confirm({ title: 'Vérifiez les adresses', message: <span style={{ whiteSpace: 'pre-line' }}>{`${guests.length === 1 ? 'Cette personne n\'a' : `Ces ${guests.length} personnes n'ont`} pas encore rejoint l'événement : ${guests.length > 1 ? 'elles recevront' : 'elle recevra'} par e-mail le nom tiré, ${link}. Une adresse fausse dévoilerait le secret :\n\n${guestList}`}</span>, confirmLabel: 'Lancer le tirage' }))) return
     setErr(''); setMsg(''); setBusy(d.id)
     const { error } = await supabase.rpc('run_one_draw', { p_draw: d.id })
     if (error) { setBusy(''); setErr(errMsg(error)); return }
     setShown(s => ({ ...s, [d.id]: false }))
     const mails = await sendMails(d.id)
     setBusy('')
-    setMsg(`Tirage « ${d.name} » effectué ! Chaque participant a été prévenu${guests.length ? ' (les personnes pas encore inscrites, par e-mail avec leur résultat)' : ''}. ${mails}`)
+    setMsg(`Tirage « ${d.name} » effectué ! Chaque participant a été prévenu${guests.length ? " (ceux qui n'ont pas encore rejoint l'événement, par e-mail avec leur résultat)" : ''}. ${mails}`)
     await load(); onChanged?.()
   }
   const reset = async (d: Draw) => {
@@ -219,7 +221,7 @@ export default function Draws({ eventId, isOrg, me, candidates, pendingInvites, 
               {peopleOpen && (
                 <div className="draw-people">
                   {people.map(p => (
-                    <span key={p.pid} className="draw-person"><PersonDot name={p.name} color={p.kind === 'kid' ? (p.color ?? 'corail') : tint(p.name)} size={40} /><span>{p.name}{p.kind === 'guest' && <span className="small muted"> · pas encore inscrit</span>}</span></span>
+                    <span key={p.pid} className="draw-person"><PersonDot name={p.name} color={p.kind === 'kid' ? (p.color ?? 'corail') : tint(p.name)} size={40} /><span>{p.name}{p.kind === 'guest' && <span className="small muted"> · {candidates.find(c => c.pid === p.pid)?.hasAccount ? 'pas encore rejoint' : 'pas encore inscrit'}</span>}</span></span>
                   ))}
                 </div>
               )}
@@ -244,7 +246,7 @@ export default function Draws({ eventId, isOrg, me, candidates, pendingInvites, 
       {isOrg && draws.length > 0 && (
         <>
           {outside.length > 0 && <p className="small muted">Dans aucun tirage : {outside.map(c => c.name).join(', ')}.</p>}
-          {pendingInvites > 0 && <p className="small muted">{plural(pendingInvites, 'personne')} invitée{pendingInvites > 1 ? 's' : ''} pas encore inscrite{pendingInvites > 1 ? 's' : ''} : vous pouvez déjà {pendingInvites > 1 ? 'les' : 'la'} mettre dans un tirage, {pendingInvites > 1 ? 'elles recevront' : 'elle recevra'} son résultat par e-mail.</p>}
+          {pendingInvites > 0 && <p className="small muted">{plural(pendingInvites, 'personne')} invitée{pendingInvites > 1 ? 's' : ''} qui n'{pendingInvites > 1 ? 'ont' : 'a'} pas encore rejoint l'événement : vous pouvez déjà {pendingInvites > 1 ? 'les' : 'la'} mettre dans un tirage, {pendingInvites > 1 ? 'elles recevront' : 'elle recevra'} son résultat par e-mail.</p>}
         </>
       )}
 
@@ -356,7 +358,7 @@ function DrawEditor({ eventId, draw, draws, candidates, me, isFirst, onClose, on
             {sorted.map(c => {
               const on = picked.has(c.pid)
               const also = otherDraws(c.pid)
-              const tip = [c.kind === 'kid' ? 'sans compte' : c.kind === 'guest' ? `pas encore inscrit · ${c.email}${c.kidGuest ? ' (parent)' : ''}` : '', also.length ? `aussi dans : ${also.join(', ')}` : ''].filter(Boolean).join(' · ')
+              const tip = [c.kind === 'kid' ? 'sans compte' : c.kind === 'guest' ? `${c.hasAccount ? 'a un compte, pas encore rejoint' : 'pas encore inscrit'} · ${c.email}${c.kidGuest ? ' (parent)' : ''}` : '', also.length ? `aussi dans : ${also.join(', ')}` : ''].filter(Boolean).join(' · ')
               return (
                 <button key={c.pid} type="button" className={`draw-chip${on ? ' on' : ''}`} aria-pressed={on} onClick={() => toggle(c.pid)} title={tip || undefined}>
                   {dot(c.pid, 26)}<span>{c.pid === me ? 'Vous' : c.name}</span>

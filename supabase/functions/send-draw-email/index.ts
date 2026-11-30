@@ -3,6 +3,7 @@
 // Secrets : BREVO_API_KEY ou RESEND_API_KEY, MAIL_FROM, SITE_URL (facultatif), APP_NAME (facultatif)
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { buildDraw, buildOneDraw, providerRequest, type DrawMail, type OneDrawMail, type Provider } from './mail.ts'
+import { buildGuestDraw, byInvite, type GuestDrawRow } from './guest.ts'
 
 const cors = {
   'access-control-allow-origin': '*',
@@ -18,11 +19,12 @@ Deno.serve(async (req) => {
   if (!auth) return json({ error: 'Non connecté' }, 401)
 
   // draw_id : un tirage parmi plusieurs (site actuel) ; event_id : ancien tirage unique (anciennes versions du site)
-  let body: { event_id?: string; draw_id?: string }
+  // invite_id : renvoyer son résultat à une personne pas encore inscrite
+  let body: { event_id?: string; draw_id?: string; invite_id?: string }
   try { body = await req.json() } catch { return json({ error: 'Requête invalide' }, 400) }
-  const drawId = String(body.draw_id ?? ''), eventId = String(body.event_id ?? '')
+  const drawId = String(body.draw_id ?? ''), eventId = String(body.event_id ?? ''), inviteId = String(body.invite_id ?? '')
   const isId = (s: string) => /^[0-9a-f-]{36}$/i.test(s)
-  if (!isId(drawId) && !isId(eventId)) return json({ error: 'Requête invalide' }, 400)
+  if (!isId(drawId) && !isId(eventId) && !isId(inviteId)) return json({ error: 'Requête invalide' }, 400)
 
   const brevo = Deno.env.get('BREVO_API_KEY'), resend = Deno.env.get('RESEND_API_KEY'), from = Deno.env.get('MAIL_FROM')
   const provider: Provider | null = brevo ? 'brevo' : resend ? 'resend' : null
@@ -36,10 +38,41 @@ Deno.serve(async (req) => {
 
   const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
   const site = Deno.env.get('SITE_URL') ?? 'https://iwantthis.gift/', app = Deno.env.get('APP_NAME') ?? 'I Want This'
+
+  // personnes pas encore inscrites : le nom tiré + leur lien personnel
+  const sendGuests = async (rows: GuestDrawRow[]) => {
+    let n = 0
+    for (const g of byInvite(rows)) {
+      const mail = buildGuestDraw(g, site, app)
+      const { url: u, init } = providerRequest(provider, key, from, { email: g[0].email, name: g[0].kid ? '' : g[0].guest_name }, mail)
+      try {
+        const resp = await fetch(u, init)
+        if (resp.ok) n++; else console.error('envoi refusé', provider, resp.status, (await resp.text()).slice(0, 200))
+      } catch (e) { console.error('envoi impossible', e) }
+    }
+    return n
+  }
+  if (isId(inviteId)) {
+    const { data, error } = await admin.rpc('request_guest_draw_email', { p_invite: inviteId, p_user: uid })
+    if (error) return json({ sent: 0, reason: 'refused', error: error.message })
+    const rows = (data ?? []) as GuestDrawRow[]
+    if (!rows.length) return json({ sent: 0, reason: 'refused', error: 'Cette personne n\'a pas encore de résultat de tirage.' })
+    return json({ sent: await sendGuests(rows), total: 1 })
+  }
+
   const { data, error } = isId(drawId)
     ? await admin.rpc('request_one_draw_emails', { p_draw: drawId, p_user: uid })
     : await admin.rpc('request_draw_emails', { p_event: eventId, p_user: uid })
-  if (error) return json({ sent: 0, reason: 'refused', error: error.message })
+  // invités pas encore inscrits (même si les e-mails des membres ont déjà été envoyés)
+  let guests = 0, guestTotal = 0
+  if (isId(drawId)) {
+    const g = await admin.rpc('request_draw_guest_emails', { p_draw: drawId, p_user: uid })
+    if (g.error) console.error('invités', g.error.message)
+    const grows = (g.data ?? []) as GuestDrawRow[]
+    guestTotal = byInvite(grows).length
+    guests = await sendGuests(grows)
+  }
+  if (error) return guestTotal ? json({ sent: guests, total: guestTotal, guests }) : json({ sent: 0, reason: 'refused', error: error.message })
   const rows = (data ?? []) as (DrawMail | OneDrawMail)[]
 
   let sent = 0
@@ -51,5 +84,5 @@ Deno.serve(async (req) => {
       if (resp.ok) sent++; else console.error('envoi refusé', provider, resp.status, (await resp.text()).slice(0, 200))
     } catch (e) { console.error('envoi impossible', e) }
   }
-  return json({ sent, total: rows.length })
+  return json({ sent: sent + guests, total: rows.length + guestTotal, guests })
 })

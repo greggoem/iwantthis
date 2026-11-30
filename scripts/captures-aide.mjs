@@ -174,6 +174,7 @@ async function mock(route, o) {
     }
     return ok(o.revealed ? REVEALED : CLAIMS)
   }
+  if (p.endsWith('/event_invites')) return ok(o.guests ? [{ id: 'I1', name: 'Sophie', email: 'sophie@exemple.be', kid: false, draw_emailed_at: null }, { id: 'I2', name: 'Emma', email: 'chris@exemple.be', kid: true, draw_emailed_at: null }] : [])
   const evRow = (e) => ({ ...e, ...(o.drawOn ? { draw_enabled: true } : {}), ...(o.draw ? { draw_enabled: true, draw_done_at: '2026-11-10T10:00:00Z', draw_count: 4 } : {}) })
   if (p.endsWith('/events')) {
     if (q.get('id')) return ok(evRow(EV))
@@ -248,6 +249,9 @@ await shoot('event-3-inviter', '#/evenements/E1', [click('.ev-btns .btn-primary'
 await shoot('event-4-rejoindre', '#/e/noel24', [], {}, [{ n: 1, sel: 'button:has-text("Rejoindre")', at: 'tl' }])
 // 9 · Tirage
 await shoot('tirage-1', '#/evenements/E1', [scrollTo('#tirage')], { drawOn: true }, [{ n: 1, sel: '.draw-launch', at: 'tl' }])
+await shoot('tirage-invites', '#/evenements/E1', [scrollTo('#tirage'), click('.draw-org button:has-text("Modifier")'), click('button:has-text("pas encore inscrites")'),
+  (p) => p.fill('.draw-guests textarea', 'Sophie, sophie@exemple.be\nMax, max@exemple.be'), scrollTo('.draw-guests .btn-primary')], { drawOn: true, guests: true },
+  [{ n: 1, sel: '.draw-guests textarea', at: 'tl' }, { n: 2, sel: '.draw-guests .kid-check', at: 'tl' }, { n: 3, sel: '.draw-guests .btn-primary', at: 'tl' }])
 await shoot('tirage-groupe', '#/evenements/E1', [scrollTo('#tirage'), click('.draw-org button:has-text("Modifier")'), click('button:has-text("Ajouter un groupe")'),
   click('.draw-pairing .draw-chip:has-text("Marc")'), click('.draw-pairing .draw-chip:has-text("Paul")'), scrollTo('.draw-pairing .btn-primary')], { drawOn: true },
   [{ n: 1, sel: '.draw-pairing .draw-chips', at: 'tl' }, { n: 2, sel: '.draw-pairing .btn-primary', at: 'tl' }])

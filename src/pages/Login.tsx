@@ -30,7 +30,7 @@ const GoogleG = () => (
  */
 export default function Login() {
   const pending = sessionStorage.getItem('postLoginPath') ?? ''
-  const invite = pending.startsWith('/l/') ? 'list' : pending.startsWith('/e/') ? 'event' : null
+  const invite = pending.startsWith('/l/') ? 'list' : pending.startsWith('/e/') ? 'event' : pending.startsWith('/i/') ? 'draw' : null
   const [mode, setMode] = useState<Mode>('start')
   // lien des e-mails de relance : #/login?email=… préremplit l'adresse
   const [email, setEmail] = useState(() => {
@@ -122,8 +122,8 @@ export default function Login() {
             <p className="muted" style={{ margin: 0 }}>Connexion ou inscription : c'est le même chemin, sans mot de passe à retenir.</p>
             {invite && (
               <Notice kind="info">
-                {invite === 'list' ? 'On vous a partagé une liste d\'envies. ' : 'On vous invite à un événement. '}
-                Connectez-vous (ou créez votre compte gratuit) pour {invite === 'list' ? 'la voir' : 'le rejoindre'}.
+                {invite === 'list' ? 'On vous a partagé une liste d\'envies. ' : invite === 'draw' ? 'Votre tirage au sort vous attend. ' : 'On vous invite à un événement. '}
+                Connectez-vous (ou créez votre compte gratuit) pour {invite === 'list' ? 'la voir' : invite === 'draw' ? 'voir la liste de la personne tirée' : 'le rejoindre'}.{invite === 'draw' && ' Avec l\'adresse de votre choix.'}
               </Notice>
             )}
             <Notice>{err}</Notice>

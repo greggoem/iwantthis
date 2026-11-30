@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { PersonDot } from '../components/ListPills'
 import { kidShownIn, managedTag, KID_COLOR_KEYS } from '../lib/kids'
 import { supabase, errMsg, eventInviteUrl, APP_NAME } from '../lib/supabase'
-import { formatDate } from '../lib/format'
+import { formatDate, formatDateShort } from '../lib/format'
 import type { EventRow, MemberRow } from '../lib/types'
 import { CopyField, IconButton, Notice, Spinner, copyText } from '../components/ui'
 import { useConfirm } from '../components/Confirm'
@@ -20,7 +20,7 @@ import Draws, { type DrawCandidate } from '../components/Draws'
 import ContactPicker from '../components/ContactPicker'
 import ChildForm, { type ChildDraft } from '../components/ChildForm'
 
-interface Invite { id: string; name: string; email: string }
+interface Invite { id: string; name: string; email: string; kid?: boolean; draw_emailed_at?: string | null }
 
 const imageFrom = (dt: DataTransfer | null): File | undefined =>
   Array.from(dt?.files ?? []).find(f => f.type.startsWith('image/')) ?? Array.from(dt?.items ?? []).find(i => i.type.startsWith('image/'))?.getAsFile() ?? undefined
@@ -31,6 +31,7 @@ interface Override { event_id: string; list_id: string; shown: boolean }
 
 export default function EventDetail() {
   const { id } = useParams()
+  const [params, setParams] = useSearchParams()
   const { session } = useAuth()
   const me = session!.user.id
   const nav = useNavigate()
@@ -77,7 +78,7 @@ export default function EventDetail() {
     const [w, dr, inv, ov, kl] = await Promise.all([
       supabase.from('wishlists').select('id,owner_id,child_name,child_age,child_color,in_events,managed_kind,items(count)').eq('items.is_group', false).in('owner_id', mem.map(k => k.user_id)).is('child_name', null),
       supabase.rpc('event_draws', { p_event: id! }),
-      supabase.from('event_invites').select('id,name,email').eq('event_id', id!).order('created_at'),   // visible de l'organisateur seulement
+      supabase.from('event_invites').select('id,name,email,kid,draw_emailed_at').eq('event_id', id!).order('created_at'),   // visible de l'organisateur seulement
       supabase.from('event_child_lists').select('event_id,list_id,shown').eq('event_id', id!),
       supabase.rpc('event_child_lists_info', { p_event: id! }),   // listes gérées, y compris à deux parents
     ])
@@ -94,6 +95,10 @@ export default function EventDetail() {
   }, [id])
 
   useEffect(() => { load() }, [load])
+  // « Faire un tirage au sort » coché à la création : on ouvre directement le nouveau tirage
+  useEffect(() => {
+    if (!loading && ev && ev.created_by === me && params.get('tirage')) { setParams({}, { replace: true }); setHasDraws(true); setNewDraw(n => n + 1) }
+  }, [loading, ev, me, params, setParams])
 
   const name = (uid: string) => members.find(m => m.user_id === uid)?.profiles?.display_name ?? '—'
   const whoManages = (k: KidRow) => {
@@ -148,6 +153,8 @@ export default function EventDetail() {
   const drawCandidates: DrawCandidate[] = [
     ...members.filter(m => !m.kids_only).map(m => ({ pid: m.user_id, kind: 'user' as const, name: m.profiles?.display_name ?? '—', color: null, owner_id: m.user_id, ownerName: m.profiles?.display_name ?? '' })),
     ...shownKids.map(k => ({ pid: k.id, kind: 'kid' as const, name: k.child_name, color: k.child_color, owner_id: k.owner_id, ownerName: name(k.owner_id) })),
+    // personnes invitées par e-mail, pas encore inscrites : elles peuvent déjà être dans un tirage
+    ...(isOrg ? invites : []).map(i => ({ pid: i.id, kind: 'guest' as const, name: i.name, color: i.kid ? 'corail' : null, owner_id: '', ownerName: '', email: i.email, kidGuest: Boolean(i.kid) })),
   ]
 
   const run = async (fn: () => PromiseLike<{ error: { message: string } | null }>, ok = '') => {
@@ -237,6 +244,21 @@ export default function EventDetail() {
     if (r?.reason === 'refused' && r.error) return r.error
     if (error || r?.reason) return 'L\'e-mail n\'a pas pu être envoyé : utilisez le bouton « E-mail » ci-dessous.'
     return ''
+  }
+  // personne pas encore inscrite qui a déjà un résultat de tirage : renvoyer cet e-mail (avec son nom tiré)
+  const inDoneDraw = (i: Invite) => Boolean(i.draw_emailed_at)
+  const resendDraw = async (i: Invite) => {
+    setErr(''); setMsg('')
+    const { data, error } = await supabase.functions.invoke('send-draw-email', { body: { invite_id: i.id } })
+    const r = data as { sent?: number; reason?: string; error?: string } | null
+    if (r?.sent) setMsg(`Résultat du tirage renvoyé à ${i.email}.`)
+    else setErr(r?.error ?? (r?.reason === 'not_configured' ? 'L\'envoi d\'e-mails n\'est pas encore activé sur le site.' : error ? 'L\'e-mail n\'a pas pu être envoyé.' : 'L\'e-mail n\'a pas pu être envoyé.'))
+    await load()
+  }
+  const [linking, setLinking] = useState<Invite | null>(null)
+  const linkTo = async (i: Invite, uid: string) => {
+    setLinking(null)
+    await run(() => supabase.rpc('link_invite_to_member', { p_invite: i.id, p_user: uid }), `${i.name} est relié${i.kid ? '' : '(e)'} à ${name(uid)} : son tirage est conservé.`)
   }
   const resendEmail = async (i: Invite) => { setErr(''); setMsg(await sendInviteEmail(i.email) || 'Demande envoyée.') }
   const removeInvite = async (i: Invite) => {
@@ -359,11 +381,14 @@ export default function EventDetail() {
             {invites.map(i => (
               <li key={i.id} className="card item">
                 <div className="item-main">
-                  <strong>{i.name}</strong><span className="tag">en attente</span>
-                  <p className="small muted">{i.email}</p>
+                  <strong>{i.name}</strong><span className="tag">{i.kid ? 'enfant · pas encore inscrit' : 'pas encore inscrit'}</span>
+                  <p className="small muted">{i.kid ? `parent : ${i.email}` : i.email}{inDoneDraw(i) && ` · résultat du tirage envoyé le ${formatDateShort(i.draw_emailed_at!)}`}</p>
                 </div>
                 <div className="item-actions">
-                  <button className="btn btn-sm" onClick={() => resendEmail(i)} title="Envoyer l'e-mail d'invitation depuis le site"><Icon name="mail" size={15} /> Envoyer</button>
+                  {isOrg && inDoneDraw(i)
+                    ? <button className="btn btn-sm" onClick={() => resendDraw(i)} title="Renvoyer l'e-mail avec le nom tiré et le lien pour s'inscrire"><Icon name="mail" size={15} /> Renvoyer le tirage</button>
+                    : <button className="btn btn-sm" onClick={() => resendEmail(i)} title="Envoyer l'e-mail d'invitation depuis le site"><Icon name="mail" size={15} /> Envoyer</button>}
+                  {isOrg && <IconButton icon="users" label="C'est déjà un membre (inscrit avec une autre adresse)" onClick={() => setLinking(i)} />}
                   <a className="btn btn-ghost btn-sm" href={mailtoFor(i)} title="Ouvrir votre messagerie avec le message prêt">E-mail</a>
                   <IconButton icon="copy" label="Copier le message d'invitation" onClick={() => copyInvite(i)} />
                   <IconButton icon="pencil" label="Modifier le nom ou l'e-mail" onClick={() => openEditInvite(i)} />
@@ -373,6 +398,20 @@ export default function EventDetail() {
             ))}
           </ul>
         </>
+      )}
+
+      {linking && (
+        <Modal title={`${linking.name} s'est déjà inscrit ?`} onClose={() => setLinking(null)}>
+          <div className="stack">
+            <p className="muted" style={{ margin: 0 }}>{linking.kid ? `Choisissez le parent de ${linking.name} : sa liste d'enfant reprendra sa place dans les tirages.` : `Si ${linking.name} s'est inscrit avec une autre adresse, choisissez-le : il reprend sa place dans les tirages, avec le même résultat.`}</p>
+            <div className="draw-chips">
+              {members.filter(m => m.user_id !== me || linking.kid).map(m => (
+                <button key={m.user_id} type="button" className="draw-chip" onClick={() => linkTo(linking, m.user_id)}>{m.profiles?.display_name ?? '—'}</button>
+              ))}
+            </div>
+            {members.length < 2 && <p className="small muted">Personne d'autre n'a encore rejoint l'événement.</p>}
+          </div>
+        </Modal>
       )}
 
       {inviteOpen && (

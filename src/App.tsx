@@ -24,6 +24,7 @@ import Confirm from './pages/Confirm'
 import Landing from './pages/Landing'
 import Welcome from './pages/Welcome'
 import Help from './pages/Help'
+import ClaimInvite from './pages/ClaimInvite'
 
 /** Connecté : l'application. Non connecté : page d'accueil sur « / », sinon connexion (en gardant la page voulue) */
 function Gate() {
@@ -126,6 +127,7 @@ export default function App() {
           <Route path="evenements" element={<Events />} />
           <Route path="evenements/:id" element={<EventDetail />} />
           <Route path="e/:code" element={<JoinEvent />} />
+          <Route path="i/:id" element={<ClaimInvite />} />
           <Route path="bienvenue" element={<Welcome />} />
           <Route path="aide" element={<Help />} />
           <Route path="profil" element={<Profile />} />

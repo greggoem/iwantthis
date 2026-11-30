@@ -24,6 +24,7 @@ export default function Events() {
   const [createErr, setCreateErr] = useState('')
   const [hasKids, setHasKids] = useState(false)
   const [kidsOnly, setKidsOnly] = useState(false)
+  const [withDraw, setWithDraw] = useState(false)
 
   const loadPending = () => supabase.rpc('my_pending_invites').then(({ data }) => setPending((data as Pending[]) ?? []))
   useEffect(() => { loadPending() }, [])
@@ -56,7 +57,7 @@ export default function Events() {
     if (error) { setCreateErr(errMsg(error)); return }
     const evId = (data as { id: string }).id
     if (kidsOnly) await supabase.rpc('set_event_kids_only', { p_event: evId, p_on: true })
-    nav(`/evenements/${evId}`)
+    nav(`/evenements/${evId}${withDraw ? '?tirage=1' : ''}`)
   }
 
   if (loading) return <Spinner />
@@ -119,6 +120,10 @@ export default function Events() {
             </label>
             <label>Date de remise des cadeaux
               <input required type="date" value={date} onChange={e => setDate(e.target.value)} />
+            </label>
+            <label className="kid-check">
+              <input type="checkbox" checked={withDraw} onChange={e => setWithDraw(e.target.checked)} />
+              <span><strong>Faire un tirage au sort</strong><br /><span className="muted small">Ajoutez tout de suite les participants, même ceux qui ne sont pas encore inscrits (prénom et e-mail) : chacun reçoit son résultat par e-mail.</span></span>
             </label>
             {hasKids && (
               <label className="kid-check">

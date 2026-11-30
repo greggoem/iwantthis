@@ -10,8 +10,9 @@ import Modal from './Modal'
 import ActionMenu from './ActionMenu'
 
 /** Participant possible d'un tirage : un invité (compte) ou une liste d'enfant visible dans l'événement */
-export interface DrawCandidate { pid: string; kind: 'user' | 'kid'; name: string; color: string | null; owner_id: string; ownerName: string }
-interface Participant { pid: string; kind: 'user' | 'kid'; name: string; color: string | null; owner_id: string }
+/** guest : invité par e-mail, pas encore inscrit (il reçoit le nom tiré par e-mail avec un lien pour s'inscrire) */
+export interface DrawCandidate { pid: string; kind: 'user' | 'kid' | 'guest'; name: string; color: string | null; owner_id: string; ownerName: string; email?: string; kidGuest?: boolean }
+interface Participant { pid: string; kind: 'user' | 'kid' | 'guest'; name: string; color: string | null; owner_id: string }
 interface Block { giver: string; receiver: string }
 interface Mine { giver: string; giver_kind: 'me' | 'kid'; giver_name: string; receiver: string; receiver_name: string | null; receiver_kind: 'user' | 'kid'; receiver_color: string | null; receiver_list: string | null }
 interface Draw { id: string; name: string; done_at: string | null; done_count: number | null; participants: Participant[]; blocks: Block[]; mine: Mine[] }
@@ -102,14 +103,17 @@ export default function Draws({ eventId, isOrg, me, candidates, pendingInvites, 
     return r.sent === r.total ? `${plural(r.sent ?? 0, 'e-mail')} d'annonce envoyé${(r.sent ?? 0) > 1 ? 's' : ''}.` : `${r.sent} e-mail(s) envoyé(s) sur ${r.total}.`
   }
   const run = async (d: Draw) => {
-    if (d.done_at && !(await confirm({ title: `Refaire « ${d.name} » ?`, message: 'Les résultats actuels de ce tirage seront remplacés et chaque participant sera prévenu.', confirmLabel: 'Refaire le tirage', danger: true }))) return
+    const guests = d.participants.filter(p => p.kind === 'guest').map(p => candidates.find(c => c.pid === p.pid)).filter(Boolean) as DrawCandidate[]
+    const guestList = guests.map(g => `${g.name}${g.kidGuest ? ' (parent)' : ''} : ${g.email}`).join('\n')
+    if (d.done_at && !(await confirm({ title: `Refaire « ${d.name} » ?`, message: 'Les résultats actuels de ce tirage seront remplacés et chaque participant sera prévenu.' + (guests.length ? ` Les ${guests.length} personne(s) pas encore inscrite(s) recevront un NOUVEAU nom par e-mail.` : ''), confirmLabel: 'Refaire le tirage', danger: true }))) return
+    if (!d.done_at && guests.length && !(await confirm({ title: 'Vérifiez les adresses', message: `${guests.length === 1 ? 'Cette personne' : `Ces ${guests.length} personnes`} pas encore inscrite${guests.length > 1 ? 's' : ''} recevr${guests.length > 1 ? 'ont' : 'a'} par e-mail le nom tiré, avec un lien pour s'inscrire. Une adresse fausse dévoilerait le secret :\n\n${guestList}`, confirmLabel: 'Lancer le tirage' }))) return
     setErr(''); setMsg(''); setBusy(d.id)
     const { error } = await supabase.rpc('run_one_draw', { p_draw: d.id })
     if (error) { setBusy(''); setErr(errMsg(error)); return }
     setShown(s => ({ ...s, [d.id]: false }))
     const mails = await sendMails(d.id)
     setBusy('')
-    setMsg(`Tirage « ${d.name} » effectué ! Chaque participant a reçu une notification. ${mails}`)
+    setMsg(`Tirage « ${d.name} » effectué ! Chaque participant a été prévenu${guests.length ? ' (les personnes pas encore inscrites, par e-mail avec leur résultat)' : ''}. ${mails}`)
     await load(); onChanged?.()
   }
   const reset = async (d: Draw) => {
@@ -215,7 +219,7 @@ export default function Draws({ eventId, isOrg, me, candidates, pendingInvites, 
               {peopleOpen && (
                 <div className="draw-people">
                   {people.map(p => (
-                    <span key={p.pid} className="draw-person"><PersonDot name={p.name} color={p.kind === 'kid' ? (p.color ?? 'corail') : tint(p.name)} size={40} /><span>{p.name}</span></span>
+                    <span key={p.pid} className="draw-person"><PersonDot name={p.name} color={p.kind === 'kid' ? (p.color ?? 'corail') : tint(p.name)} size={40} /><span>{p.name}{p.kind === 'guest' && <span className="small muted"> · pas encore inscrit</span>}</span></span>
                   ))}
                 </div>
               )}
@@ -240,12 +244,12 @@ export default function Draws({ eventId, isOrg, me, candidates, pendingInvites, 
       {isOrg && draws.length > 0 && (
         <>
           {outside.length > 0 && <p className="small muted">Dans aucun tirage : {outside.map(c => c.name).join(', ')}.</p>}
-          {pendingInvites > 0 && <p className="small muted">{plural(pendingInvites, 'personne')} n'{pendingInvites > 1 ? 'ont' : 'a'} pas encore rejoint l'événement : on pourra l{pendingInvites > 1 ? 'es' : 'a'} ajouter au tirage ensuite.</p>}
+          {pendingInvites > 0 && <p className="small muted">{plural(pendingInvites, 'personne')} invitée{pendingInvites > 1 ? 's' : ''} pas encore inscrite{pendingInvites > 1 ? 's' : ''} : vous pouvez déjà {pendingInvites > 1 ? 'les' : 'la'} mettre dans un tirage, {pendingInvites > 1 ? 'elles recevront' : 'elle recevra'} son résultat par e-mail.</p>}
         </>
       )}
 
       {editing && (
-        <DrawEditor eventId={eventId} draw={editing === 'new' ? null : editing} draws={draws} candidates={candidates} me={me} isFirst={!draws.length}
+        <DrawEditor eventId={eventId} draw={editing === 'new' ? null : editing} draws={draws} candidates={candidates} me={me} isFirst={!draws.length} onGuests={onChanged}
           onClose={() => setEditing(null)}
           onSaved={async (name, isNew) => { setEditing(null); setErr(''); setMsg(isNew ? `Tirage « ${name} » créé.` : 'Tirage enregistré.'); await load(); onChanged?.() }} />
       )}
@@ -253,10 +257,38 @@ export default function Draws({ eventId, isOrg, me, candidates, pendingInvites, 
   )
 }
 
-function DrawEditor({ eventId, draw, draws, candidates, me, isFirst, onClose, onSaved }: {
+function DrawEditor({ eventId, draw, draws, candidates, me, isFirst, onClose, onSaved, onGuests }: {
   eventId: string; draw: Draw | null; draws: Draw[]; candidates: DrawCandidate[]; me: string; isFirst: boolean
-  onClose: () => void; onSaved: (name: string, isNew: boolean) => void
+  onClose: () => void; onSaved: (name: string, isNew: boolean) => void; onGuests?: () => void
 }) {
+  // ajouter des personnes pas encore inscrites : « Prénom, e-mail » par ligne
+  const [guestOpen, setGuestOpen] = useState(false)
+  const [guestTxt, setGuestTxt] = useState('')
+  const [guestKids, setGuestKids] = useState(false)
+  const [guestErr, setGuestErr] = useState('')
+  const [guestBusy, setGuestBusy] = useState(false)
+  const addGuests = async () => {
+    const lines = guestTxt.split(/\n+/).map(l => l.trim()).filter(Boolean)
+    const parsed = lines.map(l => {
+      const m = l.match(/[^\s,;<>]+@[^\s,;<>]+\.[^\s,;<>]+/)
+      const email = m?.[0] ?? ''
+      const name = l.replace(email, '').replace(/[<>,;:\t]+/g, ' ').replace(/\s+/g, ' ').trim()
+      return { line: l, name, email }
+    })
+    const bad = parsed.filter(p => !p.email || !p.name)
+    if (!lines.length) { setGuestErr('Indiquez au moins une personne : « Prénom, e-mail ».'); return }
+    if (bad.length) { setGuestErr(`Il manque le prénom ou l'e-mail : ${bad.map(b => `« ${b.line} »`).join(', ')}`); return }
+    setGuestBusy(true); setGuestErr('')
+    const ids: string[] = []
+    for (const p of parsed) {
+      const { data, error } = await supabase.rpc('add_draw_guest', { p_event: eventId, p_name: p.name, p_email: p.email, p_kid: guestKids })
+      if (error) { setGuestBusy(false); setGuestErr(errMsg(error)); if (ids.length) { setPicked(s => new Set([...s, ...ids])); onGuests?.() } return }
+      ids.push(data as string)
+    }
+    setPicked(s => new Set([...s, ...ids]))
+    setGuestBusy(false); setGuestTxt(''); setGuestOpen(false); setGuestKids(false)
+    onGuests?.()
+  }
   const [name, setName] = useState(draw?.name ?? (isFirst ? 'Tirage au sort' : ''))
   const [picked, setPicked] = useState<Set<string>>(() => new Set(draw ? draw.participants.map(p => p.pid) : isFirst ? candidates.filter(c => c.kind === 'user').map(c => c.pid) : []))
   const [blocks, setBlocks] = useState<Block[]>(draw?.blocks ?? [])
@@ -352,15 +384,35 @@ function DrawEditor({ eventId, draw, draws, candidates, me, isFirst, onClose, on
             {sorted.map(c => {
               const on = picked.has(c.pid)
               const also = otherDraws(c.pid)
-              const tip = [c.kind === 'kid' ? 'sans compte' : '', also.length ? `aussi dans : ${also.join(', ')}` : ''].filter(Boolean).join(' · ')
+              const tip = [c.kind === 'kid' ? 'sans compte' : c.kind === 'guest' ? `pas encore inscrit · ${c.email}${c.kidGuest ? ' (parent)' : ''}` : '', also.length ? `aussi dans : ${also.join(', ')}` : ''].filter(Boolean).join(' · ')
               return (
                 <button key={c.pid} type="button" className={`draw-chip${on ? ' on' : ''}`} aria-pressed={on} onClick={() => toggle(c.pid)} title={tip || undefined}>
                   {dot(c.pid, 26)}<span>{c.pid === me ? 'Vous' : c.name}</span>
+                  {c.kind === 'guest' && <Icon name="mail" size={13} />}
                   {on && <Icon name="check" size={14} />}
                 </button>
               )
             })}
           </div>
+          {guestOpen ? (
+            <div className="draw-pairing draw-guests">
+              <label className="small">Pas encore inscrits : une personne par ligne, <strong>Prénom, e-mail</strong>
+                <textarea rows={3} value={guestTxt} onChange={e => setGuestTxt(e.target.value)} placeholder={'Marc, marc@exemple.be\nSophie, sophie@exemple.be'} autoFocus />
+              </label>
+              <label className="kid-check small">
+                <input type="checkbox" checked={guestKids} onChange={e => setGuestKids(e.target.checked)} />
+                <span>Ce sont des <strong>enfants</strong> : l'e-mail est celui d'un parent</span>
+              </label>
+              <p className="small muted" style={{ margin: 0 }}>Après le tirage, chacun reçoit par e-mail le nom qu'il a tiré, avec un lien pour s'inscrire (avec l'adresse de son choix) et voir la liste.</p>
+              {guestErr && <Notice>{guestErr}</Notice>}
+              <div className="row gap">
+                <button type="button" className="btn btn-primary btn-sm" disabled={guestBusy} onClick={addGuests}>{guestBusy ? 'Ajout…' : 'Ajouter au tirage'}</button>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setGuestOpen(false); setGuestErr('') }}>Annuler</button>
+              </div>
+            </div>
+          ) : (
+            <div><button type="button" className="btn btn-sm" onClick={() => setGuestOpen(true)}><Icon name="mail" size={15} /> Ajouter des personnes pas encore inscrites</button></div>
+          )}
         </div>
 
         <div className="draw-step">

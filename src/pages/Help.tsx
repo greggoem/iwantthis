@@ -191,6 +191,11 @@ const SECTIONS: Section[] = [
         shots: [{ src: 'tirage-groupe', alt: 'Ajouter un groupe : choix des personnes puis « Exclure entre eux »' }],
       },
       {
+        title: 'Avec des personnes pas encore inscrites',
+        text: <>Pas besoin d'attendre que tout le monde s'inscrive. Dans le tirage, touchez <strong>Ajouter des personnes pas encore inscrites</strong> et écrivez une personne par ligne : « Prénom, e-mail » <N n={1} />. Pour des enfants, cochez la case et mettez l'e-mail d'un parent <N n={2} />. Touchez <strong>Ajouter au tirage</strong> <N n={3} />, puis lancez le tirage. Chacun reçoit par e-mail le nom qu'il a tiré, avec un lien pour s'inscrire (avec l'adresse de son choix) et voir la liste de cette personne. Une relance part 3 jours plus tard, puis 7 jours avant l'événement. Dans « En attente », vous pouvez renvoyer l'e-mail, corriger une adresse, ou relier la personne si elle s'est inscrite autrement (bouton <Icon name="users" size={14} />). Astuce : en créant l'événement, cochez <strong>Faire un tirage au sort</strong> pour arriver directement ici.</>,
+        shots: [{ src: 'tirage-invites', alt: 'Ajouter des personnes pas encore inscrites au tirage' }],
+      },
+      {
         title: 'Chacun découvre son résultat',
         text: <>Chaque participant touche <strong>Ouvrir</strong> <N n={1} /> sur la carte « À qui allez-vous offrir ? » et accède à la liste de la personne tirée. Pour une liste d'enfant, c'est le parent qui voit le résultat. Le résultat est secret : même l'organisateur ne voit que le sien.</>,
         shots: [{ src: 'tirage-2', alt: 'Carte « À qui allez-vous offrir ? » avec le bouton Ouvrir' }],

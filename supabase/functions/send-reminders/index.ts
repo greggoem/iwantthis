@@ -2,6 +2,7 @@
 // Chaque personne reçoit chaque relance une seule fois (table reminder_log) ; l'envoi automatique tourne au plus une fois par heure.
 // Secrets : BREVO_API_KEY ou RESEND_API_KEY, MAIL_FROM, SITE_URL (facultatif), APP_NAME (facultatif)
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { buildGuestDraw, byInvite, type GuestDrawRow } from './guest.ts'
 import { buildReminder, buildGiftReminder, providerRequest, type ReminderKind, type ReminderRow, type GiftReminderRow, type Provider } from './mail.ts'
 
 const cors = {
@@ -65,6 +66,18 @@ Deno.serve(async (req) => {
       total++
       const mail = buildGiftReminder(r, site, app)
       const { url: u, init } = providerRequest(provider, key, from, { email: r.email, name: r.display_name ?? '' }, mail)
+      try {
+        const resp = await fetch(u, init)
+        if (resp.ok) sent++; else console.error('envoi refusé', provider, resp.status, (await resp.text()).slice(0, 200))
+      } catch (e) { console.error('envoi impossible', e) }
+    }
+    // tirages : personnes pas encore inscrites (3 jours après l'e-mail, puis 7 jours avant l'événement)
+    const g = await admin.rpc('request_guest_draw_reminders')
+    if (g.error) console.error('relances tirage', g.error.message)
+    for (const rows of byInvite((g.data ?? []) as GuestDrawRow[])) {
+      total++
+      const mail = buildGuestDraw(rows, site, app, true)
+      const { url: u, init } = providerRequest(provider, key, from, { email: rows[0].email, name: rows[0].kid ? '' : rows[0].guest_name }, mail)
       try {
         const resp = await fetch(u, init)
         if (resp.ok) sent++; else console.error('envoi refusé', provider, resp.status, (await resp.text()).slice(0, 200))

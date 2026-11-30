@@ -25,8 +25,8 @@ if (document.documentElement.classList.contains('iwt-app')) document.title = 'I 
 // Liens partagés « ?l=TOKEN » / « ?e=CODE » / « ?g=TOKEN » → routes internes #/l/TOKEN, #/e/CODE, #/g/TOKEN
 {
   const q = new URLSearchParams(window.location.search)
-  const l = q.get('l'), e = q.get('e'), g = q.get('g')
-  if (l || e || g) window.history.replaceState(null, '', window.location.pathname + (l ? `#/l/${l}` : e ? `#/e/${e}` : `#/g/${g}`))
+  const l = q.get('l'), e = q.get('e'), g = q.get('g'), i = q.get('i')   // i : lien personnel d'un tirage reçu par e-mail
+  if (l || e || g || i) window.history.replaceState(null, '', window.location.pathname + (l ? `#/l/${l}` : e ? `#/e/${e}` : g ? `#/g/${g}` : `#/i/${i}`))
 }
 
 applyTheme(getTheme())   // avant le premier affichage : pas de clignotement

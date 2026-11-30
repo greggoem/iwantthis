@@ -112,7 +112,7 @@ export default function EventDetail() {
   const shownKids = kidLists.filter(k => kidShownIn(k, id!, overrides))
   // invités et enfants dans une même liste, par ordre alphabétique
   const guests: { key: string; m?: MemberRow; kid?: KidRow }[] = [
-    ...members.map(m => ({ key: m.profiles?.display_name ?? '', m })),
+    ...members.filter(m => !m.kids_only).map(m => ({ key: m.profiles?.display_name ?? '', m })),   // les parents « seulement pour mes enfants » ne sont pas listés
     ...shownKids.map(k => ({ key: k.child_name, kid: k })),
   ].sort((a, b) => a.key.localeCompare(b.key, 'fr', { sensitivity: 'base' }))
   const setKidShown = async (k: KidRow, shown: boolean) => {
@@ -454,7 +454,7 @@ export default function EventDetail() {
         </section>
       )}
 
-      <h2 className="mt">Invités ({members.length + shownKids.length})</h2>
+      <h2 className="mt">Invités ({members.filter(m => !m.kids_only).length + shownKids.length})</h2>
       {meRow && (iManageKids || meRow.kids_only) && (
         <label className="kid-check" style={{ marginBottom: '.6rem' }}>
           <input type="checkbox" checked={Boolean(meRow.kids_only)} onChange={e => setKidsOnly(e.target.checked)} />
@@ -497,6 +497,23 @@ export default function EventDetail() {
           </li>
         ))(g.m!))}
       </ul>
+      {members.some(m => m.kids_only) && (
+        <details className="bm" style={{ marginTop: '.6rem' }}>
+          <summary className="small">Parents présents pour leurs enfants ({members.filter(m => m.kids_only).length})</summary>
+          <ul className="items">
+            {members.filter(m => m.kids_only).map(m => (
+              <li key={m.user_id} className="card item">
+                <div className="item-main">
+                  <strong>{m.profiles?.display_name ?? '—'}</strong>
+                  {m.user_id === ev.created_by && <span className="tag">organisateur</span>}
+                  {m.user_id === me && <span className="tag">vous</span>}
+                </div>
+                {isOrg && m.user_id !== me && <div className="item-actions"><button className="btn btn-ghost btn-sm danger" onClick={() => removeMember(m)}>Retirer</button></div>}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
 
 
     </div>

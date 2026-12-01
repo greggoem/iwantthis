@@ -247,7 +247,7 @@ await shoot('surprise-2', '#/', [click('.gifts-archive summary'), scrollTo('.gif
 // 8 · Événements
 await shoot('event-1-liste', '#/evenements', [], {}, [{ n: 1, sel: '.page-head .btn-primary', at: 'tl' }])
 await shoot('event-2-detail', '#/evenements/E1', [], {}, [{ n: 1, sel: '.ev-btns .btn-primary', at: 'tl' }])
-await shoot('event-3-inviter', '#/evenements/E1', [click('.ev-btns .btn-primary'), click('.contact-open'), click('.invite-link summary')], { guests: true }, [{ n: 1, sel: '.modal .contact-list', at: 'tl' }, { n: 2, sel: '.invite-form', at: 'tl' }, { n: 3, sel: '.invite-link summary', at: 'l' }])
+await shoot('event-3-inviter', '#/evenements/E1', [click('.ev-btns .btn-primary'), click('.contact-open')], { guests: true }, [{ n: 1, sel: '.modal .contact-list', at: 'tl' }, { n: 2, sel: '.invite-form', at: 'tl' }, { n: 3, sel: '.modal .copyfield, .modal input[readonly]', at: 'tl' }])
 await shoot('event-4-rejoindre', '#/e/noel24', [], {}, [{ n: 1, sel: 'button:has-text("Rejoindre")', at: 'tl' }])
 // 9 · Tirage
 await shoot('tirage-1', '#/evenements/E1', [scrollTo('#tirage')], { drawOn: true }, [{ n: 1, sel: '.draw-launch', at: 'tl' }])

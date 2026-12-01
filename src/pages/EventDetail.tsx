@@ -372,6 +372,7 @@ export default function EventDetail() {
                 isOrg && { icon: 'image', label: ev.image_url ? "Changer l'image" : 'Ajouter une image', onClick: () => { window.scrollTo({ top: 0, behavior: 'smooth' }); setImgMenu(true) } },
                 isOrg && { icon: 'dice', label: drawOn ? 'Ajouter un tirage au sort' : 'Créer un tirage au sort', onClick: addDraw },
                 drawOn && { icon: 'dice', label: 'Voir les tirages au sort', onClick: goDraws },
+                !!meRow && (iManageKids || !!meRow.kids_only) && { icon: meRow.kids_only ? 'check' : 'users', label: meRow.kids_only ? 'Je participe seulement pour mes enfants ✓' : 'Je participe seulement pour mes enfants', active: Boolean(meRow.kids_only), onClick: () => setKidsOnly(!meRow.kids_only) },
                 { icon: 'coins', label: 'Comptes partagés · bientôt', disabled: true, onClick: () => {} },
                 { icon: 'camera', label: 'Photos partagées · bientôt', disabled: true, onClick: () => {} },
                 { icon: 'chat', label: 'Discussion · bientôt', disabled: true, onClick: () => {} },
@@ -455,11 +456,9 @@ export default function EventDetail() {
               </label>
             )}
             <hr />
-            <details className="invite-link">
-              <summary><strong>3. Ou envoyez simplement un lien</strong></summary>
-              <p className="small muted">À coller dans un groupe WhatsApp, par exemple : chacun l'ouvre, se connecte et rejoint l'événement.</p>
-              <CopyField value={eventInviteUrl(ev.invite_code)} share={() => { setInviteOpen(false); setShareOpen(true) }} />
-            </details>
+            <h3 className="invite-link" style={{ margin: 0 }}>3. Ou envoyez simplement un lien</h3>
+            <p className="small muted" style={{ margin: 0 }}>À coller dans un groupe WhatsApp, par exemple : chacun l'ouvre, se connecte et rejoint l'événement.</p>
+            <CopyField value={eventInviteUrl(ev.invite_code)} share={() => { setInviteOpen(false); setShareOpen(true) }} />
           </div>
         </Modal>
       )}
@@ -500,8 +499,8 @@ export default function EventDetail() {
       )}
 
       {myKids.length > 0 && (
-        <section className="card stack mt my-lists">
-          <h2 style={{ margin: 0 }}>Mes listes dans cet événement</h2>
+        <details className="card stack mt my-lists">
+          <summary><strong>Mes listes dans cet événement</strong> <span className="small muted">· {meRow?.kids_only ? '' : 'ma liste + '}{myKids.filter(k => kidShownIn(k, id!, overrides)).length} sur {myKids.length} enfant{myKids.length > 1 ? 's' : ''}</span></summary>
           <p className="small muted" style={{ margin: 0 }}>Les invités voient les listes cochées.</p>
           <label className="radio"><input type="checkbox" checked disabled /> <PersonDot name={name(me)} size={28} /> <span><strong>Ma liste</strong> <span className="small muted">· toujours partagée</span></span></label>
           {myKids.map(k => (
@@ -511,16 +510,11 @@ export default function EventDetail() {
               <span><strong>{k.child_name}</strong> <span className="small muted">· {envies(k.count)}</span></span>
             </label>
           ))}
-        </section>
+        </details>
       )}
 
       <h2 className="mt">Invités ({members.filter(m => !m.kids_only).length + shownKids.length})</h2>
-      {meRow && (iManageKids || meRow.kids_only) && (
-        <label className="kid-check" style={{ marginBottom: '.6rem' }}>
-          <input type="checkbox" checked={Boolean(meRow.kids_only)} onChange={e => setKidsOnly(e.target.checked)} />
-          <span><strong>Je participe seulement pour mes enfants</strong><br /><span className="muted small">Votre liste n'est pas montrée ici et vous n'êtes pas dans les tirages. Vous gardez la main sur les listes de vos enfants.</span></span>
-        </label>
-      )}
+      {meRow?.kids_only && <p className="small muted" style={{ marginTop: 0 }}>Vous participez seulement pour vos enfants : votre liste n'est pas montrée ici et vous n'êtes pas dans les tirages (réglable dans le menu ⋯ en haut).</p>}
       <ul className="items">
         {guests.map(g => g.kid ? (
           <li key={g.kid.id} className="card item">

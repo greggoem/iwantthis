@@ -156,7 +156,7 @@ const SECTIONS: Section[] = [
     steps: [
       {
         title: 'Créez un événement',
-        text: <>Dans <strong>Événements</strong>, touchez <strong>Créer un événement</strong> <N n={1} /> : un nom et une date suffisent. Ajoutez si vous voulez une heure, un lieu et une image. Un événement rien que pour vos enfants (un Secret Santa entre cousins, par exemple) ? Cochez <strong>Je participe seulement pour mes enfants</strong> : votre liste n'y est pas montrée et vous n'êtes pas dans les tirages, mais vous organisez et suivez vos enfants. Le réglage se change aussi sur la page de l'événement, au-dessus des invités.</>,
+        text: <>Dans <strong>Événements</strong>, touchez <strong>Créer un événement</strong> <N n={1} /> : un nom et une date suffisent. Ajoutez si vous voulez une heure, un lieu et une image. Un événement rien que pour vos enfants (un Secret Santa entre cousins, par exemple) ? Cochez <strong>Je participe seulement pour mes enfants</strong> : votre liste n'y est pas montrée et vous n'êtes pas dans les tirages, mais vous organisez et suivez vos enfants. Le réglage se change aussi sur la page de l'événement, dans le menu ⋯.</>,
         shots: [{ src: 'event-1-liste', alt: 'Page Événements' }],
       },
       {

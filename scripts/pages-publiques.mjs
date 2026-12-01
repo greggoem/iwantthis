@@ -254,7 +254,7 @@ ${shot('enfant-3-liste', "La liste d'envies de Tom, 7 ans, gérée par un parent
 <li><strong>Créez l'événement « Noël en famille »</strong> avec la date, l'heure et le lieu du réveillon, puis invitez la famille par un lien ou par e-mail.</li>
 <li><strong>Chacun voit les listes des autres</strong> dans l'événement, choisit un cadeau et le marque « Acheté » : plus de doublon.</li>
 </ol>
-${shot('event-2-detail', "Événement « Noël en famille » du jeudi 24 décembre 2026 à 19h00, chez Léa à Bruxelles, avec l'encadré « Mes listes dans cet événement »", "Un événement « Noël en famille » réunit les listes de tous les invités.")}
+${shot('event-2-detail', "Événement « Noël en famille » du jeudi 24 décembre 2026 à 19h00, chez Léa à Bruxelles, avec la liste des invités", "Un événement « Noël en famille » réunit les listes de tous les invités.")}
 </section>
 <section>
 <h2>Saint-Nicolas et Noël, chacun sa date</h2>

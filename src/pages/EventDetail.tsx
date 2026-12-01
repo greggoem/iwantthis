@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
-import { PersonDot } from '../components/ListPills'
 import { kidShownIn, managedTag, KID_COLOR_KEYS } from '../lib/kids'
 import { supabase, errMsg, eventInviteUrl, APP_NAME } from '../lib/supabase'
 import { formatDate, formatDateShort } from '../lib/format'
@@ -498,20 +497,6 @@ export default function EventDetail() {
         </Modal>
       )}
 
-      {myKids.length > 0 && (
-        <details className="card stack mt my-lists">
-          <summary><strong>Mes listes dans cet événement</strong> <span className="small muted">· {meRow?.kids_only ? '' : 'ma liste + '}{myKids.filter(k => kidShownIn(k, id!, overrides)).length} sur {myKids.length} enfant{myKids.length > 1 ? 's' : ''}</span></summary>
-          <p className="small muted" style={{ margin: 0 }}>Les invités voient les listes cochées.</p>
-          <label className="radio"><input type="checkbox" checked disabled /> <PersonDot name={name(me)} size={28} /> <span><strong>Ma liste</strong> <span className="small muted">· toujours partagée</span></span></label>
-          {myKids.map(k => (
-            <label key={k.id} className="radio">
-              <input type="checkbox" checked={kidShownIn(k, id!, overrides)} onChange={e => setKidShown(k, e.target.checked)} />
-              <PersonDot name={k.child_name} color={k.child_color ?? 'corail'} size={28} />
-              <span><strong>{k.child_name}</strong> <span className="small muted">· {envies(k.count)}</span></span>
-            </label>
-          ))}
-        </details>
-      )}
 
       <h2 className="mt">Invités ({members.filter(m => !m.kids_only).length + shownKids.length})</h2>
       {meRow?.kids_only && <p className="small muted" style={{ marginTop: 0 }}>Vous participez seulement pour vos enfants : votre liste n'est pas montrée ici et vous n'êtes pas dans les tirages (réglable dans le menu ⋯ en haut).</p>}

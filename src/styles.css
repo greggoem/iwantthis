@@ -866,9 +866,6 @@ button.ev-add:hover { color: var(--ink); border-color: var(--ink-3, #999); }
 .for-who .lpills{margin-bottom:0}
 .title-block{min-width:0}
 .pcard-name .pdot{align-self:center;margin-right:.5rem}
-.my-lists .radio{min-height:44px}
-.my-lists .radio > input{margin-top:0}
-.my-lists .radio{align-items:center !important;gap:.6rem}
 .page-head .title-block{flex:1 1 16rem;min-width:0}
 .title-sub{overflow-wrap:anywhere}
 /* ---------- Page d'aide ---------- */
@@ -1000,7 +997,6 @@ button.ev-add:hover { color: var(--ink); border-color: var(--ink-3, #999); }
 .contact.off { cursor: default; }
 .contact-name { flex: 1; font-weight: 600; }
 .contact-kids { display: block; font-weight: 400; }
-.my-lists > summary { cursor: pointer; }
 .seg > button { border: 0; background: transparent; border-radius: 9px; padding: .55rem .6rem; font: inherit; font-weight: 600; font-size: .9rem; color: var(--muted); cursor: pointer; }
 .seg > button.on { background: var(--surface, #fff); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 .contact-open { align-self: flex-start; }

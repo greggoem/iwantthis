@@ -431,7 +431,6 @@ export default function EventDetail() {
           <div className="stack">
             <Notice>{err}</Notice><Notice kind="ok">{msg}</Notice>
             <h3 style={{ margin: 0 }}>1. Vos proches déjà sur le site</h3>
-            <p className="small muted" style={{ margin: 0 }}>Cochez-les : ils reçoivent l'invitation et rejoignent l'événement en un clic, avec leurs enfants.</p>
             <ContactPicker eventId={id!} managed={myKids.filter(k => !kidShownIn(k, id!, overrides)).map(k => ({ id: k.id, name: k.child_name, color: k.child_color }))}
               onAddManaged={(ids) => Promise.all(ids.map(lid => supabase.rpc('set_event_list_shown', { p_event: id!, p_list: lid, p_shown: true }))).then(() => load())}
               onNewManaged={() => { setInviteOpen(false); setAddManaged(true) }}

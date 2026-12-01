@@ -21,6 +21,7 @@ export default function ContactPicker({ eventId, managed, onInvited, onAddManage
   onAddManaged: (ids: string[]) => Promise<unknown>
   onNewManaged: () => void
 }) {
+  const [open, setOpen] = useState(false)
   const [list, setList] = useState<Contact[] | null>(null)
   const [kids, setKids] = useState<Kid[]>([])
   const [picked, setPicked] = useState<Set<string>>(new Set())
@@ -29,16 +30,24 @@ export default function ContactPicker({ eventId, managed, onInvited, onAddManage
   const [err, setErr] = useState('')
 
   useEffect(() => {
-    if (list) return
+    if (!open || list) return
     supabase.rpc('my_contacts', { p_event: eventId }).then(({ data, error }) => {
       if (error) { setErr(errMsg(error)); setList([]); return }
       setList(((data as Contact[]) ?? []).filter(c => c.status !== 'member'))
     })
     // leurs enfants : ils viennent avec leur parent quand celui-ci accepte
     supabase.rpc('contact_kids', { p_event: eventId }).then(({ data }) => setKids((data as Kid[]) ?? []))
-  }, [list, eventId])
+  }, [open, list, eventId])
 
   const toggle = (id: string) => setPicked(s => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n })
+
+  if (!open) {
+    return (
+      <button type="button" className="btn btn-primary contact-open" onClick={() => setOpen(true)}>
+        <Icon name="users" size={17} /> Choisir parmi mes proches
+      </button>
+    )
+  }
 
   type Row = { id: string; name: string; kind: 'account' | 'managed'; color: string | null; status: Contact['status'] }
   const rows: Row[] = [
@@ -72,6 +81,10 @@ export default function ContactPicker({ eventId, managed, onInvited, onAddManage
 
   return (
     <section className="stack contacts">
+      <div className="row between">
+        <span className="small muted">Leurs enfants viennent avec eux.</span>
+        <button type="button" className="linklike small" onClick={() => { setOpen(false); setPicked(new Set()) }}>Fermer</button>
+      </div>
       <Notice>{err}</Notice>
       {!list ? <p className="small muted" style={{ margin: 0 }}>Chargement…</p> : (
         <>

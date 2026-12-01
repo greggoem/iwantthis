@@ -6,7 +6,7 @@ import Icon from './Icon'
 
 interface Contact { user_id: string; display_name: string; status: 'member' | 'invited' | null }
 interface Managed { id: string; name: string; color: string | null }
-interface Kid { owner_id: string; list_id: string; child_name: string; child_color: string | null }
+interface Kid { owner_id: string; list_id: string; child_name: string; child_color: string | null; parent_name: string; status: 'invited' | null }
 
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
@@ -35,7 +35,7 @@ export default function ContactPicker({ eventId, managed, onInvited, onAddManage
       if (error) { setErr(errMsg(error)); setList([]); return }
       setList(((data as Contact[]) ?? []).filter(c => c.status !== 'member'))
     })
-    // leurs enfants : ils viennent avec leur parent quand celui-ci accepte
+    // les enfants de mes proches, à cocher comme les autres (le parent accepte pour eux)
     supabase.rpc('contact_kids', { p_event: eventId }).then(({ data }) => setKids((data as Kid[]) ?? []))
   }, [open, list, eventId])
 
@@ -49,8 +49,9 @@ export default function ContactPicker({ eventId, managed, onInvited, onAddManage
     )
   }
 
-  type Row = { id: string; name: string; kind: 'account' | 'managed'; color: string | null; status: Contact['status'] }
+  type Row = { id: string; name: string; kind: 'account' | 'managed' | 'kid'; color: string | null; status: Contact['status']; parent?: string }
   const rows: Row[] = [
+    ...kids.map(k => ({ id: k.list_id, name: k.child_name, kind: 'kid' as const, color: k.child_color ?? 'corail', status: k.status, parent: k.parent_name })),
     ...(list ?? []).map(c => ({ id: c.user_id, name: c.display_name, kind: 'account' as const, color: null, status: c.status })),
     ...managed.map(m => ({ id: m.id, name: m.name, kind: 'managed' as const, color: m.color ?? 'corail', status: null })),
   ].sort((a, b) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' }))
@@ -61,6 +62,7 @@ export default function ContactPicker({ eventId, managed, onInvited, onAddManage
     setBusy(true); setErr('')
     const accounts = [...picked].filter(id => rows.find(r => r.id === id)?.kind === 'account')
     const lists = [...picked].filter(id => rows.find(r => r.id === id)?.kind === 'managed')
+    const kidLists = [...picked].filter(id => rows.find(r => r.id === id)?.kind === 'kid')
     let names: string[] = [], mailed = 0
     if (accounts.length) {
       const { data, error } = await supabase.rpc('invite_contacts', { p_event: eventId, p_users: accounts })
@@ -72,6 +74,12 @@ export default function ContactPicker({ eventId, managed, onInvited, onAddManage
         .then(({ data: d }) => Boolean((d as { sent?: boolean } | null)?.sent)).catch(() => false)))
       mailed = sent.filter(Boolean).length
     }
+    if (kidLists.length) {
+      const { error } = await supabase.rpc('invite_contact_kids', { p_event: eventId, p_lists: kidLists })
+      if (error) { setBusy(false); setErr(errMsg(error)); return }
+      names = [...names, ...kidLists.map(id => rows.find(r => r.id === id)!.name)]
+      setKids(ks => ks.map(k => kidLists.includes(k.list_id) ? { ...k, status: 'invited' } : k))
+    }
     if (lists.length) await onAddManaged(lists)
     setBusy(false)
     setList(l => (l ?? []).map(c => picked.has(c.user_id) ? { ...c, status: 'invited' } : c))
@@ -82,7 +90,7 @@ export default function ContactPicker({ eventId, managed, onInvited, onAddManage
   return (
     <section className="stack contacts">
       <div className="row between">
-        <span className="small muted">Leurs enfants viennent avec eux.</span>
+        <span className="small muted">Un enfant sans compte rejoint l'événement quand son parent accepte.</span>
         <button type="button" className="linklike small" onClick={() => { setOpen(false); setPicked(new Set()) }}>Fermer</button>
       </div>
       <Notice>{err}</Notice>
@@ -93,13 +101,9 @@ export default function ContactPicker({ eventId, managed, onInvited, onAddManage
             {shown.map(c => (
               <label key={c.id} className={`contact${c.status ? ' off' : ''}`}>
                 <input type="checkbox" disabled={!!c.status} checked={!!c.status || picked.has(c.id)} onChange={() => toggle(c.id)} />
-                <PersonDot name={c.name} color={c.kind === 'managed' ? c.color ?? 'corail' : undefined} size={30} />
+                <PersonDot name={c.name} color={c.kind !== 'account' ? c.color ?? 'corail' : undefined} size={30} />
                 <span className="contact-name">{c.name}
-                  {c.kind === 'account' && kids.some(k => k.owner_id === c.id) && (
-                    <span className="contact-kids small muted">
-                      avec {kids.filter(k => k.owner_id === c.id).map(k => k.child_name).join(', ').replace(/, ([^,]*)$/, ' et $1')}
-                    </span>
-                  )}
+                  {c.kind === 'kid' && <span className="contact-kids small muted">enfant de {c.parent}</span>}
                 </span>
                 {c.status === 'invited' && <span className="small muted">déjà invité·e</span>}
                 {c.kind === 'managed' && <span className="small muted">votre proche</span>}

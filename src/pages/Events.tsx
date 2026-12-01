@@ -9,7 +9,7 @@ import Icon from '../components/Icon'
 import Modal from '../components/Modal'
 
 type Row = EventRow & { event_members: { count: number }[] }
-interface Pending { invite_id: string; event_id: string; event_name: string; event_date: string; organizer: string; invited_name: string }
+interface Pending { invite_id: string; event_id: string; event_name: string; event_date: string; organizer: string; invited_name: string; kid?: boolean }
 
 export default function Events() {
   const { session } = useAuth()
@@ -27,6 +27,12 @@ export default function Events() {
 
   const loadPending = () => supabase.rpc('my_pending_invites').then(({ data }) => setPending((data as Pending[]) ?? []))
   useEffect(() => { loadPending() }, [])
+  // une carte par événement : « pour Jack et Jude » quand ce sont vos enfants qui sont invités
+  const pendingByEvent = Object.values(pending.reduce<Record<string, Pending & { kids: string[]; self: boolean }>>((acc, p) => {
+    const g = acc[p.event_id] ??= { ...p, kids: [], self: false }
+    if (p.kid) g.kids.push(p.invited_name); else g.self = true
+    return acc
+  }, {}))
   const accept = async (p: Pending) => {
     setErr('')
     const { data, error } = await supabase.rpc('accept_invite', { p_invite: p.invite_id })
@@ -34,7 +40,9 @@ export default function Events() {
   }
   const decline = async (p: Pending) => {
     setErr('')
-    const { error } = await supabase.rpc('decline_invite', { p_invite: p.invite_id })
+    // toutes les invitations de cet événement (ex. pour vos enfants)
+    const res = await Promise.all(pending.filter(x => x.event_id === p.event_id).map(x => supabase.rpc('decline_invite', { p_invite: x.invite_id })))
+    const error = res.find(r => r.error)?.error
     if (error) setErr(errMsg(error)); else loadPending()
   }
 
@@ -90,12 +98,12 @@ export default function Events() {
       <Notice>{err}</Notice>
       {pending.length > 0 && (
         <section className="stack mt">
-          <h2>Invitations ({pending.length})</h2>
-          {pending.map(p => (
+          <h2>Invitations ({pendingByEvent.length})</h2>
+          {pendingByEvent.map(p => (
             <div key={p.invite_id} className="card item invite-card">
               <div className="item-main">
                 <strong>{p.event_name}</strong>
-                <p className="small muted">{formatDate(p.event_date)} · invité(e) par {p.organizer}</p>
+                <p className="small muted">{formatDate(p.event_date)} · invité(e) par {p.organizer}{p.kids.length > 0 && ` · ${p.self ? 'avec' : 'pour'} ${p.kids.join(', ').replace(/, ([^,]*)$/, ' et $1')}`}</p>
               </div>
               <div className="item-actions">
                 <button className="btn btn-primary btn-sm" onClick={() => accept(p)}><Icon name="check" size={15} /> Rejoindre</button>

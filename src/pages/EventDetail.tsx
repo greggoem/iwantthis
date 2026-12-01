@@ -394,7 +394,7 @@ export default function EventDetail() {
               <li key={i.id} className="card item">
                 <div className="item-main">
                   <strong>{i.name}</strong><span className="tag">{i.kid ? 'enfant · pas encore inscrit' : i.hasAccount ? 'a un compte · pas encore rejoint' : 'pas encore inscrit'}</span>
-                  <p className="small muted">{i.kid ? `parent : ${i.email}` : i.email}{inDoneDraw(i) && ` · résultat du tirage envoyé le ${formatDateShort(i.draw_emailed_at!)}`}</p>
+                  <p className="small muted">{i.hasAccount ? (i.kid ? 'son parent a un compte : il accepte pour lui' : 'invitation envoyée sur son compte') : i.kid ? `parent : ${i.email}` : i.email}{inDoneDraw(i) && ` · résultat du tirage envoyé le ${formatDateShort(i.draw_emailed_at!)}`}</p>
                 </div>
                 <div className="item-actions">
                   {isOrg && inDoneDraw(i)

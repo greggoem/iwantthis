@@ -104,7 +104,7 @@ export default function Draws({ eventId, isOrg, me, candidates, pendingInvites, 
   }
   const run = async (d: Draw) => {
     const guests = d.participants.filter(p => p.kind === 'guest').map(p => candidates.find(c => c.pid === p.pid)).filter(Boolean) as DrawCandidate[]
-    const guestList = guests.map(g => `• ${g.name} : ${g.email}${g.kidGuest ? ' (parent)' : g.hasAccount ? ' (a déjà un compte)' : ' (pas encore inscrit)'}`).join('\n')
+    const guestList = guests.map(g => g.hasAccount ? `• ${g.name} : ${g.kidGuest ? 'son parent a un compte' : 'a déjà un compte'}` : `• ${g.name} : ${g.email}${g.kidGuest ? ' (parent)' : ' (pas encore inscrit)'}`).join('\n')
     const allHave = guests.every(g => g.hasAccount), noneHave = guests.every(g => !g.hasAccount)
     const link = allHave ? 'avec un lien pour rejoindre l\'événement' : noneHave ? 'avec un lien pour s\'inscrire' : 'avec un lien pour rejoindre l\'événement (et s\'inscrire si besoin)'
     if (d.done_at && !(await confirm({ title: `Refaire « ${d.name} » ?`, message: 'Les résultats actuels de ce tirage seront remplacés et chaque participant sera prévenu.' + (guests.length ? ` Les ${guests.length} personne(s) qui n'ont pas encore rejoint l'événement recevront un NOUVEAU nom par e-mail.` : ''), confirmLabel: 'Refaire le tirage', danger: true }))) return
@@ -358,7 +358,7 @@ function DrawEditor({ eventId, draw, draws, candidates, me, isFirst, onClose, on
             {sorted.map(c => {
               const on = picked.has(c.pid)
               const also = otherDraws(c.pid)
-              const tip = [c.kind === 'kid' ? 'sans compte' : c.kind === 'guest' ? `${c.hasAccount ? 'a un compte, pas encore rejoint' : 'pas encore inscrit'} · ${c.email}${c.kidGuest ? ' (parent)' : ''}` : '', also.length ? `aussi dans : ${also.join(', ')}` : ''].filter(Boolean).join(' · ')
+              const tip = [c.kind === 'kid' ? 'sans compte' : c.kind === 'guest' ? (c.kidGuest ? (c.hasAccount ? 'enfant · le parent accepte pour lui' : `enfant · parent : ${c.email}`) : c.hasAccount ? 'a un compte, pas encore rejoint' : `pas encore inscrit · ${c.email}`) : '', also.length ? `aussi dans : ${also.join(', ')}` : ''].filter(Boolean).join(' · ')
               return (
                 <button key={c.pid} type="button" className={`draw-chip${on ? ' on' : ''}`} aria-pressed={on} onClick={() => toggle(c.pid)} title={tip || undefined}>
                   {dot(c.pid, 26)}<span>{c.pid === me ? 'Vous' : c.name}</span>

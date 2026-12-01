@@ -129,7 +129,7 @@ async function mock(route, o) {
       members: [m(ME, 'Léa', { organizer: true, me: true, paid: true, amount: o.ggFree ? 100 : 62.25 }), m(JULIE, 'Julie', { organizer: true, paid: true, amount: o.ggFree ? 80 : 62.25 }), m(MARC, 'Marc', { amount: o.ggFree ? 70 : 62.25 }), m(PAUL, 'Paul', { amount: o.ggFree ? 50 : 62.25 }), m('x', 'Mamie Jo', { answer: 'pending', amount: null, paid: null })],
       extras: [] })
   }
-  if (p.endsWith('/rpc/contact_kids')) return ok(o.guests ? [{ owner_id: 'U9', list_id: 'K9', child_name: 'Léon', child_color: 'menthe' }, { owner_id: 'U9', list_id: 'K8', child_name: 'Rose', child_color: 'corail' }] : [])
+  if (p.endsWith('/rpc/contact_kids')) return ok(o.guests ? [{ owner_id: 'U9', list_id: 'K9', child_name: 'Léon', child_color: 'menthe', parent_name: 'Christophe', status: null }, { owner_id: 'U9', list_id: 'K8', child_name: 'Rose', child_color: 'corail', parent_name: 'Christophe', status: null }] : [])
   if (p.endsWith('/rpc/my_contacts')) return ok(o.guests ? [{ user_id: 'U9', display_name: 'Christophe', status: null }] : [])
   if (p.endsWith('/rpc/my_child_lists')) return ok(o.kids ? [TOM] : [])
   if (p.endsWith('/rpc/list_managers_info')) return ok({ owner: { id: ME, name: 'Léa' }, managers: [], invites: [], transfer: null })

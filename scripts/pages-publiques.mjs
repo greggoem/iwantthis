@@ -288,7 +288,7 @@ ${shot('liste-3-liste', "Ma liste d'envies : casque sans fil à 129 €, baskets
 <section>
 <h2>Inviter à l'anniversaire en un lien</h2>
 <p>Créez un événement « Anniversaire de… » avec la date, l'heure et le lieu, puis partagez le lien d'invitation par WhatsApp ou par e-mail. L'aperçu affiche le nom de la fête et sa date. Les invités rejoignent l'événement et voient votre liste.</p>
-${shot('event-3-inviter', "Fenêtre « Inviter des proches » : lien d'invitation à copier ou partager, et invitation par nom et adresse e-mail", 'Invitez par un lien ou par e-mail.')}
+${shot('event-3-inviter', "Fenêtre « Ajouter des participants » : vos proches avec leurs enfants, invitation par nom et adresse e-mail, ou lien à partager", 'Invitez par un lien ou par e-mail.')}
 </section>
 <section>
 <h2>Pas de doublon, et la surprise jusqu'au bout</h2>

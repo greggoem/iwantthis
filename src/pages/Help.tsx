@@ -165,9 +165,9 @@ const SECTIONS: Section[] = [
         shots: [{ src: 'event-2-detail', alt: 'Page d\'un événement' }],
       },
       {
-        title: 'Un lien, ou une invitation par e-mail',
-        text: <>Envoyez le lien avec <strong>Partager</strong> <N n={1} /> (WhatsApp, e-mail…), ou ajoutez quelqu'un par son nom et son e-mail : il reçoit une invitation.</>,
-        shots: [{ src: 'event-3-inviter', alt: 'Fenêtre « Inviter des proches »' }],
+        title: 'Vos proches, quelqu\'un d\'autre, ou un lien',
+        text: <>Cochez vos proches déjà sur le site <N n={1} /> : leurs enfants viennent avec eux. Pour quelqu'un d'autre, entrez son nom et son e-mail <N n={2} /> : il reçoit une invitation. Ou envoyez simplement le lien de l'événement (WhatsApp, e-mail…) <N n={3} />.</>,
+        shots: [{ src: 'event-3-inviter', alt: 'Fenêtre « Ajouter des participants »' }],
       },
       {
         title: 'Vos invités acceptent',
@@ -192,7 +192,7 @@ const SECTIONS: Section[] = [
       },
       {
         title: 'Avec des personnes pas encore inscrites',
-        text: <>Pas besoin d'attendre que tout le monde soit inscrit. Créez l'événement, puis touchez <strong>Inviter</strong> : choisissez vos proches déjà inscrits <N n={1} />, et pour les autres entrez un nom et un e-mail <N n={2} /> (pour un enfant, cochez « enfant » et mettez l'e-mail d'un parent <N n={3} />). Faites ensuite le tirage tout de suite : les personnes pas encore inscrites y figurent déjà (avec une petite enveloppe). Chacune reçoit par e-mail le nom qu'elle a tiré, avec un lien pour s'inscrire (avec l'adresse de son choix) et voir la liste de cette personne. Une relance part 3 jours plus tard, puis 7 jours avant l'événement. Dans « En attente », vous pouvez renvoyer l'e-mail, corriger une adresse, ou relier la personne si elle s'est inscrite autrement (bouton <Icon name="users" size={14} />).</>,
+        text: <>Pas besoin d'attendre que tout le monde soit inscrit. Créez l'événement, puis touchez <strong>Inviter</strong> : cochez vos proches déjà inscrits <N n={1} /> (leurs enfants viennent avec eux), et pour les autres entrez un nom et un e-mail <N n={2} /> (pour un enfant, cochez « enfant » et mettez l'e-mail d'un parent <N n={3} />). Faites ensuite le tirage tout de suite : les personnes pas encore inscrites y figurent déjà (avec une petite enveloppe). Chacune reçoit par e-mail le nom qu'elle a tiré, avec un lien pour s'inscrire (avec l'adresse de son choix) et voir la liste de cette personne. Une relance part 3 jours plus tard, puis 7 jours avant l'événement. Dans « En attente », vous pouvez renvoyer l'e-mail, corriger une adresse, ou relier la personne si elle s'est inscrite autrement (bouton <Icon name="users" size={14} />).</>,
         shots: [{ src: 'tirage-invites', alt: 'Inviter des personnes pas encore inscrites avant le tirage' }],
       },
       {

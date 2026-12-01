@@ -427,9 +427,11 @@ export default function EventDetail() {
       )}
 
       {inviteOpen && (
-        <Modal title="Inviter des proches" onClose={() => setInviteOpen(false)} wide>
+        <Modal title="Ajouter des participants" onClose={() => setInviteOpen(false)} wide>
           <div className="stack">
             <Notice>{err}</Notice><Notice kind="ok">{msg}</Notice>
+            <h3 style={{ margin: 0 }}>1. Vos proches déjà sur le site</h3>
+            <p className="small muted" style={{ margin: 0 }}>Cochez-les : ils reçoivent l'invitation et rejoignent l'événement en un clic, avec leurs enfants.</p>
             <ContactPicker eventId={id!} managed={myKids.filter(k => !kidShownIn(k, id!, overrides)).map(k => ({ id: k.id, name: k.child_name, color: k.child_color }))}
               onAddManaged={(ids) => Promise.all(ids.map(lid => supabase.rpc('set_event_list_shown', { p_event: id!, p_list: lid, p_shown: true }))).then(() => load())}
               onNewManaged={() => { setInviteOpen(false); setAddManaged(true) }}
@@ -440,12 +442,8 @@ export default function EventDetail() {
                 setErr(''); setMsg(parts.join(' ')); load()
               }} />
             <hr />
-            <h3 style={{ margin: 0 }}>Par un lien</h3>
-            <p className="small muted" style={{ margin: 0 }}>Ils ouvrent ce lien, se connectent, puis choisissent de rejoindre l'événement. Les listes de tous les invités deviennent alors visibles entre eux.</p>
-            <CopyField value={eventInviteUrl(ev.invite_code)} share={() => { setInviteOpen(false); setShareOpen(true) }} />
-            <hr />
-            <h3 style={{ margin: 0 }}>Par son nom et son e-mail</h3>
-            <p className="small muted">La personne reçoit un e-mail (et une notification si elle a déjà un compte) et choisit de rejoindre l'événement ou de refuser : rien n'est visible avant son accord.</p>
+            <h3 style={{ margin: 0 }}>2. Quelqu'un d'autre</h3>
+            <p className="small muted" style={{ margin: 0 }}>Son nom et son e-mail : il reçoit une invitation par e-mail{isOrg ? ', et vous pouvez déjà le mettre dans un tirage' : ''}.</p>
             <form className="invite-form" onSubmit={addInvite}>
               <input required maxLength={80} value={invName} onChange={e => setInvName(e.target.value)} placeholder={invKid ? 'Prénom de l\'enfant' : 'Nom (ex. Marie)'} aria-label="Nom" />
               <input required type="email" maxLength={200} value={invEmail} onChange={e => setInvEmail(e.target.value)} placeholder={invKid ? 'E-mail d\'un parent' : 'E-mail'} aria-label="E-mail" />
@@ -457,7 +455,12 @@ export default function EventDetail() {
                 <span>C'est un <strong>enfant</strong> : l'e-mail est celui d'un parent</span>
               </label>
             )}
-            {isOrg && <p className="small muted" style={{ margin: 0 }}>Pas besoin d'attendre qu'ils s'inscrivent pour faire le tirage : ceux qui n'ont pas encore rejoint l'événement reçoivent leur résultat par e-mail.</p>}
+            <hr />
+            <details className="invite-link">
+              <summary><strong>3. Ou envoyez simplement un lien</strong></summary>
+              <p className="small muted">À coller dans un groupe WhatsApp, par exemple : chacun l'ouvre, se connecte et rejoint l'événement.</p>
+              <CopyField value={eventInviteUrl(ev.invite_code)} share={() => { setInviteOpen(false); setShareOpen(true) }} />
+            </details>
           </div>
         </Modal>
       )}

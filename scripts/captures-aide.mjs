@@ -129,6 +129,7 @@ async function mock(route, o) {
       members: [m(ME, 'Léa', { organizer: true, me: true, paid: true, amount: o.ggFree ? 100 : 62.25 }), m(JULIE, 'Julie', { organizer: true, paid: true, amount: o.ggFree ? 80 : 62.25 }), m(MARC, 'Marc', { amount: o.ggFree ? 70 : 62.25 }), m(PAUL, 'Paul', { amount: o.ggFree ? 50 : 62.25 }), m('x', 'Mamie Jo', { answer: 'pending', amount: null, paid: null })],
       extras: [] })
   }
+  if (p.endsWith('/rpc/contact_kids')) return ok(o.guests ? [{ owner_id: 'U9', list_id: 'K9', child_name: 'Léon', child_color: 'menthe' }, { owner_id: 'U9', list_id: 'K8', child_name: 'Rose', child_color: 'corail' }] : [])
   if (p.endsWith('/rpc/my_contacts')) return ok(o.guests ? [{ user_id: 'U9', display_name: 'Christophe', status: null }] : [])
   if (p.endsWith('/rpc/my_child_lists')) return ok(o.kids ? [TOM] : [])
   if (p.endsWith('/rpc/list_managers_info')) return ok({ owner: { id: ME, name: 'Léa' }, managers: [], invites: [], transfer: null })
@@ -246,12 +247,12 @@ await shoot('surprise-2', '#/', [click('.gifts-archive summary'), scrollTo('.gif
 // 8 · Événements
 await shoot('event-1-liste', '#/evenements', [], {}, [{ n: 1, sel: '.page-head .btn-primary', at: 'tl' }])
 await shoot('event-2-detail', '#/evenements/E1', [], {}, [{ n: 1, sel: '.ev-btns .btn-primary', at: 'tl' }])
-await shoot('event-3-inviter', '#/evenements/E1', [click('.ev-btns .btn-primary')], {}, [{ n: 1, sel: '.modal button:has-text("Partager")', at: 'tl' }])
+await shoot('event-3-inviter', '#/evenements/E1', [click('.ev-btns .btn-primary'), click('.invite-link summary')], { guests: true }, [{ n: 1, sel: '.modal .contact-list', at: 'tl' }, { n: 2, sel: '.invite-form', at: 'tl' }, { n: 3, sel: '.invite-link summary', at: 'l' }])
 await shoot('event-4-rejoindre', '#/e/noel24', [], {}, [{ n: 1, sel: 'button:has-text("Rejoindre")', at: 'tl' }])
 // 9 · Tirage
 await shoot('tirage-1', '#/evenements/E1', [scrollTo('#tirage')], { drawOn: true }, [{ n: 1, sel: '.draw-launch', at: 'tl' }])
 await shoot('tirage-invites', '#/evenements/E1', [click('.ev-btns .btn-primary'), fill('.invite-form input[aria-label="Nom"]', 'Max'), fill('.invite-form input[aria-label="E-mail"]', 'max@exemple.be'), scrollTo('.invite-form')], { drawOn: true, guests: true },
-  [{ n: 1, sel: '.modal .contact-picker, .modal .stack > :nth-child(2)', at: 'tl' }, { n: 2, sel: '.invite-form', at: 'tl' }, { n: 3, sel: '.modal .kid-check', at: 'tl' }])
+  [{ n: 1, sel: '.modal .contact-list', at: 'tl' }, { n: 2, sel: '.invite-form', at: 'tl' }, { n: 3, sel: '.modal .kid-check', at: 'tl' }])
 await shoot('tirage-groupe', '#/evenements/E1', [scrollTo('#tirage'), click('.draw-org button:has-text("Modifier")'), click('button:has-text("Ajouter un groupe")'),
   click('.draw-pairing .draw-chip:has-text("Marc")'), click('.draw-pairing .draw-chip:has-text("Paul")'), scrollTo('.draw-pairing .btn-primary')], { drawOn: true },
   [{ n: 1, sel: '.draw-pairing .draw-chips', at: 'tl' }, { n: 2, sel: '.draw-pairing .btn-primary', at: 'tl' }])

@@ -6,11 +6,12 @@ import Icon from './Icon'
 
 interface Contact { user_id: string; display_name: string; status: 'member' | 'invited' | null }
 interface Managed { id: string; name: string; color: string | null }
+interface Kid { owner_id: string; list_id: string; child_name: string; child_color: string | null }
 
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
 /**
- * « Inviter un proche » : un bouton qui déplie la liste des personnes déjà rencontrées sur le site
+ * Liste des personnes déjà rencontrées sur le site (avec leurs enfants)
  * (invitées d'un clic, sans voir leur e-mail) et des proches sans e-mail que l'on gère (enfants, grands-parents…).
  */
 export default function ContactPicker({ eventId, managed, onInvited, onAddManaged, onNewManaged }: {
@@ -20,30 +21,24 @@ export default function ContactPicker({ eventId, managed, onInvited, onAddManage
   onAddManaged: (ids: string[]) => Promise<unknown>
   onNewManaged: () => void
 }) {
-  const [open, setOpen] = useState(false)
   const [list, setList] = useState<Contact[] | null>(null)
+  const [kids, setKids] = useState<Kid[]>([])
   const [picked, setPicked] = useState<Set<string>>(new Set())
   const [q, setQ] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
 
   useEffect(() => {
-    if (!open || list) return
+    if (list) return
     supabase.rpc('my_contacts', { p_event: eventId }).then(({ data, error }) => {
       if (error) { setErr(errMsg(error)); setList([]); return }
       setList(((data as Contact[]) ?? []).filter(c => c.status !== 'member'))
     })
-  }, [open, list, eventId])
+    // leurs enfants : ils viennent avec leur parent quand celui-ci accepte
+    supabase.rpc('contact_kids', { p_event: eventId }).then(({ data }) => setKids((data as Kid[]) ?? []))
+  }, [list, eventId])
 
   const toggle = (id: string) => setPicked(s => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n })
-
-  if (!open) {
-    return (
-      <button type="button" className="btn btn-primary contact-open" onClick={() => setOpen(true)}>
-        <Icon name="users" size={17} /> Inviter un proche
-      </button>
-    )
-  }
 
   type Row = { id: string; name: string; kind: 'account' | 'managed'; color: string | null; status: Contact['status'] }
   const rows: Row[] = [
@@ -77,10 +72,6 @@ export default function ContactPicker({ eventId, managed, onInvited, onAddManage
 
   return (
     <section className="stack contacts">
-      <div className="row between">
-        <h3 style={{ margin: 0 }}>Inviter un proche</h3>
-        <button type="button" className="linklike small" onClick={() => { setOpen(false); setPicked(new Set()) }}>Fermer</button>
-      </div>
       <Notice>{err}</Notice>
       {!list ? <p className="small muted" style={{ margin: 0 }}>Chargement…</p> : (
         <>
@@ -90,20 +81,26 @@ export default function ContactPicker({ eventId, managed, onInvited, onAddManage
               <label key={c.id} className={`contact${c.status ? ' off' : ''}`}>
                 <input type="checkbox" disabled={!!c.status} checked={!!c.status || picked.has(c.id)} onChange={() => toggle(c.id)} />
                 <PersonDot name={c.name} color={c.kind === 'managed' ? c.color ?? 'corail' : undefined} size={30} />
-                <span className="contact-name">{c.name}</span>
+                <span className="contact-name">{c.name}
+                  {c.kind === 'account' && kids.some(k => k.owner_id === c.id) && (
+                    <span className="contact-kids small muted">
+                      avec {kids.filter(k => k.owner_id === c.id).map(k => k.child_name).join(', ').replace(/, ([^,]*)$/, ' et $1')}
+                    </span>
+                  )}
+                </span>
                 {c.status === 'invited' && <span className="small muted">déjà invité·e</span>}
-                {c.kind === 'managed' && <span className="small muted">sans e-mail</span>}
+                {c.kind === 'managed' && <span className="small muted">votre proche</span>}
               </label>
             ))}
-            {!shown.length && <p className="small muted contact-empty">{rows.length ? 'Personne ne correspond.' : 'Pas encore de proches sur le site : invitez par lien ou par e-mail ci-dessous.'}</p>}
+            {!shown.length && <p className="small muted contact-empty">{rows.length ? 'Personne ne correspond.' : 'Pas encore de proches sur le site : ajoutez-les par leur nom et leur e-mail ci-dessous.'}</p>}
             <button type="button" className="contact contact-new" onClick={onNewManaged}>
               <span className="contact-plus"><Icon name="plus" size={16} /></span>
-              <span className="contact-name">Ajouter un proche sans e-mail<br /><span className="small muted" style={{ fontWeight: 400 }}>Enfant, grand-parent… vous gérez sa liste</span></span>
+              <span className="contact-name">Créer la liste d'un de vos enfants<br /><span className="small muted" style={{ fontWeight: 400 }}>Ou d'un proche sans e-mail : c'est vous qui gérez sa liste</span></span>
             </button>
           </div>
           <div className="row gap wrap">
             <button type="button" className="btn btn-primary" disabled={!picked.size || busy} onClick={invite}>
-              {busy ? 'Invitation…' : picked.size ? `Inviter ${picked.size > 1 ? `ces ${picked.size} personnes` : 'cette personne'}` : 'Cochez les personnes à inviter'}
+              {busy ? 'Ajout…' : picked.size ? `Ajouter ${picked.size > 1 ? `ces ${picked.size} personnes` : 'cette personne'}` : 'Cochez les personnes à ajouter'}
             </button>
           </div>
         </>

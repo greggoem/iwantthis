@@ -999,6 +999,9 @@ button.ev-add:hover { color: var(--ink); border-color: var(--ink-3, #999); }
 .contact input { width: 18px; height: 18px; flex: none; accent-color: var(--ink); }
 .contact.off { cursor: default; }
 .contact-name { flex: 1; font-weight: 600; }
+.contact-kids { display: block; font-weight: 400; }
+.invite-link summary { cursor: pointer; padding: .2rem 0; }
+.invite-link[open] summary { margin-bottom: .4rem; }
 .seg > button { border: 0; background: transparent; border-radius: 9px; padding: .55rem .6rem; font: inherit; font-weight: 600; font-size: .9rem; color: var(--muted); cursor: pointer; }
 .seg > button.on { background: var(--surface, #fff); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 .contact-open { align-self: flex-start; }

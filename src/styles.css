@@ -1290,3 +1290,4 @@ button.ev-add:hover { color: var(--ink); border-color: var(--ink-3, #999); }
 .earn-acct dt { color: var(--muted); }
 .earn-acct dd { margin: 0; font-variant-numeric: tabular-nums; }
 @media (max-width: 520px) { .earn-months li { grid-template-columns: 105px 1fr 70px; font-size: .82rem; } .earn-big strong { font-size: 1.6rem; } }
+.earn-note { margin: .35rem 0 0; line-height: 1.35; }

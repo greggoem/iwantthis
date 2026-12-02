@@ -274,6 +274,7 @@ function Earnings() {
   const acctTotal = (a: string) => total(m => m.account === a)
   const acctMonth = (a: string, mo: string) => months.find(m => m.account === a && m.month === mo)?.earnings
   const sum = (k: keyof Earning) => rows.reduce((t, r) => t + Number(r[k] ?? 0), 0)
+  const hasMonths = months.length > 0   // calcul par mois disponible (fonction à jour)
   const pending = sum('pending')
   const maxMonth = Math.max(1, ...byMonth.map(mo => total(m => m.month === mo)))
   return (
@@ -281,18 +282,18 @@ function Earnings() {
       <div className="row between"><h2>Revenus</h2><span className="small muted">relevé du {last ? formatDateShort(last) : '–'}</span></div>
       <Notice>{err}</Notice>
       {rows.length === 0 ? <p className="small muted">Pas encore de relevé.</p> : <>
-        <div className="earn-hero">
+        {hasMonths && <div className="earn-hero">
           <div className="earn-big"><span className="stat-label">Total depuis le début</span><strong>{eur(total(() => true))}</strong></div>
           <div className="earn-big"><span className="stat-label">Depuis le 1er janvier {now.getFullYear()}</span><strong>{eur(total(m => m.month.startsWith(String(now.getFullYear()))))}</strong></div>
-        </div>
+        </div>}
         <div className="stat-grid">
-          <Tile label="Ce mois-ci" value={eur(total(m => m.month === thisMonth))} />
-          <Tile label={`En ${monthLabel(prevMonth).split(' ')[0]}`} value={eur(total(m => m.month === prevMonth))} />
+          <Tile label="Ce mois-ci" value={eur(hasMonths ? total(m => m.month === thisMonth) : sum('month_earnings'))} />
+          {hasMonths ? <Tile label={`En ${monthLabel(prevMonth).split(' ')[0]}`} value={eur(total(m => m.month === prevMonth))} /> : <Tile label="30 derniers jours" value={eur(sum('last30_earnings'))} />}
           <Tile label="En attente de validation" value={eur(pending)} hint="Awin et bol.com" />
           <Tile label="Clics ce mois-ci" value={sum('clicks')} hint={`${sum('orders')} articles commandés`} />
         </div>
 
-        <h3>Par mois</h3>
+        {hasMonths && <><h3>Par mois</h3>
         <ul className="earn-months">
           {byMonth.map(mo => {
             const t = total(m => m.month === mo)
@@ -304,22 +305,22 @@ function Earnings() {
               </li>
             )
           })}
-        </ul>
+        </ul></>}
 
         <h3>Par compte</h3>
         <div className="earn-accounts">
           {rows.map(r => (
             <div key={r.account} className="earn-acct" title={r.notes ?? undefined}>
-              <div className="row between"><strong>{r.account}</strong><strong>{eur(acctTotal(r.account))}</strong></div>
+              <div className="row between"><strong>{r.account}</strong>{hasMonths && <strong>{eur(acctTotal(r.account))}</strong>}</div>
               <span className="small muted">{r.network}</span>
               <dl>
                 <div><dt>Ce mois</dt><dd>{eur(acctMonth(r.account, thisMonth) ?? r.month_earnings)}</dd></div>
-                <div><dt>Mois dernier</dt><dd>{eur(acctMonth(r.account, prevMonth))}</dd></div>
+                {hasMonths ? <div><dt>Mois dernier</dt><dd>{eur(acctMonth(r.account, prevMonth))}</dd></div> : <div><dt>30 jours</dt><dd>{eur(r.last30_earnings)}</dd></div>}
                 <div><dt>Clics</dt><dd>{r.clicks ?? '–'}</dd></div>
                 <div><dt>Commandés</dt><dd>{r.orders ?? '–'}{r.shipped != null && <span className="muted"> · {r.shipped} livrés</span>}</dd></div>
                 {r.pending != null && <div><dt>En attente</dt><dd>{eur(r.pending)}</dd></div>}
               </dl>
-              {r.checked_on !== last && <p className="small muted" style={{ margin: 0 }}>Relevé du {formatDateShort(r.checked_on)}</p>}
+              {(r.notes || r.checked_on !== last) && <p className="small muted earn-note">{r.checked_on !== last && `Relevé du ${formatDateShort(r.checked_on)}. `}{r.notes}</p>}
             </div>
           ))}
         </div>

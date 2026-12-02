@@ -1272,3 +1272,21 @@ button.ev-add:hover { color: var(--ink); border-color: var(--ink-3, #999); }
 .kid-events { border: 1px solid var(--line-soft); border-radius: 12px; padding: .6rem .8rem; display: flex; flex-direction: column; gap: .45rem; margin: 0; }
 .kid-events legend { font-weight: 600; padding: 0 .3rem; }
 .modal .claimbox { background: none; padding: 0; border: 0; }
+
+/* Admin · Revenus */
+.earn-hero { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .7rem; margin: .4rem 0 .7rem; }
+.earn-big { background: var(--accent-soft, var(--bg)); border: 1px solid var(--line); border-radius: 14px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .15rem; }
+.earn-big strong { font-size: 1.9rem; line-height: 1.1; }
+.earn-months { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.earn-months li { display: grid; grid-template-columns: 150px 1fr 80px; align-items: center; gap: .6rem; font-size: .9rem; }
+.earn-months li strong { text-align: right; }
+.earn-month { text-transform: capitalize; }
+.earn-bar { height: 10px; background: var(--bg); border-radius: 99px; overflow: hidden; }
+.earn-bar span { display: block; height: 100%; background: var(--accent); border-radius: 99px; min-width: 2px; }
+.earn-accounts { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .7rem; }
+.earn-acct { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: .7rem .85rem; display: flex; flex-direction: column; gap: .2rem; }
+.earn-acct dl { margin: .4rem 0 0; display: grid; gap: .15rem; font-size: .85rem; }
+.earn-acct dl div { display: flex; justify-content: space-between; gap: .5rem; }
+.earn-acct dt { color: var(--muted); }
+.earn-acct dd { margin: 0; font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) { .earn-months li { grid-template-columns: 105px 1fr 70px; font-size: .82rem; } .earn-big strong { font-size: 1.6rem; } }

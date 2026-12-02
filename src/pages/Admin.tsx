@@ -249,43 +249,81 @@ interface Earning {
 }
 const eur = (n: number | null | undefined) => (n === null || n === undefined ? '–' : Number(n).toLocaleString('fr-BE', { style: 'currency', currency: 'EUR' }))
 
-/** Revenus : dernier relevé de chaque compte partenaire (relevé quotidien) */
+interface MonthRow { month: string; account: string; network: string; earnings: number }
+const monthLabel = (m: string) => new Date(m + 'T12:00:00').toLocaleDateString('fr-BE', { month: 'long', year: 'numeric' })
+
+/** Revenus : total global, depuis le 1er janvier, par mois et par compte (relevé quotidien) */
 function Earnings() {
-  const [data, setData] = useState<{ latest: Earning[] } | null>(null)
+  const [data, setData] = useState<{ latest: Earning[]; months?: MonthRow[] } | null>(null)
   const [err, setErr] = useState('')
   useEffect(() => {
     supabase.rpc('admin_partner_earnings').then(({ data: d, error }) => {
-      if (error) { setErr(errMsg(error)); setData({ latest: [] }) } else setData(d as { latest: Earning[] })
+      if (error) { setErr(errMsg(error)); setData({ latest: [] }) } else setData(d as { latest: Earning[]; months?: MonthRow[] })
     })
   }, [])
   if (!data) return <Spinner />
   const rows = data.latest
-  const sum = (k: keyof Earning) => rows.reduce((t, r) => t + Number(r[k] ?? 0), 0)
+  const months = (data.months ?? []).map(m => ({ ...m, earnings: Number(m.earnings) }))
   const last = rows.reduce((d, r) => (r.checked_on > d ? r.checked_on : d), '')
+  const now = new Date()
+  const thisMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`
+  const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1)
+  const prevMonth = `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, '0')}-01`
+  const total = (f: (m: MonthRow) => boolean) => months.filter(f).reduce((t, m) => t + m.earnings, 0)
+  const byMonth = [...new Set(months.map(m => m.month))].sort().reverse()
+  const acctTotal = (a: string) => total(m => m.account === a)
+  const acctMonth = (a: string, mo: string) => months.find(m => m.account === a && m.month === mo)?.earnings
+  const sum = (k: keyof Earning) => rows.reduce((t, r) => t + Number(r[k] ?? 0), 0)
+  const pending = sum('pending')
+  const maxMonth = Math.max(1, ...byMonth.map(mo => total(m => m.month === mo)))
   return (
-    <section className="dash-panel wide" style={{ marginBottom: '1rem' }}>
-      <h2>Revenus</h2>
+    <section className="dash-panel wide earn" style={{ marginBottom: '1rem' }}>
+      <div className="row between"><h2>Revenus</h2><span className="small muted">relevé du {last ? formatDateShort(last) : '–'}</span></div>
       <Notice>{err}</Notice>
       {rows.length === 0 ? <p className="small muted">Pas encore de relevé.</p> : <>
+        <div className="earn-hero">
+          <div className="earn-big"><span className="stat-label">Total depuis le début</span><strong>{eur(total(() => true))}</strong></div>
+          <div className="earn-big"><span className="stat-label">Depuis le 1er janvier {now.getFullYear()}</span><strong>{eur(total(m => m.month.startsWith(String(now.getFullYear()))))}</strong></div>
+        </div>
         <div className="stat-grid">
-          <Tile label="Gains ce mois-ci" value={eur(sum('month_earnings'))} hint="tous partenaires" />
-          <Tile label="30 derniers jours" value={eur(sum('last30_earnings'))} />
-          <Tile label="Clics ce mois-ci" value={sum('clicks')} />
-          <Tile label="Articles commandés" value={sum('orders')} hint={`${sum('shipped')} livrés`} />
+          <Tile label="Ce mois-ci" value={eur(total(m => m.month === thisMonth))} />
+          <Tile label={`En ${monthLabel(prevMonth).split(' ')[0]}`} value={eur(total(m => m.month === prevMonth))} />
+          <Tile label="En attente de validation" value={eur(pending)} hint="Awin et bol.com" />
+          <Tile label="Clics ce mois-ci" value={sum('clicks')} hint={`${sum('orders')} articles commandés`} />
         </div>
-        <div style={{ overflowX: 'auto' }}>
-          <table className="dash-table">
-            <thead><tr><th>Compte</th><th>Ce mois</th><th>30 jours</th><th>Clics</th><th>Commandés</th><th>Livrés</th><th>En attente</th><th>Relevé</th></tr></thead>
-            <tbody>{rows.map(r => (
-              <tr key={r.account} title={r.notes ?? undefined}>
-                <td><strong>{r.account}</strong><br /><span className="small muted">{r.network}</span></td>
-                <td>{eur(r.month_earnings)}</td><td>{eur(r.last30_earnings)}</td><td>{r.clicks ?? '–'}</td><td>{r.orders ?? '–'}</td><td>{r.shipped ?? '–'}</td>
-                <td>{eur(r.pending)}</td><td className="small">{formatDateShort(r.checked_on)}{r.notes ? <><br /><span className="muted">{r.notes}</span></> : null}</td>
-              </tr>
-            ))}</tbody>
-          </table>
+
+        <h3>Par mois</h3>
+        <ul className="earn-months">
+          {byMonth.map(mo => {
+            const t = total(m => m.month === mo)
+            return (
+              <li key={mo}>
+                <span className="earn-month">{monthLabel(mo)}{mo === thisMonth && <span className="muted"> (en cours)</span>}</span>
+                <span className="earn-bar"><span style={{ width: `${(t / maxMonth) * 100}%` }} /></span>
+                <strong>{eur(t)}</strong>
+              </li>
+            )
+          })}
+        </ul>
+
+        <h3>Par compte</h3>
+        <div className="earn-accounts">
+          {rows.map(r => (
+            <div key={r.account} className="earn-acct" title={r.notes ?? undefined}>
+              <div className="row between"><strong>{r.account}</strong><strong>{eur(acctTotal(r.account))}</strong></div>
+              <span className="small muted">{r.network}</span>
+              <dl>
+                <div><dt>Ce mois</dt><dd>{eur(acctMonth(r.account, thisMonth) ?? r.month_earnings)}</dd></div>
+                <div><dt>Mois dernier</dt><dd>{eur(acctMonth(r.account, prevMonth))}</dd></div>
+                <div><dt>Clics</dt><dd>{r.clicks ?? '–'}</dd></div>
+                <div><dt>Commandés</dt><dd>{r.orders ?? '–'}{r.shipped != null && <span className="muted"> · {r.shipped} livrés</span>}</dd></div>
+                {r.pending != null && <div><dt>En attente</dt><dd>{eur(r.pending)}</dd></div>}
+              </dl>
+              {r.checked_on !== last && <p className="small muted" style={{ margin: 0 }}>Relevé du {formatDateShort(r.checked_on)}</p>}
+            </div>
+          ))}
         </div>
-        <p className="small muted">Relevé chaque matin dans les espaces partenaires (Amazon, Awin, bol). Dernier relevé : {last ? formatDateShort(last) : '–'}. Les gains Amazon du mois deviennent définitifs après livraison ; ceux d'Awin et de bol après validation par le marchand.</p>
+        <p className="small muted">Relevé chaque matin (Amazon dans le navigateur, Awin et bol.com par leur API). Les totaux incluent les gains pas encore définitifs : Amazon les confirme après livraison, Awin et bol.com après validation par le marchand.</p>
       </>}
     </section>
   )

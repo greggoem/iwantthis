@@ -13,6 +13,8 @@ export interface Preview {
   reason?: string
   /** lien complet et nettoyé, quand il diffère du lien envoyé (lien court résolu, pistage retiré) */
   url?: string
+  /** origine des données (ex. 'amazon-api') */
+  source?: string
 }
 
 /** Raccourcisseurs de liens des magasins (le vrai lien est obtenu en suivant la redirection) */

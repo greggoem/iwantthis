@@ -1,6 +1,7 @@
 // Lecture d'une fiche produit (titre, image, prix), partagée par « link-preview » et l'actualisation groupée de l'admin.
 import { parseProductPage, isShortLink, cleanProductUrl, googleRedirectTarget, isJunkImage, type Preview } from './parse.ts'
 import { fillGaps, microlink } from './fallback.ts'
+import { amazonProduct, credsFromEnv, getItems, amazonNet } from './amazon.ts'
 
 export const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
 const MAX_BYTES = 2_000_000
@@ -153,12 +154,25 @@ export async function computePreview(raw: string): Promise<Preview> {
       : { found: false, reason: 'Ce lien de partage ne mène pas jusqu\'au magasin : ouvrez-le puis copiez l\'adresse de la page' }
   }
 
-  // 2) lecture de la fiche
+  // 2) fiche Amazon : API officielle (Creators API) dès que les identifiants sont configurés
+  const amz = amazonProduct(clean)
+  const creds = amz ? credsFromEnv((k) => Deno.env.get(k)) : null
+  if (amz && creds) {
+    try {
+      const it = (await getItems([amz.asin], amz.store, creds, amazonNet)).get(amz.asin)
+      if (it && (it.title || it.image || it.price !== undefined)) {
+        return { found: true, title: it.title, image: it.image, price: it.price, currency: it.currency, site: amz.store, url, source: 'amazon-api' }
+      }
+    } catch (e) { console.error('creators api', e instanceof Error ? e.message : e) }
+    // échec de l'API : on garde pour l'instant l'ancienne lecture de la page (à couper quand l'API sera validée)
+  }
+
+  // 3) lecture de la fiche
   try {
     const { html, finalUrl } = await fetchHtml(new URL(clean))
     let preview = parseProductPage(html, finalUrl)
     if (viaMicrolink && !preview.image && viaMicrolink.image) preview = { ...preview, found: true, image: viaMicrolink.image, title: preview.title ?? viaMicrolink.title }
-    // 3) pas d'image : solutions de secours (fiche Shopify, couverture de livre, service d'aperçu)
+    // 4) pas d'image : solutions de secours (fiche Shopify, couverture de livre, service d'aperçu)
     if (!preview.image) preview = await fillGaps(preview, new URL(finalUrl), NET)
     if (!preview.found && !preview.reason) preview.reason = 'Aucune information produit lisible sur cette page'
     // lien court suivi jusqu'au bout par la lecture de la page : on renvoie aussi l'adresse finale

@@ -5,6 +5,7 @@ import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { createClient } from 'jsr:@supabase/supabase-js@2'
 import { computePreview } from './core.ts'
 import { isShortLink, isJunkImage } from './parse.ts'
+import { amazonProduct, credsFromEnv, getItems, amazonNet } from './amazon.ts'
 
 // empreinte SHA-256 de la clé (la clé elle-même n'est pas dans le code)
 const KEY_SHA256 = 'bed371204f9155b739062cb45700073b0d2a7fb7ee19d1fed4489cd8ff8f2379'
@@ -40,6 +41,7 @@ Deno.serve(async (req) => {
   const t0 = Date.now()
 
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
+  if ((body as { amazon?: boolean }).amazon) return json(await refreshAmazon(db))
   const { data: rows, error } = await db.from('items').select('id,url,image_url,title,price,preview_checked_at')
     .or('is_group.is.null,is_group.eq.false').not('url', 'is', null).range(0, 5000)
   if (error) return json({ error: error.message }, 500)
@@ -76,3 +78,47 @@ Deno.serve(async (req) => {
   await db.from('preview_check_runs').insert({ candidates: todo.length, tried: results.length, fixed, images: count('image_url'), prices: count('price'), titles: count('title') })
   return json({ candidates: todo.length, tried: results.length, fixed, results })
 })
+
+// ---------------------------------------------------------------------------------------------
+// Mode « amazon » ({ "amazon": true }) : remet à jour image et prix de TOUTES les envies Amazon
+// (.com.be / .fr / .nl) par la Creators API, 10 fiches par appel. Amazon exige un prix affiché de moins
+// de 24 h : à lancer chaque jour (tâche pg_cron à créer quand les identifiants seront en place).
+// Sans identifiants : ne fait rien.
+// deno-lint-ignore no-explicit-any
+async function refreshAmazon(db: any) {
+  const creds = credsFromEnv((k) => Deno.env.get(k))
+  if (!creds) return { skipped: 'Identifiants Creators API absents (AMAZON_CREATORS_CLIENT_ID / _SECRET)' }
+  const { data, error } = await db.from('items').select('id,url').not('url', 'is', null)
+    .or('url.ilike.%amazon.com.be%,url.ilike.%amazon.fr%,url.ilike.%amazon.nl%').range(0, 5000)
+  if (error) return { error: error.message }
+  const byStore = new Map<string, Map<string, string[]>>()   // boutique → ASIN → ids d'envies
+  for (const r of (data ?? []) as { id: string; url: string }[]) {
+    const p = amazonProduct(r.url)
+    if (!p) continue
+    const m = byStore.get(p.store) ?? new Map<string, string[]>()
+    m.set(p.asin, [...(m.get(p.asin) ?? []), r.id]); byStore.set(p.store, m)
+  }
+  let asked = 0, updated = 0, missingAsins = 0
+  const errors: string[] = []
+  for (const [store, m] of byStore) {
+    const asins = [...m.keys()]
+    for (let i = 0; i < asins.length; i += 10) {
+      const chunk = asins.slice(i, i + 10); asked += chunk.length
+      try {
+        const got = await getItems(chunk, store, creds, amazonNet)
+        for (const asin of chunk) {
+          const it = got.get(asin)
+          if (!it) { missingAsins++; continue }
+          const patch: Record<string, string | number | null> = { preview_checked_at: new Date().toISOString() }
+          if (it.image) patch.image_url = it.image
+          // prix seulement en euros ; plus d'offre → prix retiré (un prix Amazon affiché doit être à jour)
+          patch.price = it.price !== undefined && (!it.currency || it.currency === 'EUR') ? it.price : null
+          const { error: e } = await db.from('items').update(patch).in('id', m.get(asin)!)
+          if (!e) updated += m.get(asin)!.length
+        }
+      } catch (e) { errors.push(`${store} : ${e instanceof Error ? e.message : e}`) }
+      await new Promise((r) => setTimeout(r, 1100))   // ~1 requête par seconde (quota de départ d'Amazon)
+    }
+  }
+  return { mode: 'amazon', asked, updated, missingAsins, errors }
+}

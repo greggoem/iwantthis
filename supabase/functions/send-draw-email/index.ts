@@ -1,8 +1,9 @@
 // Envoie à chaque participant d'un tirage au sort l'e-mail « le tirage a eu lieu » (sans révéler le résultat).
 // Appelée par le site avec la session de l'organisateur (verify_jwt). Les adresses ne quittent jamais le serveur.
-// Secrets : BREVO_API_KEY ou RESEND_API_KEY, MAIL_FROM, SITE_URL (facultatif), APP_NAME (facultatif)
+// Secrets : SMTP_HOST + SMTP_USER + SMTP_PASS (+ SMTP_PORT, 465 par défaut) ou BREVO_API_KEY ou RESEND_API_KEY, MAIL_FROM, SITE_URL (facultatif), APP_NAME (facultatif)
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { buildDraw, buildOneDraw, providerRequest, type DrawMail, type OneDrawMail, type Provider } from './mail.ts'
+import { send, smtpOn } from './transport.ts'
 import { buildGuestDraw, byInvite, type GuestDrawRow } from './guest.ts'
 
 const cors = {
@@ -27,8 +28,9 @@ Deno.serve(async (req) => {
   if (!isId(drawId) && !isId(eventId) && !isId(inviteId)) return json({ error: 'Requête invalide' }, 400)
 
   const brevo = Deno.env.get('BREVO_API_KEY'), resend = Deno.env.get('RESEND_API_KEY'), from = Deno.env.get('MAIL_FROM')
-  const provider: Provider | null = brevo ? 'brevo' : resend ? 'resend' : null
-  const key = brevo ?? resend
+  // SMTP (Gandi) en priorité ; le mail est préparé au format Brevo puis envoyé par transport.ts
+  const provider: Provider | null = smtpOn() ? 'brevo' : brevo ? 'brevo' : resend ? 'resend' : null
+  const key = smtpOn() ? 'smtp' : brevo ?? resend
   if (!provider || !key || !from) return json({ sent: 0, reason: 'not_configured' })
 
   const url = Deno.env.get('SUPABASE_URL')!
@@ -46,7 +48,7 @@ Deno.serve(async (req) => {
       const mail = buildGuestDraw(g, site, app)
       const { url: u, init } = providerRequest(provider, key, from, { email: g[0].email, name: g[0].kid ? '' : g[0].guest_name }, mail)
       try {
-        const resp = await fetch(u, init)
+        const resp = await send(u, init)
         if (resp.ok) n++; else console.error('envoi refusé', provider, resp.status, (await resp.text()).slice(0, 200))
       } catch (e) { console.error('envoi impossible', e) }
     }
@@ -80,7 +82,7 @@ Deno.serve(async (req) => {
     const mail = isId(drawId) ? buildOneDraw(r as OneDrawMail, site, app) : buildDraw(r as DrawMail, site, app, eventId)
     const { url: u, init } = providerRequest(provider, key, from, { email: r.email, name: r.display_name }, mail)
     try {
-      const resp = await fetch(u, init)
+      const resp = await send(u, init)
       if (resp.ok) sent++; else console.error('envoi refusé', provider, resp.status, (await resp.text()).slice(0, 200))
     } catch (e) { console.error('envoi impossible', e) }
   }

@@ -2,12 +2,13 @@
 // Appelée par le site, avec la session de la personne qui invite (verify_jwt) : la base vérifie qu'elle en a le droit
 // et limite à un envoi toutes les 2 minutes par invité (fonction SQL request_invite_email).
 // Secrets à définir (Supabase → Edge Functions → Secrets) :
-//   BREVO_API_KEY  ou  RESEND_API_KEY   (l'un des deux)
+//   SMTP_HOST, SMTP_USER, SMTP_PASS (Gandi, port 465)  ou  BREVO_API_KEY  ou  RESEND_API_KEY
 //   MAIL_FROM      ex. « I Want This <invitations@votre-domaine.be> » (adresse validée chez le service d'envoi)
 //   SITE_URL       ex. https://iwantthis.gift/   (facultatif)
 //   APP_NAME       facultatif
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { build, buildGroupGift, buildOffer, providerRequest, type GroupGiftMail, type InviteMail, type OfferMail, type Provider } from './mail.ts'
+import { send, smtpOn } from './transport.ts'
 
 const cors = {
   'access-control-allow-origin': '*',
@@ -36,8 +37,9 @@ Deno.serve(async (req) => {
   if (!offer && !isId(groupInviteId) && !isId(inviteId) && (!isId(eventId) || !email.includes('@'))) return json({ error: 'Requête invalide' }, 400)
 
   const brevo = Deno.env.get('BREVO_API_KEY'), resend = Deno.env.get('RESEND_API_KEY'), from = Deno.env.get('MAIL_FROM')
-  const provider: Provider | null = brevo ? 'brevo' : resend ? 'resend' : null
-  const key = brevo ?? resend
+  // SMTP (Gandi) en priorité ; le mail est préparé au format Brevo puis envoyé par transport.ts
+  const provider: Provider | null = smtpOn() ? 'brevo' : brevo ? 'brevo' : resend ? 'resend' : null
+  const key = smtpOn() ? 'smtp' : brevo ?? resend
   if (!provider || !key || !from) return json({ sent: false, reason: 'not_configured' })   // pas encore branché : le site propose l'envoi manuel
 
   const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: auth } } })
@@ -49,7 +51,7 @@ Deno.serve(async (req) => {
     const mail = buildGroupGift(row, Deno.env.get('SITE_URL') ?? 'https://iwantthis.gift/', Deno.env.get('APP_NAME') ?? 'I Want This')
     const { url, init } = providerRequest(provider, key, from, { email: row.to_email, name: '' }, mail)
     try {
-      const r = await fetch(url, init)
+      const r = await send(url, init)
       if (!r.ok) return json({ sent: false, reason: 'provider_error', status: r.status, error: (await r.text()).slice(0, 300) })
       return json({ sent: true, provider })
     } catch (e) {
@@ -64,7 +66,7 @@ Deno.serve(async (req) => {
     const mail = buildOffer(row, Deno.env.get('SITE_URL') ?? 'https://iwantthis.gift/', Deno.env.get('APP_NAME') ?? 'I Want This')
     const { url, init } = providerRequest(provider, key, from, { email: row.to_email, name: row.to_name ?? '' }, mail)
     try {
-      const r = await fetch(url, init)
+      const r = await send(url, init)
       if (!r.ok) return json({ sent: false, reason: 'provider_error', status: r.status, error: (await r.text()).slice(0, 300) })
       return json({ sent: true, provider })
     } catch (e) {
@@ -81,7 +83,7 @@ Deno.serve(async (req) => {
   const mail = build(row, Deno.env.get('SITE_URL') ?? 'https://iwantthis.gift/', Deno.env.get('APP_NAME') ?? 'I Want This')
   const { url, init } = providerRequest(provider, key, from, { email: row.invite_email, name: row.invite_name }, mail)
   try {
-    const r = await fetch(url, init)
+    const r = await send(url, init)
     if (!r.ok) {
       const t = (await r.text()).slice(0, 300)
       console.error('envoi refusé', provider, r.status, t)

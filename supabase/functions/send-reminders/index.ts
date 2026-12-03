@@ -1,9 +1,10 @@
 // Relances par e-mail : automatiquement chaque jour ({ auto: true }, appel de pg_cron), ou à la main depuis l'administration ({ kind }). En automatique, aussi les rappels 7 et 2 jours avant une remise.
 // Chaque personne reçoit chaque relance une seule fois (table reminder_log) ; l'envoi automatique tourne au plus une fois par heure.
-// Secrets : BREVO_API_KEY ou RESEND_API_KEY, MAIL_FROM, SITE_URL (facultatif), APP_NAME (facultatif)
+// Secrets : SMTP_HOST + SMTP_USER + SMTP_PASS (+ SMTP_PORT, 465 par défaut) ou BREVO_API_KEY ou RESEND_API_KEY, MAIL_FROM, SITE_URL (facultatif), APP_NAME (facultatif)
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { buildGuestDraw, byInvite, type GuestDrawRow } from './guest.ts'
 import { buildReminder, buildGiftReminder, providerRequest, type ReminderKind, type ReminderRow, type GiftReminderRow, type Provider } from './mail.ts'
+import { send, smtpOn } from './transport.ts'
 
 const cors = {
   'access-control-allow-origin': '*',
@@ -25,8 +26,9 @@ Deno.serve(async (req) => {
   if (!auto && kind !== 'activation' && kind !== 'first_wish') return json({ error: 'Requête invalide' }, 400)
 
   const brevo = Deno.env.get('BREVO_API_KEY'), resend = Deno.env.get('RESEND_API_KEY'), from = Deno.env.get('MAIL_FROM')
-  const provider: Provider | null = brevo ? 'brevo' : resend ? 'resend' : null
-  const key = brevo ?? resend
+  // SMTP (Gandi) en priorité ; le mail est préparé au format Brevo puis envoyé par transport.ts
+  const provider: Provider | null = smtpOn() ? 'brevo' : brevo ? 'brevo' : resend ? 'resend' : null
+  const key = smtpOn() ? 'smtp' : brevo ?? resend
   if (!provider || !key || !from) return json({ sent: 0, reason: 'not_configured' })
 
   const url = Deno.env.get('SUPABASE_URL')!
@@ -53,7 +55,7 @@ Deno.serve(async (req) => {
       const mail = buildReminder(k, r, site, app)
       const { url: u, init } = providerRequest(provider, key, from, { email: r.email, name: r.display_name ?? '' }, mail)
       try {
-        const resp = await fetch(u, init)
+        const resp = await send(u, init)
         if (resp.ok) sent++; else console.error('envoi refusé', provider, resp.status, (await resp.text()).slice(0, 200))
       } catch (e) { console.error('envoi impossible', e) }
     }
@@ -67,7 +69,7 @@ Deno.serve(async (req) => {
       const mail = buildGiftReminder(r, site, app)
       const { url: u, init } = providerRequest(provider, key, from, { email: r.email, name: r.display_name ?? '' }, mail)
       try {
-        const resp = await fetch(u, init)
+        const resp = await send(u, init)
         if (resp.ok) sent++; else console.error('envoi refusé', provider, resp.status, (await resp.text()).slice(0, 200))
       } catch (e) { console.error('envoi impossible', e) }
     }
@@ -79,7 +81,7 @@ Deno.serve(async (req) => {
       const mail = buildGuestDraw(rows, site, app, true)
       const { url: u, init } = providerRequest(provider, key, from, { email: rows[0].email, name: rows[0].kid ? '' : rows[0].guest_name }, mail)
       try {
-        const resp = await fetch(u, init)
+        const resp = await send(u, init)
         if (resp.ok) sent++; else console.error('envoi refusé', provider, resp.status, (await resp.text()).slice(0, 200))
       } catch (e) { console.error('envoi impossible', e) }
     }

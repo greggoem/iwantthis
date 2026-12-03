@@ -57,7 +57,7 @@ export default function Landing() {
               <Link className="btn btn-primary btn-lg" to="/login?mode=up">Créer ma liste <Icon name="arrow" size={18} /></Link>
               <Link className="btn btn-lg" to="/login">J'ai déjà un compte</Link>
             </div>
-            <p className="small muted land-note">Gratuit · sans application à installer</p>
+            <p className="small muted land-note">Gratuit · sans application à installer · <a href="/exemple/">Voir un exemple de liste</a></p>
           </div>
 
           <div className="land-mock" aria-hidden>
@@ -125,8 +125,8 @@ export default function Landing() {
       </section>
 
       <footer className="footer">
-        Certains liens vers des magasins sont des liens partenaires : le prix ne change pas pour vous, mais ils peuvent rapporter une petite commission au site.
-        <br /><a href="/liste-de-noel/">Liste de Noël</a> · <a href="/liste-anniversaire/">Liste d'anniversaire</a> · <a href="/secret-santa-bureau/">Secret Santa au bureau</a> · <a href="/tirage-au-sort/">Tirage au sort</a> · <a href="/listes-enfants/">Listes d'enfants</a><br /><a href="/comment-ca-marche/">Comment ça marche</a> · <a href="/presse.html">Presse</a> · <a href="/privacy.html">Confidentialité</a>
+        Certains liens vers des magasins sont des liens partenaires : le prix ne change pas pour vous, mais ils peuvent rapporter une petite commission au site. En tant que Partenaire Amazon, I Want This réalise un bénéfice sur les achats remplissant les conditions requises.
+        <br /><a href="/exemple/">Exemple de liste</a> · <a href="/liste-de-noel/">Liste de Noël</a> · <a href="/liste-anniversaire/">Liste d'anniversaire</a> · <a href="/secret-santa-bureau/">Secret Santa au bureau</a> · <a href="/tirage-au-sort/">Tirage au sort</a> · <a href="/listes-enfants/">Listes d'enfants</a><br /><a href="/comment-ca-marche/">Comment ça marche</a> · <a href="/presse.html">Presse</a> · <a href="/privacy.html">Confidentialité</a>
       </footer>
     </div>
   )

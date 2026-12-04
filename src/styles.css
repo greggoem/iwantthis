@@ -952,13 +952,18 @@ button.ev-add:hover { color: var(--ink); border-color: var(--ink-3, #999); }
 .users-bar input { flex: 1 1 240px; max-width: 360px; }
 .users-bar .btn { margin-left: auto; }
 .users-wrap { margin-bottom: .6rem; overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
-.users-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
-.users-table th, .users-table td { padding: .55rem .8rem; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+/* onglet Inscrits : la page s'élargit pour que le tableau tienne en entier */
+.main:has(.users-wrap) { max-width: 1360px; }
+.users-table { width: 100%; border-collapse: collapse; font-size: .84rem; table-layout: auto; }
+.users-table th, .users-table td { padding: .42rem .55rem; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.users-table th { font-size: .78rem; }
+.users-table .u-mail { max-width: 260px; overflow: hidden; text-overflow: ellipsis; color: var(--ink-2); }
+.users-table .u-name { font-weight: 600; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+.u-g { display: inline-block; width: 1.1rem; height: 1.1rem; line-height: 1.1rem; margin-right: .35rem; border-radius: 50%; background: var(--line); color: var(--muted); font-size: .66rem; font-weight: 700; text-align: center; vertical-align: 1px; }
 .users-table tbody tr:last-child td { border-bottom: 0; }
 .users-table th button { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--muted); cursor: pointer; }
 .users-table th[aria-sort="ascending"] button, .users-table th[aria-sort="descending"] button { color: var(--ink); }
 .users-table .num { text-align: right; font-variant-numeric: tabular-nums; }
-.users-table .u-mail { font-weight: 500; }
 .u-tag { display: inline-block; margin-left: .45rem; padding: .05rem .45rem; border-radius: 999px; background: var(--line); color: var(--muted); font-size: .72rem; font-weight: 600; vertical-align: 1px; }
 
 /* Tirages au sort (plusieurs par événement) */

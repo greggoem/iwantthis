@@ -496,8 +496,8 @@ function UsersTab({ onDenied }: { onDenied: () => void }) {
       const c = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'fr', { sensitivity: 'base' })
       return sort.desc ? -c : c
     })
-  const th = (k: SortKey, label: string, num = false) => (
-    <th className={num ? 'num' : ''} aria-sort={sort.k === k ? (sort.desc ? 'descending' : 'ascending') : 'none'}>
+  const th = (k: SortKey, label: string, num = false, title?: string) => (
+    <th className={num ? 'num' : ''} aria-sort={sort.k === k ? (sort.desc ? 'descending' : 'ascending') : 'none'} title={title}>
       <button type="button" onClick={() => setSort(s => ({ k, desc: s.k === k ? !s.desc : num || k.endsWith('_at') }))}>
         {label}{sort.k === k ? (sort.desc ? ' ↓' : ' ↑') : ''}
       </button>
@@ -524,13 +524,13 @@ function UsersTab({ onDenied }: { onDenied: () => void }) {
       <div className="users-wrap">
         <table className="users-table">
           <thead><tr>
-            {th('email', 'E-mail')}{th('display_name', 'Prénom')}{th('created_at', 'Inscrit le')}{th('last_sign_in_at', 'Dernière connexion')}
-            {th('wishes', 'Envies', true)}{th('gifts', 'Cadeaux', true)}{th('events', 'Événements', true)}{th('invites', 'Invitations', true)}
+            {th('display_name', 'Prénom')}{th('email', 'E-mail')}{th('created_at', 'Inscrit')}{th('last_sign_in_at', 'Connexion', false, 'Dernière connexion')}
+            {th('wishes', 'Env.', true, 'Envies')}{th('gifts', 'Cad.', true, 'Cadeaux réservés')}{th('events', 'Évén.', true, 'Événements rejoints')}{th('invites', 'Invit.', true, 'Invitations en attente')}
           </tr></thead>
           <tbody>{shown.map(r => (
             <tr key={r.id}>
-              <td className="u-mail">{r.email ?? '–'}{r.provider === 'google' && <span className="u-tag">Google</span>}</td>
-              <td>{r.display_name ?? '–'}{r.kids > 0 && <span className="u-tag">+{r.kids} enfant{r.kids > 1 ? 's' : ''}</span>}</td>
+              <td className="u-name">{r.display_name ?? '–'}{r.kids > 0 && <span className="u-tag" title={`${r.kids} liste${r.kids > 1 ? 's' : ''} d'enfant`}>+{r.kids}</span>}</td>
+              <td className="u-mail" title={r.email ?? ''}>{r.provider === 'google' && <span className="u-g" title="Connexion Google">G</span>}{r.email ?? '–'}</td>
               <td>{fmtDate(r.created_at)} <span className="muted">{fmtTime(r.created_at)}</span></td>
               <td>{r.last_sign_in_at ? <>{fmtDate(r.last_sign_in_at)} <span className="muted">{fmtTime(r.last_sign_in_at)}</span></> : <span className="muted">jamais</span>}</td>
               <td className="num">{r.wishes}</td>

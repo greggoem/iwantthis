@@ -70,7 +70,7 @@ export function buildReminder(kind: ReminderKind, r: ReminderRow, site: string, 
   } else if (kind === 'share') {
     const link = `${base}#/?partager=1`
     const events = `${base}#/evenements`
-    subject = `💌 Votre liste d'envies est prête : partagez-la !`
+    subject = `Votre liste d'envies est prête : partagez-la`
     body = P(esc(hello)) +
       P(`Votre liste sur <strong>${esc(appName)}</strong> contient déjà des envies, mais personne ne la voit encore. Pour que vos proches sachent quoi vous offrir, partagez-la :`) +
       `<ul style="font-size:16px;line-height:1.6;margin:0 0 14px;padding-left:22px">

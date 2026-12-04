@@ -500,6 +500,8 @@ export default function MyList() {
 
   useEffect(() => { load() }, [load])
   useEffect(() => { if (prefill && !loading) setModal({ kind: 'add' }) /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [loading, params.get('add')])
+  // lien « Partager ma liste » de l'e-mail de relance : ouvre directement la fenêtre de partage
+  useEffect(() => { if (!loading && params.get('partager') === '1') { setModal({ kind: 'share' }); setParams(wanted ? { liste: wanted } : {}, { replace: true }) } /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [loading, params.get('partager')])
 
   const kidList = isKid(list)
   const isOwner = !!list && list.owner_id === profile?.id

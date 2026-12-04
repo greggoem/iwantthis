@@ -370,15 +370,17 @@ function PartnersTab() {
 
 interface Member {
   id: string; email: string | null; display_name: string | null; provider: string
-  created_at: string; last_sign_in_at: string | null; wishes: number; kids: number; gifts: number
+  created_at: string; last_sign_in_at: string | null; wishes: number; kids: number; gifts: number; events: number; invites: number
 }
-type SortKey = 'created_at' | 'last_sign_in_at' | 'email' | 'display_name' | 'wishes' | 'gifts'
+type SortKey = 'created_at' | 'last_sign_in_at' | 'email' | 'display_name' | 'wishes' | 'gifts' | 'events' | 'invites'
 const fmtDate = (d: string | null) => d ? new Date(d).toLocaleDateString('fr-BE', { day: '2-digit', month: '2-digit', year: '2-digit' }) : '–'
+const fmtTime = (d: string) => new Date(d).toLocaleTimeString('fr-BE', { hour: '2-digit', minute: '2-digit' })
 
-interface ReminderStat { kind: 'activation' | 'first_wish'; pending: number; sent: number; last_sent: string | null }
+interface ReminderStat { kind: 'activation' | 'first_wish' | 'share'; pending: number; sent: number; last_sent: string | null }
 const REMINDERS: Record<ReminderStat['kind'], { title: string; who: string; what: string }> = {
   activation: { title: 'Pas encore commencé', who: '1 jour après l\'inscription : jamais connecté ou sans liste', what: '« Votre liste d\'envies vous attend » : connexion sans mot de passe, comment ajouter et partager.' },
   first_wish: { title: 'Liste sans envie', who: '3 jours après l\'inscription : liste créée mais aucune envie', what: '« Ajoutez votre première envie en un clic » : liens vers les extensions Chrome, Edge, Firefox et le partage sur téléphone.' },
+  share: { title: 'Pas encore de proches', who: '2 jours après l\'inscription : des envies, mais personne avec qui les partager (aucun événement à plusieurs, aucune liste partagée, aucune invitation)', what: '« Votre liste est prête : partagez-la ! » : envoyer le lien de sa liste ou créer un événement et y inviter la famille.' },
 }
 
 /** Relances par e-mail : une seule fois par personne et par type */
@@ -482,7 +484,7 @@ function UsersTab({ onDenied }: { onDenied: () => void }) {
   useEffect(() => {
     supabase.rpc('admin_users').then(({ data, error }) => {
       if (error) { if (/refus/i.test(error.message)) onDenied(); else setErr(errMsg(error)); setRows([]); return }
-      setRows(((data as Member[]) ?? []).map(r => ({ ...r, wishes: Number(r.wishes), kids: Number(r.kids), gifts: Number(r.gifts) })))
+      setRows(((data as Member[]) ?? []).map(r => ({ ...r, wishes: Number(r.wishes), kids: Number(r.kids), gifts: Number(r.gifts), events: Number(r.events ?? 0), invites: Number(r.invites ?? 0) })))
     })
   }, [onDenied])
   if (!rows) return <Spinner />
@@ -503,8 +505,8 @@ function UsersTab({ onDenied }: { onDenied: () => void }) {
   )
   const csv = () => {
     const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`
-    const lines = [['E-mail', 'Prénom', 'Connexion', 'Inscrit le', 'Dernière connexion', 'Envies', "Listes d'enfants", 'Cadeaux réservés'].map(esc).join(';'),
-      ...shown.map(r => [r.email, r.display_name, r.provider, fmtDate(r.created_at), fmtDate(r.last_sign_in_at), r.wishes, r.kids, r.gifts].map(esc).join(';'))]
+    const lines = [['E-mail', 'Prénom', 'Connexion', 'Inscrit le', 'Dernière connexion', 'Envies', "Listes d'enfants", 'Cadeaux réservés', 'Événements rejoints', 'Invitations en attente'].map(esc).join(';'),
+      ...shown.map(r => [r.email, r.display_name, r.provider, `${fmtDate(r.created_at)} ${fmtTime(r.created_at)}`, r.last_sign_in_at ? `${fmtDate(r.last_sign_in_at)} ${fmtTime(r.last_sign_in_at)}` : '', r.wishes, r.kids, r.gifts, r.events, r.invites].map(esc).join(';'))]
     const a = document.createElement('a')
     a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }))
     a.download = `inscrits-iwantthis-${new Date().toISOString().slice(0, 10)}.csv`
@@ -523,21 +525,23 @@ function UsersTab({ onDenied }: { onDenied: () => void }) {
         <table className="users-table">
           <thead><tr>
             {th('email', 'E-mail')}{th('display_name', 'Prénom')}{th('created_at', 'Inscrit le')}{th('last_sign_in_at', 'Dernière connexion')}
-            {th('wishes', 'Envies', true)}{th('gifts', 'Cadeaux', true)}
+            {th('wishes', 'Envies', true)}{th('gifts', 'Cadeaux', true)}{th('events', 'Événements', true)}{th('invites', 'Invitations', true)}
           </tr></thead>
           <tbody>{shown.map(r => (
             <tr key={r.id}>
               <td className="u-mail">{r.email ?? '–'}{r.provider === 'google' && <span className="u-tag">Google</span>}</td>
               <td>{r.display_name ?? '–'}{r.kids > 0 && <span className="u-tag">+{r.kids} enfant{r.kids > 1 ? 's' : ''}</span>}</td>
-              <td>{fmtDate(r.created_at)}</td>
-              <td>{r.last_sign_in_at ? fmtDate(r.last_sign_in_at) : <span className="muted">jamais</span>}</td>
+              <td>{fmtDate(r.created_at)} <span className="muted">{fmtTime(r.created_at)}</span></td>
+              <td>{r.last_sign_in_at ? <>{fmtDate(r.last_sign_in_at)} <span className="muted">{fmtTime(r.last_sign_in_at)}</span></> : <span className="muted">jamais</span>}</td>
               <td className="num">{r.wishes}</td>
               <td className="num">{r.gifts}</td>
+              <td className="num">{r.events || <span className="muted">0</span>}</td>
+              <td className="num">{r.invites ? <strong>{r.invites}</strong> : <span className="muted">0</span>}</td>
             </tr>
           ))}</tbody>
         </table>
       </div>
-      <p className="small muted">Envies : sur toutes ses listes (enfants compris). Cadeaux : les envies des autres qu'il ou elle a réservées.</p>
+      <p className="small muted">Envies : sur toutes ses listes (enfants compris). Cadeaux : les envies des autres qu'il ou elle a réservées. Événements : ceux qu'il ou elle a rejoints (y compris créés). Invitations : événements où il ou elle est invité(e) sans avoir encore accepté.</p>
     </div>
   )
 }

@@ -23,7 +23,7 @@ Deno.serve(async (req) => {
   try { body = await req.json() } catch { return json({ error: 'Requête invalide' }, 400) }
   const auto = body.auto === true
   const kind = body.kind as ReminderKind
-  if (!auto && kind !== 'activation' && kind !== 'first_wish') return json({ error: 'Requête invalide' }, 400)
+  if (!auto && kind !== 'activation' && kind !== 'first_wish' && kind !== 'share') return json({ error: 'Requête invalide' }, 400)
 
   const brevo = Deno.env.get('BREVO_API_KEY'), resend = Deno.env.get('RESEND_API_KEY'), from = Deno.env.get('MAIL_FROM')
   // SMTP (Gandi) en priorité ; le mail est préparé au format Brevo puis envoyé par transport.ts
@@ -46,7 +46,7 @@ Deno.serve(async (req) => {
 
   const site = Deno.env.get('SITE_URL') ?? 'https://iwantthis.gift/', app = Deno.env.get('APP_NAME') ?? 'I Want This'
   let sent = 0, total = 0
-  for (const k of auto ? (['activation', 'first_wish'] as ReminderKind[]) : [kind]) {
+  for (const k of auto ? (['activation', 'first_wish', 'share'] as ReminderKind[]) : [kind]) {
     const { data, error } = await admin.rpc('request_reminder_emails', { p_kind: k, p_admin: uid })
     if (error) { if (!auto) return json({ sent: 0, reason: 'refused', error: error.message }); console.error('relances', k, error.message); continue }
     const rows = (data ?? []) as ReminderRow[]

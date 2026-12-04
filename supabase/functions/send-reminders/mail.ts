@@ -38,7 +38,7 @@ export function providerRequest(provider: Provider, key: string, from: string, t
   }
 }
 
-export type ReminderKind = 'activation' | 'first_wish'
+export type ReminderKind = 'activation' | 'first_wish' | 'share'
 export interface ReminderRow { email: string; display_name: string | null }
 
 const STORES = {
@@ -67,6 +67,20 @@ export function buildReminder(kind: ReminderKind, r: ReminderRow, site: string, 
         <li>Partagez votre liste : vos proches voient ce qui vous fait plaisir, et les achats restent une surprise.</li>
       </ol>` + btn(link, 'Commencer ma liste')
     text = `${hello}\n\nVous avez créé un compte sur ${appName}, mais votre liste d'envies est encore vide. Il suffit d'une minute :\n1. Connectez-vous (pas de mot de passe : un code par e-mail ou Google).\n2. Ajoutez vos envies en collant le lien d'un produit.\n3. Partagez votre liste avec vos proches.\n\nCommencer ma liste : ${link}\n`
+  } else if (kind === 'share') {
+    const link = `${base}#/?partager=1`
+    const events = `${base}#/evenements`
+    subject = `💌 Votre liste d'envies est prête : partagez-la !`
+    body = P(esc(hello)) +
+      P(`Votre liste sur <strong>${esc(appName)}</strong> contient déjà des envies, mais personne ne la voit encore. Pour que vos proches sachent quoi vous offrir, partagez-la :`) +
+      `<ul style="font-size:16px;line-height:1.6;margin:0 0 14px;padding-left:22px">
+        <li><strong>Envoyez le lien de votre liste</strong> par WhatsApp, SMS ou e-mail : vos proches la voient en un clic.</li>
+        <li><strong>Ou créez un événement</strong> (Noël, anniversaire…) et invitez-y la famille : chacun y met sa liste, on évite les doublons, et vous pouvez même faire un tirage au sort.</li>
+      </ul>` +
+      P('Ce que vos proches réservent pour vous reste une surprise : vous ne le voyez pas.') +
+      btn(link, 'Partager ma liste') +
+      `<p style="font-size:15px;line-height:1.55;margin:0 0 14px"><a href="${esc(events)}" style="color:#2a2150">Créer un événement</a></p>`
+    text = `${hello}\n\nVotre liste sur ${appName} contient déjà des envies, mais personne ne la voit encore. Pour que vos proches sachent quoi vous offrir, partagez-la :\n- Envoyez le lien de votre liste par WhatsApp, SMS ou e-mail.\n- Ou créez un événement (Noël, anniversaire…) et invitez-y la famille : chacun y met sa liste, et vous pouvez faire un tirage au sort.\n\nCe que vos proches réservent pour vous reste une surprise.\n\nPartager ma liste : ${link}\nCréer un événement : ${events}\n`
   } else {
     const link = `${base}#/`
     const help = `${base}#/aide`

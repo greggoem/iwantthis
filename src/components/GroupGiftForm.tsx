@@ -406,7 +406,7 @@ export default function GroupGiftForm({ seed = {}, onClose }: { seed?: GGSeed; o
         <section className="stack-sm gg-stepbox">
           {step(4, 'Pour quand ?')}
           <div className="gg-two">
-            <label>Date de remise<input type="date" min={todayISO()} value={giveOn} onChange={e => setGiveOn(e.target.value)} /></label>
+            <label><span>Date de remise{eventId && <span className="muted"> (celle de l'événement)</span>}</span><input type="date" min={todayISO()} value={giveOn} disabled={Boolean(eventId)} onChange={e => setGiveOn(e.target.value)} /></label>
             <label><span>Répondre avant <span className="muted">(facultatif)</span></span><input type="date" min={todayISO()} max={giveOn || undefined} value={respondBy} onChange={e => setRespondBy(e.target.value)} /></label>
           </div>
           {events.length > 0 && (

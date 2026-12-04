@@ -22,3 +22,45 @@ language sql stable security definer set search_path = public as $$
    where e.event_date = p_due and t.uid is not null and t.receiver_uid is distinct from t.uid
      and not (t.receiver_list is not null and public.has_gift_for_list(t.uid, t.receiver_list))
 $$;
+
+-- 3. Un cadeau commun relié à un événement est toujours remis le jour de l'événement
+create or replace function public.group_gift_event_date()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if new.event_id is not null then
+    select e.event_date into new.give_on from events e where e.id = new.event_id;
+    if new.respond_by is not null and new.respond_by > new.give_on then new.respond_by := new.give_on; end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists group_gifts_event_date on public.group_gifts;
+create trigger group_gifts_event_date before insert or update of event_id, give_on on public.group_gifts
+  for each row execute function public.group_gift_event_date();
+
+-- la date de dévoilement des réservations du cadeau commun suit sa date de remise
+create or replace function public.group_gift_sync_claims()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if new.give_on is distinct from old.give_on then
+    update item_claims set reveal_on = new.give_on where group_gift_id = new.id;
+  end if;
+  return new;
+end $$;
+drop trigger if exists group_gifts_sync_claims on public.group_gifts;
+create trigger group_gifts_sync_claims after update of give_on on public.group_gifts
+  for each row execute function public.group_gift_sync_claims();
+
+-- l'événement change de date : ses cadeaux communs suivent
+create or replace function public.sync_claim_reveal()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if new.event_date is distinct from old.event_date then
+    update item_claims set reveal_on = new.event_date where event_id = new.id;
+    update group_gifts set give_on = new.event_date where event_id = new.id;
+  end if;
+  return new;
+end $$;
+
+-- remise en ordre des cadeaux communs existants (ex. Google Home pour Patricia : 11/12 → 17/12)
+update group_gifts g set give_on = e.event_date
+  from events e where e.id = g.event_id and g.give_on is distinct from e.event_date;

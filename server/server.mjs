@@ -2,12 +2,14 @@
 // - Sert le site construit (dossier dist/) comme un hébergement classique.
 // - Pour les liens partagés (?e=CODE, ?l=TOKEN), écrit dans la page des balises Open Graph
 //   propres à l'événement ou à la liste : WhatsApp & co affichent le nom, la date, l'image.
-// Démarrage : node server/server.mjs   (variables : PORT, HOST, STATIC_DIR, SITE_URL, SUPABASE_URL, SUPABASE_ANON_KEY)
+// - Au démarrage, signale à Bing (IndexNow) les pages publiques modifiées depuis la dernière fois (voir indexnow.mjs).
+// Démarrage : node server/server.mjs   (variables : PORT, HOST, STATIC_DIR, SITE_URL, SUPABASE_URL, SUPABASE_ANON_KEY, INDEXNOW=0 pour désactiver)
 
 import http from 'node:http'
 import { readFile, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { signalerPagesModifiees } from './indexnow.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(process.env.STATIC_DIR || path.join(HERE, '..', 'dist'))
@@ -190,4 +192,13 @@ const server = http.createServer(async (req, res) => {
   }
 })
 
-server.listen(PORT, HOST, () => console.log(`I Want This : http://${HOST || 'localhost'}:${PORT}  (fichiers : ${ROOT})`))
+server.listen(PORT, HOST, () => {
+  console.log(`I Want This : http://${HOST || 'localhost'}:${PORT}  (fichiers : ${ROOT})`)
+  // Après un déploiement, prévient Bing (IndexNow) des pages publiques modifiées.
+  // Quelques secondes d'attente : le site doit répondre quand Bing vient vérifier la clé.
+  setTimeout(() => {
+    signalerPagesModifiees({ root: ROOT, site: SITE })
+      .then(r => { if (r.raison) console.log(`IndexNow : ${r.raison}`) })
+      .catch(e => console.error(`IndexNow (sans gravité, le site fonctionne) : ${e.message}`))
+  }, 5000)
+})

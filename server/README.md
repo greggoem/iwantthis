@@ -26,3 +26,16 @@ Variables facultatives : `PORT` (défaut 3000), `HOST` (adresse d'écoute, par e
 (défauts : le projet de production ; la clé anon est publique).
 
 À chaque nouvelle version : `git pull`, `npm ci`, `npm run build`, puis redémarrer l'application.
+
+## IndexNow (Bing, et donc ChatGPT)
+
+Au démarrage, le serveur compare les pages publiques du sitemap (`dist/sitemap.xml`) à la dernière
+version signalée et envoie à [IndexNow](https://www.indexnow.org/) la liste de celles qui ont changé.
+Bing les reprend alors en quelques heures au lieu d'attendre le passage de son robot.
+
+- Rien à faire : il suffit de redémarrer le serveur après `npm run build`, comme d'habitude.
+  Le journal affiche par exemple `IndexNow : 3 page(s) signalée(s) (200) : …` ou `IndexNow : aucune page publique modifiée`.
+- Mémoire des envois : `server/.indexnow-derniere.json` (hors Git ; le supprimer renvoie tout au prochain démarrage).
+- À la main : `npm run indexnow` (pages modifiées), `node server/indexnow.mjs --tout` (toutes), `--essai` (sans envoyer).
+- Clé : fichier `public/dff200f85dd487821d99b6ee85f986aa.txt` (publique par nature, Bing vérifie qu'elle est servie par le site). Ne pas le supprimer.
+- Désactiver : `INDEXNOW=0`. Ignoré automatiquement quand `SITE_URL` est une adresse locale.

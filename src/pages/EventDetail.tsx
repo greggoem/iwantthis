@@ -366,7 +366,8 @@ export default function EventDetail() {
             </div>
             <div className="ev-btns">
               <button className="btn btn-primary" onClick={() => { setErr(''); setMsg(''); setInviteOpen(true) }}><Icon name="users" size={16} /> Inviter</button>
-              <ActionMenu label="Options de l'événement" actions={[
+              {isOrg && !drawOn && <button className="btn" onClick={addDraw}><Icon name="dice" size={16} /> Tirage au sort</button>}
+              <ActionMenu label="Options de l'événement" text="Plus" actions={[
                 isOrg && { icon: 'pencil', label: 'Modifier nom, date, lieu', onClick: openEdit },
                 isOrg && { icon: 'image', label: ev.image_url ? "Changer l'image" : 'Ajouter une image', onClick: () => { window.scrollTo({ top: 0, behavior: 'smooth' }); setImgMenu(true) } },
                 isOrg && { icon: 'dice', label: drawOn ? 'Ajouter un tirage au sort' : 'Créer un tirage au sort', onClick: addDraw },
@@ -400,11 +401,13 @@ export default function EventDetail() {
                   {isOrg && inDoneDraw(i)
                     ? <button className="btn btn-sm" onClick={() => resendDraw(i)} title="Renvoyer l'e-mail avec le nom tiré et le lien pour s'inscrire"><Icon name="mail" size={15} /> Renvoyer le tirage</button>
                     : <button className="btn btn-sm" onClick={() => resendEmail(i)} title="Envoyer l'e-mail d'invitation depuis le site"><Icon name="mail" size={15} /> Envoyer</button>}
-                  {isOrg && <IconButton icon="users" label="C'est déjà un membre (inscrit avec une autre adresse)" onClick={() => setLinking(i)} />}
-                  <a className="btn btn-ghost btn-sm" href={mailtoFor(i)} title="Ouvrir votre messagerie avec le message prêt">E-mail</a>
-                  <IconButton icon="copy" label="Copier le message d'invitation" onClick={() => copyInvite(i)} />
-                  <IconButton icon="pencil" label="Modifier le nom ou l'e-mail" onClick={() => openEditInvite(i)} />
-                  <IconButton icon="trash" label="Retirer l'invitation" danger onClick={() => removeInvite(i)} />
+                  <ActionMenu label={`Autres actions pour ${i.name}`} actions={[
+                    { icon: 'mail', label: 'Écrire depuis ma messagerie', onClick: () => { window.location.href = mailtoFor(i) } },
+                    { icon: 'copy', label: "Copier le message d'invitation", onClick: () => copyInvite(i) },
+                    isOrg && { icon: 'users', label: "C'est déjà un membre (autre adresse)", onClick: () => setLinking(i) },
+                    { icon: 'pencil', label: "Modifier le nom ou l'e-mail", onClick: () => openEditInvite(i) },
+                    { icon: 'trash', label: "Retirer l'invitation", danger: true, onClick: () => removeInvite(i) },
+                  ]} />
                 </div>
               </li>
             ))}
@@ -499,7 +502,7 @@ export default function EventDetail() {
 
 
       <h2 className="mt">Invités ({members.filter(m => !m.kids_only).length + shownKids.length})</h2>
-      {meRow?.kids_only && <p className="small muted" style={{ marginTop: 0 }}>Vous participez seulement pour vos enfants : votre liste n'est pas montrée ici et vous n'êtes pas dans les tirages (réglable dans le menu ⋯ en haut).</p>}
+      {meRow?.kids_only && <p className="small muted" style={{ marginTop: 0 }}>Vous participez seulement pour vos enfants : votre liste n'est pas montrée ici et vous n'êtes pas dans les tirages (réglable dans le menu « Plus » en haut).</p>}
       <ul className="items">
         {guests.map(g => g.kid ? (
           <li key={g.kid.id} className="card item">

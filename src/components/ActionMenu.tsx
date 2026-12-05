@@ -5,7 +5,7 @@ import Icon, { type IconName } from './Icon'
 export interface Action { icon: IconName; label: string; onClick: () => void; danger?: boolean; disabled?: boolean; active?: boolean }
 
 /** Menu « ⋯ » d'actions sur une envie (ouvert dans un calque, jamais coupé par la carte) */
-export default function ActionMenu({ actions, label = 'Actions' }: { actions: (Action | false | null | undefined)[]; label?: string }) {
+export default function ActionMenu({ actions, label = 'Actions', text }: { actions: (Action | false | null | undefined)[]; label?: string; text?: string }) {
   const list = actions.filter(Boolean) as Action[]
   const [open, setOpen] = useState(false)
   const [pos, setPos] = useState<{ top: number; left: number; up: boolean }>({ top: 0, left: 0, up: false })
@@ -37,9 +37,9 @@ export default function ActionMenu({ actions, label = 'Actions' }: { actions: (A
 
   return (
     <>
-      <button ref={btn} type="button" className={`icon-btn amenu-btn ${open ? 'on' : ''}`} aria-haspopup="menu" aria-expanded={open} aria-label={label} title={label}
+      <button ref={btn} type="button" className={text ? `btn amenu-btn-text ${open ? 'on' : ''}` : `icon-btn amenu-btn ${open ? 'on' : ''}`} aria-haspopup="menu" aria-expanded={open} aria-label={label} title={label}
         onClick={e => { e.stopPropagation(); setOpen(o => !o) }}>
-        <Icon name="more" size={20} />
+        <Icon name="more" size={text ? 18 : 20} />{text && <span>{text}</span>}
       </button>
       {open && createPortal(
         <div ref={panel} className="amenu-panel" role="menu" style={{ top: pos.top, left: pos.left }}>

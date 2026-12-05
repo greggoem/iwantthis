@@ -1300,3 +1300,7 @@ button.ev-add:hover { color: var(--ink); border-color: var(--ink-3, #999); }
 /* bouton « Plus » (menu d'options avec texte) */
 .amenu-btn-text { gap: .35rem; }
 .amenu-btn-text.on { background: var(--fill); }
+/* groupe « un seul à choisir » déjà pris : même aspect qu'un objet acheté */
+.g-head.is-claimed .g-main > strong { text-decoration: line-through; text-decoration-thickness: 1.5px; text-decoration-color: rgba(21, 128, 61, .55); opacity: .75; }
+.g-head.is-claimed .g-groupthumb img { filter: saturate(.55) brightness(.97); }
+.g-groupthumb { position: relative; }

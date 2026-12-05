@@ -818,6 +818,7 @@ export default function MyList() {
                   group={it}
                   kids={ks}
                   image={it.image_url ?? ks.find(k => k.image_url)?.image_url ?? null}
+                  favorite={Boolean(it.is_favorite || ks.some(k => k.is_favorite))}
                   status={kidList || ks.length === 0 ? null : given > 0
                     ? <span className="chip chip-ok"><Icon name="gift" size={13} /> {given} {kidList ? 'acheté' : 'offert'}{given > 1 ? 's' : ''}</span>
                     : kidList ? null : <span className="chip chip-quiet"><Icon name="lock" size={12} /> Surprise</span>}

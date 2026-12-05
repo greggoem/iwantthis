@@ -333,6 +333,11 @@ export default function ListView() {
             if (it.is_group) {
               const ks = sortedKids(it)
               const taken = ks.filter(k => claims[k.id]).length
+              // « un seul à choisir » : dès qu'un élément est pris, le groupe se présente comme un objet acheté
+              const pick = it.pick_one ? ks.map(k => claims[k.id]).find(Boolean) : undefined
+              const pickGg = pick?.group_gift_id ?? null
+              const pickMine = pick?.claimed_by === me && !pickGg
+              const pickLabel = !pick ? '' : pickGg ? 'Cadeau commun' : pick.bought === false ? (pickMine ? 'Vous · à acheter' : 'Réservé') : pickMine ? 'Vous · acheté' : 'Acheté'
               return (
                 <Group
                   key={it.id}
@@ -340,8 +345,11 @@ export default function ListView() {
                   kids={ks}
                   image={it.image_url ?? ks.find(k => k.image_url)?.image_url ?? null}
                   defaultOpen={ks.some(k => k.id === claimingId)}
+                  favorite={Boolean(it.is_favorite || ks.some(k => k.is_favorite))}
+                  highlight={Boolean(pick)}
+                  ribbon={pick && !pickGg && pick.bought === false ? (pickMine ? 'À acheter' : 'Réservé') : 'Acheté'}
                   status={it.pick_one
-                    ? (taken > 0 ? <span className="chip chip-ok"><Icon name="check" size={13} /> Choix fait</span> : <span className="chip">À choisir</span>)
+                    ? (pick ? <span className={`chip ${pickMine && pick.bought === false ? 'chip-todo' : 'chip-ok'}`}><Icon name={pickGg ? 'users' : pickMine && pick.bought === false ? 'clock' : 'check'} size={13} /><span className="ell">{pickLabel}</span></span> : <span className="chip">À choisir</span>)
                     : <span className={`chip ${taken === ks.length && ks.length > 0 ? 'chip-ok' : ''}`}>{taken} sur {ks.length} achetés</span>}
                   actions={<IconButton icon={copied.has(it.id) ? 'check' : 'copy'} label={copied.has(it.id) ? 'Groupe ajouté à votre liste' : 'Copier ce groupe dans ma liste'} onClick={() => copyGroup(it, ks)} />}
                   renderKid={k => row(k, it)}

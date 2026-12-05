@@ -59,7 +59,9 @@ export function sortItems(list: Item[], prefs: ViewPrefs, kidsOf: (g: Item) => I
   // ordre d'ajout (les plus récentes d'abord, sauf si inversé) : les favoris toujours en tête
   if (!prefs.key) {
     const s = prefs.added === 'asc' ? 1 : -1
-    return [...list].sort((a, b) => Number(!!b.is_favorite) - Number(!!a.is_favorite) ||
+    // un groupe compte comme favori si l'un de ses éléments l'est
+    const fav = (it: Item) => Number(!!it.is_favorite || (it.is_group && kidsOf(it).some(k => k.is_favorite)))
+    return [...list].sort((a, b) => fav(b) - fav(a) ||
       s * (a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : 0))
   }
   const sign = prefs.dir === 'asc' ? 1 : -1

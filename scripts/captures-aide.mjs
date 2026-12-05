@@ -55,7 +55,7 @@ const ITEMS = {
 const ORGA = [
   { ...ITEMS.L1[0], is_favorite: true },
   it('g1', 'L1', 'Livres à lire', null, null, 'Un seul suffit', { is_group: true, pick_one: true }),
-  it('g2', 'L1', 'Roman policier', 21.5, 'livre', null, { parent_id: 'g1' }),
+  it('g2', 'L1', 'Roman policier', 21.5, 'livre', null, { parent_id: 'g1', is_favorite: true }),
   it('g3', 'L1', 'Livre de cuisine', 29.9, 'livre', null, { parent_id: 'g1' }),
   ITEMS.L1[1], ITEMS.L1[2],
 ]

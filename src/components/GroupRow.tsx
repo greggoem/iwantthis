@@ -12,6 +12,9 @@ export interface GroupProps {
   actions?: ReactNode
   renderKid: (kid: Item) => ReactNode
   defaultOpen?: boolean
+  favorite?: boolean      // un élément du groupe (ou le groupe) est en favori
+  highlight?: boolean     // « un seul à choisir » et un élément est pris : le groupe se présente comme un objet acheté
+  ribbon?: string         // texte du bandeau (« Acheté », « Réservé »…)
 }
 
 const PREVIEW = 8
@@ -32,7 +35,7 @@ export function priceRange(kids: Item[]): string {
  * Ligne de groupe dépliable : une seule ligne dans la liste, les éléments (un par objet) à l'intérieur.
  * `renderKid` dessine chaque élément ; `status` et `actions` concernent le groupe lui-même.
  */
-export default function GroupRow({ group, kids, image, status, actions, renderKid, defaultOpen = false }: GroupProps) {
+export default function GroupRow({ group, kids, image, status, actions, renderKid, defaultOpen = false, favorite, highlight }: GroupProps) {
   const [open, setOpen] = useState(defaultOpen)
   const [all, setAll] = useState(false)
   const shown = all ? kids : kids.slice(0, PREVIEW)
@@ -40,13 +43,14 @@ export default function GroupRow({ group, kids, image, status, actions, renderKi
 
   return (
     <div className="gtable-group" data-open={open ? 1 : 0}>
-      <div className="gtable-row g-head" role="row" onClick={toggle}>
+      <div className={`gtable-row g-head${highlight ? ' is-claimed' : ''}`} role="row" onClick={toggle}>
         <div className="thumb-link g-groupthumb">
           <Thumb src={image} alt={group.title} zoom />
-          {kids.length > 0 && <span className="count-badge">{kids.length}</span>}
+          {highlight ? <span className="claimed-badge" aria-hidden><Icon name="check" size={12} /></span>
+            : kids.length > 0 && <span className="count-badge">{kids.length}</span>}
         </div>
         <div className="g-main" role="cell">
-          <strong>{group.title}</strong>
+          {favorite && <span className="fav-star" title="Favori"><Icon name="star" size={15} /></span>}<strong>{group.title}</strong>
           <span className="tag">{group.pick_one ? 'un seul à choisir' : 'plusieurs possibles'}</span>
           <p className="small g-details">{countLabel(kids.length)}{group.details ? ` · ${group.details}` : group.pick_one ? ' · dès que l\'un est acheté, les autres sont inutiles' : ''}</p>
         </div>
@@ -76,7 +80,7 @@ export default function GroupRow({ group, kids, image, status, actions, renderKi
 }
 
 /** Groupe en mode galerie : une section pleine largeur, ses éléments en cartes */
-export function GroupSection({ group, kids, image, status, actions, renderKid, defaultOpen = false }: GroupProps) {
+export function GroupSection({ group, kids, image, status, actions, renderKid, defaultOpen = false, favorite, highlight, ribbon = 'Acheté' }: GroupProps) {
   const [open, setOpen] = useState(defaultOpen)
   const [all, setAll] = useState(false)
   const limit = PREVIEW * 2 - 4
@@ -84,11 +88,13 @@ export function GroupSection({ group, kids, image, status, actions, renderKid, d
 
   // Fermé : le groupe se présente comme une seule carte (pile), un clic l'ouvre
   if (!open) return (
-    <article className="gcard gcard-group" onClick={() => setOpen(true)} role="button" tabIndex={0}
+    <article className={`gcard gcard-group${highlight ? ' is-claimed' : ''}`} onClick={() => setOpen(true)} role="button" tabIndex={0}
       onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen(true) } }}
       aria-label={`Ouvrir le groupe ${group.title} (${kids.length} élément${kids.length > 1 ? 's' : ''})`}>
       <div className="gcard-img">
         <Pic src={image} alt={group.title} />
+        {highlight && <span className={`claimed-ribbon${ribbon === 'Acheté' ? '' : ' todo'}`}><Icon name={ribbon === 'Acheté' ? 'check' : 'clock'} size={14} /> {ribbon}</span>}
+        {favorite && <span className="fav-ribbon"><Icon name="star" size={13} /> Favori</span>}
         {kids.length > 0 && <span className="count-badge">{kids.length}</span>}
       </div>
       <div className="gcard-body">
@@ -110,7 +116,7 @@ export function GroupSection({ group, kids, image, status, actions, renderKid, d
     <section className="gsection" data-open={open ? 1 : 0}>
       <header className="gsection-head" onClick={() => setOpen(o => !o)}>
         <div className="gsection-title">
-          <strong>{group.title}</strong>
+          {favorite && <span className="fav-star" title="Favori"><Icon name="star" size={15} /></span>}<strong>{group.title}</strong>
           <span className="tag">{group.pick_one ? 'un seul à choisir' : 'plusieurs possibles'}</span>
           <p className="small g-details">{countLabel(kids.length)}{kids.length ? ` · ${priceRange(kids)}` : ''}{group.details ? ` · ${group.details}` : ''}</p>
         </div>

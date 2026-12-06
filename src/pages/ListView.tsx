@@ -130,6 +130,7 @@ export default function ListView() {
   /** Copie l'idée d'un proche dans MA liste (titre, lien, détails, prix, image) */
   const copyIdea = async (it: Item) => {
     setErr(''); setCopyMsg('')
+    if (!(await confirm({ title: 'Copier dans votre liste ?', message: `« ${it.title} » sera ajouté à votre propre liste d'envies. La liste de ${owner || 'cette personne'} ne change pas.`, confirmLabel: 'Copier dans ma liste' }))) return
     const { data, error } = await supabase.rpc('ensure_my_list')
     if (error) { setErr(errMsg(error)); return }
     const mine = (Array.isArray(data) ? data[0] : data) as Wishlist
@@ -149,6 +150,7 @@ export default function ListView() {
   /** Copie un groupe entier (et ses éléments) dans MA liste */
   const copyGroup = async (g: Item, ks: Item[]) => {
     setErr(''); setCopyMsg('')
+    if (!(await confirm({ title: 'Copier ce groupe dans votre liste ?', message: `Le groupe « ${g.title} » et ${ks.length > 1 ? `ses ${ks.length} éléments seront ajoutés` : ks.length ? 'son élément sera ajouté' : 'sera ajouté'} à votre propre liste d'envies. La liste de ${owner || 'cette personne'} ne change pas.`, confirmLabel: ks.length > 1 ? `Copier les ${ks.length} éléments` : 'Copier dans ma liste' }))) return
     const { data, error } = await supabase.rpc('ensure_my_list')
     if (error) { setErr(errMsg(error)); return }
     const mine = (Array.isArray(data) ? data[0] : data) as Wishlist

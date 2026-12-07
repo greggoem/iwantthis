@@ -16,6 +16,7 @@ const cors = {
   'access-control-allow-methods': 'POST, OPTIONS',
 }
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, 'content-type': 'application/json' } })
+const OPTED_OUT = "Cette personne a choisi de ne pas recevoir d'e-mails d'invitation : elle verra l'invitation en se connectant au site."
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors })
@@ -48,7 +49,7 @@ Deno.serve(async (req) => {
     if (error) return json({ sent: false, reason: 'refused', error: error.message }, 200)
     const row = (Array.isArray(data) ? data[0] : data) as GroupGiftMail | undefined
     if (!row) return json({ sent: false, reason: 'refused', error: 'Invitation introuvable' }, 200)
-    if ((await optedOut('invites', [row.to_email])).size) return json({ sent: false, reason: 'refused', error: "Cette personne a choisi de ne pas recevoir d'e-mails d'invitation : elle verra l'invitation en se connectant au site." })
+    if ((await optedOut('invites', [row.to_email])).size) return json({ sent: false, reason: 'refused', error: OPTED_OUT })
     const mail = buildGroupGift(row, Deno.env.get('SITE_URL') ?? 'https://iwantthis.gift/', Deno.env.get('APP_NAME') ?? 'I Want This')
     const { url, init } = providerRequest(provider, key, from, { email: row.to_email, name: '' }, mail)
     try {
@@ -64,7 +65,7 @@ Deno.serve(async (req) => {
     if (error) return json({ sent: false, reason: 'refused', error: error.message }, 200)
     const row = (Array.isArray(data) ? data[0] : data) as OfferMail | undefined
     if (!row) return json({ sent: false, reason: 'refused', error: 'Proposition introuvable' }, 200)
-    if ((await optedOut('invites', [row.to_email])).size) return json({ sent: false, reason: 'refused', error: "Cette personne a choisi de ne pas recevoir d'e-mails d'invitation : elle verra l'invitation en se connectant au site." })
+    if ((await optedOut('invites', [row.to_email])).size) return json({ sent: false, reason: 'refused', error: OPTED_OUT })
     const mail = buildOffer(row, Deno.env.get('SITE_URL') ?? 'https://iwantthis.gift/', Deno.env.get('APP_NAME') ?? 'I Want This')
     const { url, init } = providerRequest(provider, key, from, { email: row.to_email, name: row.to_name ?? '' }, mail)
     try {
@@ -82,7 +83,7 @@ Deno.serve(async (req) => {
   const row = (Array.isArray(data) ? data[0] : data) as InviteMail | undefined
   if (!row) return json({ sent: false, reason: 'refused', error: 'Invitation introuvable' }, 200)
 
-  if ((await optedOut('invites', [row.invite_email])).size) return json({ sent: false, reason: 'refused', error: "Cette personne a choisi de ne pas recevoir d'e-mails d'invitation : elle verra l'invitation en se connectant au site." })
+  if ((await optedOut('invites', [row.invite_email])).size) return json({ sent: false, reason: 'refused', error: OPTED_OUT })
   const mail = build(row, Deno.env.get('SITE_URL') ?? 'https://iwantthis.gift/', Deno.env.get('APP_NAME') ?? 'I Want This')
   const { url, init } = providerRequest(provider, key, from, { email: row.invite_email, name: row.invite_name }, mail)
   try {

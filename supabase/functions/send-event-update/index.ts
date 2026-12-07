@@ -4,7 +4,7 @@
 // Secrets : SMTP_HOST + SMTP_USER + SMTP_PASS (+ SMTP_PORT, 465 par défaut) ou BREVO_API_KEY ou RESEND_API_KEY, MAIL_FROM, SITE_URL (facultatif), APP_NAME (facultatif)
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { buildChange, providerRequest, type ChangeMail, type Provider } from './mail.ts'
-import { send, smtpOn } from './transport.ts'
+import { optedOut, send, smtpOn } from './transport.ts'
 
 const cors = {
   'access-control-allow-origin': '*',
@@ -42,7 +42,9 @@ Deno.serve(async (req) => {
 
   const site = Deno.env.get('SITE_URL') ?? 'https://iwantthis.gift/', app = Deno.env.get('APP_NAME') ?? 'I Want This'
   let sent = 0
+  const off = await optedOut('event_changes', rows.map(r => r.email))
   for (const r of rows) {
+    if (off.has(r.email.toLowerCase())) continue
     const mail = buildChange(r, site, app, eventId)
     const { url: u, init } = providerRequest(provider, key, from, { email: r.email, name: r.display_name }, mail)
     try {

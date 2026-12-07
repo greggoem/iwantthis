@@ -4,6 +4,7 @@ import { useAuth } from '../lib/auth'
 import { supabase, errMsg, siteUrl } from '../lib/supabase'
 import { Notice } from '../components/ui'
 import DeleteAccount from '../components/DeleteAccount'
+import EmailPrefs from '../components/EmailPrefs'
 
 export default function Profile() {
   const { profile, session, refreshProfile } = useAuth()
@@ -68,6 +69,8 @@ export default function Profile() {
         {google && <p className="small muted">Changer l'adresse n'affecte pas votre connexion avec Google : elle continuera de fonctionner avec votre compte Google.</p>}
         <div><button className="btn btn-primary">Changer l'adresse</button></div>
       </form>
+
+      <EmailPrefs userId={user.id} />
 
       <form className="card stack mt" onSubmit={savePw}>
         <h2>Mot de passe</h2>

@@ -3,7 +3,7 @@
 // Secrets : SMTP_HOST + SMTP_USER + SMTP_PASS (+ SMTP_PORT, 465 par défaut) ou BREVO_API_KEY ou RESEND_API_KEY, MAIL_FROM, SITE_URL (facultatif), APP_NAME (facultatif)
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { buildDraw, buildOneDraw, providerRequest, type DrawMail, type OneDrawMail, type Provider } from './mail.ts'
-import { send, smtpOn } from './transport.ts'
+import { optedOut, send, smtpOn } from './transport.ts'
 import { buildGuestDraw, byInvite, type GuestDrawRow } from './guest.ts'
 
 const cors = {
@@ -44,7 +44,9 @@ Deno.serve(async (req) => {
   // personnes pas encore inscrites : le nom tiré + leur lien personnel
   const sendGuests = async (rows: GuestDrawRow[]) => {
     let n = 0
+    const off = await optedOut('draws', rows.map(r => r.email))
     for (const g of byInvite(rows)) {
+      if (off.has(g[0].email.toLowerCase())) continue
       const mail = buildGuestDraw(g, site, app)
       const { url: u, init } = providerRequest(provider, key, from, { email: g[0].email, name: g[0].kid ? '' : g[0].guest_name }, mail)
       try {
@@ -78,7 +80,9 @@ Deno.serve(async (req) => {
   const rows = (data ?? []) as (DrawMail | OneDrawMail)[]
 
   let sent = 0
+  const off = await optedOut('draws', rows.map(r => r.email))
   for (const r of rows) {
+    if (off.has(r.email.toLowerCase())) continue
     const mail = isId(drawId) ? buildOneDraw(r as OneDrawMail, site, app) : buildDraw(r as DrawMail, site, app, eventId)
     const { url: u, init } = providerRequest(provider, key, from, { email: r.email, name: r.display_name }, mail)
     try {

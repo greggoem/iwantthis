@@ -4,7 +4,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { buildGuestDraw, byInvite, type GuestDrawRow } from './guest.ts'
 import { buildReminder, buildGiftReminder, providerRequest, type ReminderKind, type ReminderRow, type GiftReminderRow, type Provider } from './mail.ts'
-import { send, smtpOn } from './transport.ts'
+import { optedOut, send, smtpOn } from './transport.ts'
 
 const cors = {
   'access-control-allow-origin': '*',
@@ -51,7 +51,9 @@ Deno.serve(async (req) => {
     if (error) { if (!auto) return json({ sent: 0, reason: 'refused', error: error.message }); console.error('relances', k, error.message); continue }
     const rows = (data ?? []) as ReminderRow[]
     total += rows.length
+    const off = await optedOut('tips', rows.map(r => r.email))
     for (const r of rows) {
+      if (off.has(r.email.toLowerCase())) continue
       const mail = buildReminder(k, r, site, app)
       const { url: u, init } = providerRequest(provider, key, from, { email: r.email, name: r.display_name ?? '' }, mail)
       try {
@@ -64,8 +66,11 @@ Deno.serve(async (req) => {
     // rappels 7 et 2 jours avant une remise (la notification est créée par la base, ici l'e-mail)
     const { data, error } = await admin.rpc('request_gift_reminders')
     if (error) console.error('rappels cadeaux', error.message)
-    for (const r of (data ?? []) as GiftReminderRow[]) {
+    const gifts = (data ?? []) as GiftReminderRow[]
+    const offG = await optedOut('gift_reminders', gifts.map(r => r.email))
+    for (const r of gifts) {
       total++
+      if (offG.has(r.email.toLowerCase())) continue
       const mail = buildGiftReminder(r, site, app)
       const { url: u, init } = providerRequest(provider, key, from, { email: r.email, name: r.display_name ?? '' }, mail)
       try {
@@ -76,8 +81,10 @@ Deno.serve(async (req) => {
     // tirages : personnes pas encore inscrites (3 jours après l'e-mail, puis 7 jours avant l'événement)
     const g = await admin.rpc('request_guest_draw_reminders')
     if (g.error) console.error('relances tirage', g.error.message)
+    const offD = await optedOut('draws', ((g.data ?? []) as GuestDrawRow[]).map(r => r.email))
     for (const rows of byInvite((g.data ?? []) as GuestDrawRow[])) {
       total++
+      if (offD.has(rows[0].email.toLowerCase())) continue
       const mail = buildGuestDraw(rows, site, app, true)
       const { url: u, init } = providerRequest(provider, key, from, { email: rows[0].email, name: rows[0].kid ? '' : rows[0].guest_name }, mail)
       try {

@@ -32,6 +32,15 @@ const ROWS = [
   { t: 'Livre de cuisine', s: 'Édition illustrée', p: '29,90 €', ok: false, c: '#d9e4ea' },
 ]
 
+// Exemple public de liste (liens partenaires Amazon avec l'ID de suivi de chaque boutique, vérifiables sans compte)
+const EXAMPLE: { e: string; t: string; store: string; href: string }[] = [
+  { e: '🍎', t: 'HABA — Mon premier verger', store: 'Amazon.com.be', href: 'https://www.amazon.com.be/dp/B002C9M6F4?tag=iwantthis016-21' },
+  { e: '🚂', t: 'LEGO DUPLO — Le train d\'aventures interactif', store: 'Amazon.com.be', href: 'https://www.amazon.com.be/dp/B0CWH4J73Z?tag=iwantthis016-21' },
+  { e: '🧩', t: 'Ravensburger — 3 puzzles « Chantier »', store: 'Amazon.com.be', href: 'https://www.amazon.com.be/dp/B00ZP3M5JG?tag=iwantthis016-21' },
+  { e: '🃏', t: 'Dobble Kids', store: 'Amazon.fr', href: 'https://www.amazon.fr/dp/B08R7VGQKY?tag=iwantthis0e2-21' },
+  { e: '🖍️', t: 'Crayola — Coffret de coloriage 140 pièces', store: 'Amazon.nl', href: 'https://www.amazon.nl/dp/B00CI6J5JQ?tag=iwantthis05-21' },
+]
+
 export default function Landing() {
   return (
     <div className="land">
@@ -87,6 +96,22 @@ export default function Landing() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="land-sec">
+        <div className="land-in land-narrow">
+          <h2>Exemple : la liste de Léo, 6 ans</h2>
+          <ul className="land-example">
+            {EXAMPLE.map(g => (
+              <li key={g.href}>
+                <span className="land-ex-ico" aria-hidden>{g.e}</span>
+                <span className="land-ex-t">{g.t}</span>
+                <a href={g.href} target="_blank" rel="sponsored nofollow noopener">Voir sur {g.store}</a>
+              </li>
+            ))}
+          </ul>
+          <p className="small muted center">Liens partenaires : le prix ne change pas pour vous. En tant que Partenaire Amazon, I Want This réalise un bénéfice sur les achats remplissant les conditions requises. <a href="/exemple/">Voir la liste complète</a></p>
         </div>
       </section>
 

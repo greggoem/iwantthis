@@ -273,7 +273,7 @@ export function ItemForm({ initial, groups, onSubmit, onCancel, submitLabel, ste
             <textarea maxLength={1000} rows={2} value={d.details} onChange={set('details')} placeholder="Ex. Taille L, bleu marine" />
           </label>
           <label><span>Prix <span className="muted">· en €, facultatif</span></span>
-            <input type="number" min="0" step="0.01" value={d.price} onChange={set('price')} />
+            <input inputMode="decimal" value={d.price} onChange={set('price')} placeholder="Ex. 24,90" />
           </label>
         </div>
       </div>
@@ -593,7 +593,7 @@ export default function MyList() {
     title: d.title.trim(),
     url: d.url.trim() ? safeUrl(d.url)!.toString() : null,
     details: d.details.trim() || null,
-    price: d.price === '' ? null : Number(d.price),
+    price: parsePrice(d.price) ?? null,
     image_url: d.image && safeUrl(d.image) ? d.image : null,
   })
 

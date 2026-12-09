@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { parsePrice } from '../lib/price'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { supabase, errMsg } from '../lib/supabase'
 import { buildLink, safeUrl, useAffiliates } from '../lib/affiliate'
@@ -94,7 +95,7 @@ function QuickAdd({ children }: { children: ReactNode }) {
     const { error } = await supabase.from('items').insert({
       list_id: dest, parent_id: parent, title: d.title.trim(),
       url: d.url.trim() ? safeUrl(d.url)!.toString() : null, details: d.details.trim() || null,
-      price: d.price === '' ? null : Number(d.price), image_url: d.image && safeUrl(d.image) ? d.image : null,
+      price: parsePrice(d.price) ?? null, image_url: d.image && safeUrl(d.image) ? d.image : null,
     })
     if (error) return errMsg(error)
     rememberList(dest)

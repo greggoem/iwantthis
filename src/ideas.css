@@ -180,3 +180,25 @@ html[data-theme="doodle"] .ideas .save.done { background: #cdeedd; }
 .ideas-toast .icon-btn { color: inherit; font-size: 1.2rem; width: 28px; height: 28px; }
 @media (max-width: 760px) { .ideas-toast { bottom: calc(72px + env(safe-area-inset-bottom)); } }
 html[data-theme="doodle"] .ideas-toast { background: #fff; color: #1a1a1a; border: 2.5px solid #1a1a1a; }
+
+/* catégories du trouveur (choix multiple) */
+.finder .cats { border: 0; margin: 0; padding: 0; min-width: 0; }
+.finder .cats legend, .finder .likes > span { font-size: .85rem; font-weight: 600; color: var(--ink-2); padding: 0; margin-bottom: .35rem; }
+.finder .opt { font-weight: 400; color: var(--muted); }
+.finder .cat-list { display: flex; flex-wrap: wrap; gap: .4rem; }
+.finder .cat-list button { font: inherit; font-size: .85rem; font-weight: 550; padding: .38rem .8rem; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); transition: background .12s, border-color .12s, color .12s; }
+.finder .cat-list button:hover:not(:disabled):not(.on) { border-color: var(--ink-2); color: var(--ink); }
+.finder .cat-list button.on { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.finder .cat-list button.on::before { content: "✓ "; }
+.finder .cat-list button:disabled { opacity: .45; cursor: not-allowed; }
+html[data-theme="nuit"] .finder .cat-list button { background: #15151a; border-color: #3a3a46; }
+html[data-theme="nuit"] .finder .cat-list button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+html[data-theme="menthe"] .finder .cat-list button { border-color: #a7dcc0; }
+html[data-theme="menthe"] .finder .cat-list button.on { background: #0f4d36; border-color: #0f4d36; color: #fff; }
+html[data-theme="fete"] .finder .cat-list button { border-color: var(--f-edge); }
+html[data-theme="fete"] .finder .cat-list button.on { background: var(--f-pink); border-color: var(--f-pink); color: #fff; }
+html[data-theme="doodle"] .finder .cat-list button { border: 2px solid #1a1a1a; color: #1a1a1a; font-size: 1rem; background: #fff; }
+html[data-theme="doodle"] .finder .cat-list button.on { background: #ffe9a8; color: #1a1a1a; }
+html[data-theme="doodle"] .finder .cats legend, html[data-theme="doodle"] .finder .likes > span { font-size: 1.05rem; color: #1a1a1a; }
+@media (max-width: 520px) { .finder .cat-list button { font-size: .8rem; padding: .34rem .65rem; } }

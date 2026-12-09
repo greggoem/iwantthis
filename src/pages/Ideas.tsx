@@ -212,6 +212,11 @@ function loadSaved(): Saved {
   } catch { /* ignore */ }
   return { who: 'me', budget: '', people: {} }
 }
+/** Catégories proposées (sélection multiple, facultative) */
+const CATS_ADULT = ['Cuisine', 'Sport', 'Vélo', 'Plein air', 'Musique', 'Lecture', 'Jeux de société', 'Jeux vidéo', 'Tech et gadgets', 'Photo', 'Bricolage', 'Jardin', 'Maison et déco', 'Mode et accessoires', 'Beauté et bien-être', 'Voyage', 'Café et thé', 'Créatif']
+const CATS_KID = ['Jeux de société', 'Construction', 'Livres et BD', 'Créatif', 'Sport et plein air', 'Déguisements', 'Peluches et poupées', 'Voitures et circuits', 'Sciences', 'Musique', 'Puzzles', 'Animaux', 'Jeux vidéo']
+const MAX_CATS = 5
+
 const askFrom = (s: Saved, who: Who, likes = ''): Ask => ({ ...emptyAsk, ...s.people[who], who, budget: s.budget, likes })
 
 function Finder({ open }: { open: boolean }) {
@@ -223,7 +228,10 @@ function Finder({ open }: { open: boolean }) {
     saved.people[ask.who] = { age: ask.age, gender: ask.gender, relation: ask.relation }
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(saved)) } catch { /* ignore */ }
   }, [saved, ask.who, ask.age, ask.gender, ask.relation, ask.budget])
-  const choose = (who: Who) => setAsk(a => a.who === who ? a : askFrom(saved, who, a.likes))
+  const [cats, setCats] = useState<string[]>([])
+  // les catégories d'enfant et d'adulte ne sont pas les mêmes : on repart de zéro en changeant de cas
+  const choose = (who: Who) => { if ((who === 'child') !== (ask.who === 'child')) setCats([]); setAsk(a => a.who === who ? a : askFrom(saved, who, a.likes)) }
+  const toggleCat = (c: string) => setCats(cs => cs.includes(c) ? cs.filter(x => x !== c) : cs.length >= MAX_CATS ? cs : [...cs, c])
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [warn, setWarn] = useState('')
@@ -236,7 +244,7 @@ function Finder({ open }: { open: boolean }) {
   const run = async (more = false) => {
     setBusy(true); setErr(''); setWarn('')
     const { data, error } = await supabase.functions.invoke('gift-ideas', {
-      body: { ...ask, age: ask.age ? Number(ask.age) : null, exclude: more ? results.map(r => r.title) : [] },
+      body: { ...ask, categories: cats, age: ask.age ? Number(ask.age) : null, exclude: more ? results.map(r => r.title) : [] },
     })
     setBusy(false)
     if (error) {
@@ -291,12 +299,21 @@ function Finder({ open }: { open: boolean }) {
             </select>
           </label>
         </div>
-        <label className="likes">{ask.who === 'me' ? "J'aime…" : kid ? 'Il ou elle adore…' : 'Il ou elle aime…'}
-          <textarea rows={2} required minLength={3} maxLength={600} value={ask.likes} onChange={e => set('likes', e.target.value)}
-            placeholder={kid ? 'Les dinosaures, le foot, dessiner, les histoires du soir…' : 'Le vélo de route, la cuisine italienne, le jazz, bricoler…'} />
+        <fieldset className="cats">
+          <legend>Catégories <span className="opt">· facultatif, jusqu’à {MAX_CATS}</span></legend>
+          <div className="cat-list">
+            {(kid ? CATS_KID : CATS_ADULT).map(c => (
+              <button type="button" key={c} className={cats.includes(c) ? 'on' : ''} aria-pressed={cats.includes(c)} onClick={() => toggleCat(c)}
+                disabled={!cats.includes(c) && cats.length >= MAX_CATS}>{c}</button>
+            ))}
+          </div>
+        </fieldset>
+        <label className="likes"><span>{ask.who === 'me' ? "J'aime…" : kid ? 'Il ou elle adore…' : 'Il ou elle aime…'} <span className="opt">· facultatif</span></span>
+          <textarea rows={2} maxLength={600} value={ask.likes} onChange={e => set('likes', e.target.value)}
+            placeholder={kid ? 'Les dinosaures, le foot, dessiner… ou laissez vide pour voir les tendances' : 'Le vélo de route, la cuisine italienne, le jazz… ou laissez vide pour voir les tendances'} />
         </label>
         <div className="row wrap gap">
-          <button className="btn btn-primary btn-accent" disabled={busy}>{busy ? 'Recherche…' : 'Trouver des idées'}</button>
+          <button className="btn btn-primary btn-accent" disabled={busy}>{busy ? 'Recherche…' : !ask.likes.trim() && !cats.length ? 'Voir les tendances' : 'Trouver des idées'}</button>
           <span className="muted small">L’âge et le sexe sont retenus sur cet appareil. Ce que vous décrivez sert seulement à cette recherche et n’est pas enregistré.</span>
         </div>
       </form>

@@ -21,7 +21,7 @@ const SITE = 'https://iwantthis.gift'
 const USAGE = new Map<string, number[]>()
 
 type Who = 'me' | 'child' | 'other'
-interface Ask { who: Who; age: number | null; gender: 'h' | 'f' | 'x'; relation: string; likes: string; budget: string; exclude: string[] }
+interface Ask { who: Who; age: number | null; gender: 'h' | 'f' | 'x'; relation: string; likes: string; categories: string[]; budget: string; exclude: string[] }
 interface Idea { title: string; why: string; search: string; budget?: string }
 interface Product { title: string; url: string; image: string | null; price: number | null; shop: string; ean?: string | null }
 export interface Result { title: string; why: string; product: Product | null; searchUrl: string; source: 'ia' | 'selection' }
@@ -33,16 +33,17 @@ function parseAsk(b: Record<string, unknown>): Ask | string {
   const ageN = Number(b.age)
   const age = Number.isFinite(ageN) && ageN >= 0 && ageN <= 110 ? Math.round(ageN) : null
   const gender = (['h', 'f', 'x'] as const).find(g => g === b.gender) ?? 'x'
+  // « J'aime… » et les catégories sont facultatifs : sans rien, on part sur les tendances
   const likes = clean(b.likes, 600)
-  if (likes.length < 3) return 'Dites en quelques mots ce que la personne aime.'
+  const categories = Array.isArray(b.categories) ? b.categories.slice(0, 6).map(x => clean(x, 40)).filter(Boolean) : []
   return {
-    who, age, gender, relation: clean(b.relation, 60), likes,
+    who, age, gender, relation: clean(b.relation, 60), likes, categories,
     budget: clean(b.budget, 20),
     exclude: Array.isArray(b.exclude) ? b.exclude.slice(0, 40).map(x => clean(x, 120)) : [],
   }
 }
 
-function describe(a: Ask): string {
+function describe(a: Ask, trending: string[] = []): string {
   const g = a.gender === 'h' ? 'un homme' : a.gender === 'f' ? 'une femme' : 'une personne'
   const kid = a.gender === 'h' ? 'un garçon' : a.gender === 'f' ? 'une fille' : 'un enfant'
   const age = a.age !== null ? ` de ${a.age} ans` : ''
@@ -54,12 +55,21 @@ function describe(a: Ask): string {
       ? `Je suis parent et je prépare la liste d'envies de mon enfant, ${subject}.`
       : `Je cherche un cadeau à offrir à ${a.relation ? a.relation + ', ' : ''}${subject}.`
   const ex = a.exclude.length ? ` Déjà dans la liste ou déjà proposé (à éviter) : ${a.exclude.join(' ; ')}.` : ''
-  return `${intro} Ce que la personne aime : ${a.likes}.${budget}${ex}`
+  const cats = a.categories.length ? ` Catégories qui l'intéressent : ${a.categories.join(', ')}.` : ''
+  const likes = a.likes ? ` Ce que la personne aime : ${a.likes}.` : ''
+  const trend = a.likes
+    ? ''
+    : (a.categories.length
+      ? ' Pas de goûts plus précis : dans ces catégories, propose les cadeaux tendance du moment et les valeurs sûres.'
+      : ' Aucun goût précisé : propose les cadeaux les plus tendance et les plus offerts en ce moment pour ce profil, des valeurs sûres variées.')
+      + (trending.length ? ` Pour t'inspirer, envies souvent ajoutées en ce moment par les membres du site (n'en reprends que celles qui conviennent) : ${trending.join(' ; ')}.` : '')
+  return `${intro}${cats}${likes}${budget}${trend}${ex}`
 }
 
 // ---------- Claude ----------
-async function askClaude(key: string, a: Ask): Promise<Idea[]> {
-  const system = `Tu es le conseiller cadeaux du site belge I Want This (listes d'envies partagées).
+async function askClaude(key: string, a: Ask, trending: string[] = []): Promise<Idea[]> {
+  const month = new Date().toLocaleDateString('fr-BE', { month: 'long', year: 'numeric' })
+  const system = `Tu es le conseiller cadeaux du site belge I Want This (listes d'envies partagées). Nous sommes en ${month}.
 Propose exactement 10 idées de cadeaux concrètes, variées (pas 10 fois la même catégorie) et adaptées à l'âge, aux goûts et au budget.
 Chaque idée doit correspondre à un produit qu'on trouve facilement en Belgique sur bol.com (marque et modèle quand c'est utile).
 Pour un enfant : jouets et livres adaptés à son âge, rien de dangereux. Pas d'alcool, de tabac, d'arme, de médicament ni de cadeau intime.
@@ -68,7 +78,7 @@ Réponds UNIQUEMENT avec du JSON, sans texte autour, au format :
   const res = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({ model: MODEL, max_tokens: 2600, system, messages: [{ role: 'user', content: describe(a) }] }),
+    body: JSON.stringify({ model: MODEL, max_tokens: 2600, system, messages: [{ role: 'user', content: describe(a, trending) }] }),
     signal: AbortSignal.timeout(40000),
   })
   if (!res.ok) throw new Error(`Claude : HTTP ${res.status} ${(await res.text()).slice(0, 200)}`)
@@ -165,13 +175,29 @@ async function bolBigImage(token: string, ean: string, tries = 0): Promise<strin
 const bolSearchUrl = (q: string) => `https://www.bol.com/be/nl/s/?searchtext=${encodeURIComponent(q)}`
 
 // ---------- Repli : nos sélections ----------
+// deno-lint-ignore no-explicit-any
+async function siteData(): Promise<{ guides: any[] } | null> {
+  const res = await fetch(`${SITE}/idees/data.json`, { signal: AbortSignal.timeout(8000) }).catch(() => null)
+  return res?.ok ? await res.json() : null
+}
+const kidGuide = (slug: string) => /3-5|6-8|9-12|ados/.test(slug)
+
+/** Tendances du site : envies ajoutées par plusieurs comptes, adaptées au profil (enfant ou adulte) */
+// deno-lint-ignore no-explicit-any
+function trendingFor(a: Ask, data: { guides: any[] } | null): string[] {
+  if (!data) return []
+  const out = new Set<string>()
+  for (const g of data.guides) {
+    if ((a.who === 'child') !== kidGuide(g.slug)) continue
+    for (const s of g.sections) for (const it of s.items) if (it.popular) out.add(clean(it.name, 70))
+  }
+  return [...out].slice(0, 15)
+}
+
 async function fromSelections(a: Ask): Promise<Result[]> {
-  const res = await fetch(`${SITE}/idees/data.json`, { signal: AbortSignal.timeout(8000) })
-  if (!res.ok) return []
-  // deno-lint-ignore no-explicit-any
-  const data = await res.json() as { guides: any[] }
-  const words = norm(a.likes).split(/[^a-z0-9]+/).filter(w => w.length > 3)
-  const kidGuide = (slug: string) => /3-5|6-8|9-12|ados/.test(slug)
+  const data = await siteData()
+  if (!data) return []
+  const words = norm(`${a.likes} ${a.categories.join(' ')}`).split(/[^a-z0-9]+/).filter(w => w.length > 3)
   const scored: { s: number; r: Result }[] = []
   for (const g of data.guides) {
     if (a.who === 'child' ? !kidGuide(g.slug) : kidGuide(g.slug) && (a.age ?? 30) >= 16) continue
@@ -179,7 +205,8 @@ async function fromSelections(a: Ask): Promise<Result[]> {
     if (a.gender === 'f' && /-lui/.test(g.slug)) continue
     for (const s of g.sections) for (const it of s.items) {
       const hay = norm(`${it.name} ${it.text} ${s.title} ${g.title}`)
-      const s_ = words.reduce((n, w) => n + (hay.includes(w) ? 2 : 0), 0) + (it.popular ? 1 : 0)
+      // sans goûts ni catégories : les envies populaires (tendances du site)
+      const s_ = words.reduce((n, w) => n + (hay.includes(w) ? 2 : 0), 0) + (it.popular ? 1 : 0) + (words.length ? 0 : 0.5)
       scored.push({ s: s_, r: { title: it.name, why: it.text, product: { title: it.name, url: it.url, image: it.image, price: null, shop: it.shop }, searchUrl: it.url, source: 'selection' } })
     }
   }
@@ -222,7 +249,8 @@ Deno.serve(async (req) => {
     return json({ mode: 'selection', results })
   }
   let ideas: Idea[]
-  try { ideas = await askClaude(key, ask) } catch (e) {
+  const trending = ask.likes ? [] : trendingFor(ask, await siteData())
+  try { ideas = await askClaude(key, ask, trending) } catch (e) {
     const detail = String((e as Error).message).replace(/sk-ant-[\w-]+/g, '…').slice(0, 240)
     console.error('gift-ideas Claude', detail)
     return json({ mode: 'selection', results: await fromSelections(ask), detail, warning: 'Le conseiller est indisponible pour l’instant : voici des idées de nos sélections.' })

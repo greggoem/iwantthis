@@ -190,8 +190,9 @@ Deno.serve(async (req) => {
   }
   let ideas: Idea[]
   try { ideas = await askClaude(key, ask) } catch (e) {
-    console.error(e)
-    return json({ mode: 'selection', results: await fromSelections(ask), warning: 'Le conseiller est indisponible pour l’instant : voici des idées de nos sélections.' })
+    const detail = String((e as Error).message).replace(/sk-ant-[\w-]+/g, '…').slice(0, 240)
+    console.error('gift-ideas Claude', detail)
+    return json({ mode: 'selection', results: await fromSelections(ask), detail, warning: 'Le conseiller est indisponible pour l’instant : voici des idées de nos sélections.' })
   }
   const token = await bolToken()
   const results: Result[] = await Promise.all(ideas.map(async i => ({

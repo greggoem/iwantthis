@@ -1,16 +1,25 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { supabase, errMsg } from '../lib/supabase'
-import { buildLink, useAffiliates } from '../lib/affiliate'
+import { buildLink, safeUrl, useAffiliates } from '../lib/affiliate'
+import { lastListId, rememberList } from '../lib/kids'
+import type { Item, Wishlist } from '../lib/types'
+import Modal from '../components/Modal'
+import { ItemForm, NEW_GROUP, type Draft, type Target } from './MyList'
 import { Notice, Spinner } from '../components/ui'
 import '../ideas.css'
+
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string
+const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string
 
 /* Onglet « Idées » : les mêmes sélections que les pages publiques /idees/ (données /idees/data.json),
    avec le même mur de photos, plus le trouveur d'idées sur mesure (fonction gift-ideas). */
 
 interface Idea { name: string; text: string; url: string; shop: string; image: string | null; popular?: boolean; age?: string | null; price?: number | null }
 interface Guide { slug: string; kicker: string; title: string; summary: string; intro: string; sections: { title: string; sub: string; items: Idea[] }[] }
-interface FinderResult { title: string; why: string; searchUrl: string; source: 'ia' | 'selection'; product: { title: string; url: string; image: string | null; price: number | null; shop: string } | null }
+type Product = { title: string; url: string; image: string | null; price: number | null; shop: string }
+/** product : undefined = produit encore en recherche (affichage en flux), null = pas de produit trouvé */
+interface FinderResult { title: string; why: string; searchUrl: string; source: 'ia' | 'selection'; product?: Product | null }
 
 let cache: Guide[] | null = null
 function useGuides() {
@@ -31,6 +40,99 @@ function addHref(it: { url: string; name: string; image: string | null; price?: 
   return `/?add=1&u=${enc(it.url)}&t=${enc(it.name.slice(0, 200))}${it.image ? '&i=' + enc(it.image) : ''}${it.price ? '&p=' + enc(String(it.price)) : ''}`
 }
 
+/* ---------- Ajout à une liste sans quitter la page ---------- */
+type Prefer = 'me' | 'child'
+interface AddApi { open: (it: Idea, prefer?: Prefer) => void; added: Record<string, string> }
+const AddCtx = createContext<AddApi | null>(null)
+
+/** Fenêtre d'ajout (le même formulaire que « Ma liste », avec le choix de la liste) ouverte par-dessus la page Idées */
+function QuickAdd({ children }: { children: ReactNode }) {
+  const [req, setReq] = useState<{ it: Idea; prefer?: Prefer } | null>(null)
+  const [lists, setLists] = useState<Wishlist[] | null>(null)
+  const [groups, setGroups] = useState<Item[]>([])
+  const [added, setAdded] = useState<Record<string, string>>({})   // lien du produit → liste où il a été ajouté
+  const [toast, setToast] = useState('')
+  const [err, setErr] = useState('')
+  useEffect(() => { if (!toast) return; const t = window.setTimeout(() => setToast(''), 6000); return () => window.clearTimeout(t) }, [toast])
+
+  const loadLists = async () => {
+    if (lists) return
+    const { data, error } = await supabase.rpc('ensure_my_list')
+    if (error) { setErr(errMsg(error)); return }
+    const mine = (Array.isArray(data) ? data[0] : data) as Wishlist
+    const [{ data: k }, { data: g }] = await Promise.all([
+      supabase.rpc('my_child_lists'),
+      supabase.from('items').select('*').eq('list_id', mine.id).eq('is_group', true).order('title'),
+    ])
+    setGroups((g as Item[]) ?? [])
+    setLists([mine, ...((k as Wishlist[]) ?? [])])
+  }
+  const open = (it: Idea, prefer?: Prefer) => { setErr(''); setReq({ it, prefer }); loadLists() }
+  const close = () => setReq(null)
+
+  const mine = lists?.[0]
+  const kids = lists?.slice(1) ?? []
+  const last = lastListId()
+  // liste proposée : celle d'un enfant pour « Pour un enfant », la mienne pour « Pour ma liste », sinon la dernière utilisée
+  const initialTarget = !mine ? undefined
+    : req?.prefer === 'child' ? (kids.find(l => l.id === last) ?? kids[0] ?? mine).id
+    : req?.prefer === 'me' ? mine.id
+    : (lists!.find(l => l.id === last) ?? mine).id
+  const targets: Target[] | undefined = lists && lists.length > 1
+    ? lists.map(l => ({ id: l.id, name: l.child_name || 'Moi', color: l.child_color ?? null, kid: !!l.child_name }))
+    : undefined
+
+  const submit = async (d: Draft): Promise<string | null> => {
+    if (!mine || !req) return 'Liste introuvable.'
+    const dest = d.listId ?? mine.id
+    let parent: string | null = d.groupId || null
+    if (d.groupId === NEW_GROUP) {
+      const { data, error } = await supabase.from('items').insert({ list_id: dest, title: d.newGroup.trim(), is_group: true, pick_one: d.newPickOne }).select('id').single()
+      if (error) return errMsg(error)
+      parent = (data as { id: string }).id
+    }
+    const { error } = await supabase.from('items').insert({
+      list_id: dest, parent_id: parent, title: d.title.trim(),
+      url: d.url.trim() ? safeUrl(d.url)!.toString() : null, details: d.details.trim() || null,
+      price: d.price === '' ? null : Number(d.price), image_url: d.image && safeUrl(d.image) ? d.image : null,
+    })
+    if (error) return errMsg(error)
+    rememberList(dest)
+    const l = lists!.find(x => x.id === dest)
+    const where = l?.child_name ? `la liste de ${l.child_name}` : 'votre liste'
+    setAdded(a => ({ ...a, [req.it.url]: where }))
+    setToast(`« ${d.title.trim()} » ajouté à ${where}.`)
+    setReq(null)
+    return null
+  }
+
+  const initial: Draft | null = req ? {
+    title: req.it.name.slice(0, 200), url: req.it.url, details: '', price: req.it.price ? String(Math.round(req.it.price * 100) / 100) : '',
+    image: req.it.image ?? '', groupId: '', newGroup: '', newPickOne: false,
+  } : null
+
+  return (
+    <AddCtx.Provider value={{ open, added }}>
+      {children}
+      {req && initial && (
+        <Modal title="Ajouter à une liste" onClose={close}>
+          {err ? <Notice>{err}</Notice>
+            : !lists ? <Spinner />
+            : <ItemForm key={req.it.url} groups={groups} initial={initial} submitLabel="Ajouter" onCancel={close} onSubmit={submit}
+                targets={targets} initialTarget={initialTarget} currentListId={mine!.id} />}
+        </Modal>
+      )}
+      {toast && (
+        <div className="ideas-toast" role="status" aria-live="polite">
+          <span>✓ {toast}</span>
+          <Link to="/">Voir ma liste</Link>
+          <button type="button" className="icon-btn" aria-label="Fermer" onClick={() => setToast('')}>×</button>
+        </div>
+      )}
+    </AddCtx.Provider>
+  )
+}
+
 /** Grille de fiches alignées (même hauteur sur une rangée) */
 function Wall({ children }: { children: ReactNode }) {
   return <div className="pins">{children}</div>
@@ -49,16 +151,20 @@ function Photo({ src, alt, label }: { src: string | null; alt: string; label?: s
   return <img src={src} alt={alt} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setBroken(true)} />
 }
 
-function Pin({ it, canAdd = true, textCover = false }: { it: Idea; canAdd?: boolean; textCover?: boolean }) {
+function Pin({ it, canAdd = true, textCover = false, prefer, id, pending = false }: { it: Idea; canAdd?: boolean; textCover?: boolean; prefer?: Prefer; id?: string; pending?: boolean }) {
+  const qa = useContext(AddCtx)
+  const done = qa?.added[it.url]
   const programs = useAffiliates()
   const link = buildLink(it.url, programs)
   const href = link?.href ?? it.url
   return (
-    <article className="pin">
+    <article className={`pin${pending ? ' is-pending' : ''}`} id={id}>
       <div className="pin-media">
-        <a href={href} target="_blank" rel="sponsored nofollow noopener" tabIndex={-1} aria-hidden="true"><Photo src={it.image} alt={it.name} label={textCover ? it.name : undefined} /></a>
+        <a href={href} target="_blank" rel="sponsored nofollow noopener" tabIndex={-1} aria-hidden="true">{pending ? <span className="ph ph-loading" aria-label="Recherche du produit…" /> : <Photo src={it.image} alt={it.name} label={textCover ? it.name : undefined} />}</a>
         {it.popular && <span className="badge" title="Ajouté par au moins deux comptes I Want This">Dans plusieurs listes</span>}
-        {canAdd && <Link className="save" to={addHref(it)} aria-label={`Ajouter « ${it.name} » à ma liste`}>+ Ma liste</Link>}
+        {canAdd && (qa
+          ? <button type="button" className={`save${done ? ' done' : ''}`} onClick={() => qa.open(it, prefer)} aria-label={done ? `Déjà ajouté à ${done} : ajouter encore` : `Ajouter « ${it.name} » à une liste`}>{done ? '✓ Ajouté' : '+ Ma liste'}</button>
+          : <Link className="save" to={addHref(it)} aria-label={`Ajouter « ${it.name} » à ma liste`}>+ Ma liste</Link>)}
       </div>
       <div className="pin-body">
         <h3><a href={href} target="_blank" rel="sponsored nofollow noopener">{it.name}</a></h3>
@@ -111,6 +217,11 @@ function loadSaved(): Saved {
   } catch { /* ignore */ }
   return { who: 'me', budget: '', people: {} }
 }
+/** Catégories proposées (sélection multiple, facultative) */
+const CATS_ADULT = ['Cuisine', 'Sport', 'Vélo', 'Plein air', 'Musique', 'Lecture', 'Jeux de société', 'Jeux vidéo', 'Tech et gadgets', 'Photo', 'Bricolage', 'Jardin', 'Maison et déco', 'Mode et accessoires', 'Beauté et bien-être', 'Voyage', 'Café et thé', 'Créatif']
+const CATS_KID = ['Jeux de société', 'Construction', 'Livres et BD', 'Créatif', 'Sport et plein air', 'Déguisements', 'Peluches et poupées', 'Voitures et circuits', 'Sciences', 'Musique', 'Puzzles', 'Animaux', 'Jeux vidéo']
+const MAX_CATS = 5
+
 const askFrom = (s: Saved, who: Who, likes = ''): Ask => ({ ...emptyAsk, ...s.people[who], who, budget: s.budget, likes })
 
 function Finder({ open }: { open: boolean }) {
@@ -122,7 +233,10 @@ function Finder({ open }: { open: boolean }) {
     saved.people[ask.who] = { age: ask.age, gender: ask.gender, relation: ask.relation }
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(saved)) } catch { /* ignore */ }
   }, [saved, ask.who, ask.age, ask.gender, ask.relation, ask.budget])
-  const choose = (who: Who) => setAsk(a => a.who === who ? a : askFrom(saved, who, a.likes))
+  const [cats, setCats] = useState<string[]>([])
+  // les catégories d'enfant et d'adulte ne sont pas les mêmes : on repart de zéro en changeant de cas
+  const choose = (who: Who) => { if ((who === 'child') !== (ask.who === 'child')) setCats([]); setAsk(a => a.who === who ? a : askFrom(saved, who, a.likes)) }
+  const toggleCat = (c: string) => setCats(cs => cs.includes(c) ? cs.filter(x => x !== c) : cs.length >= MAX_CATS ? cs : [...cs, c])
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [warn, setWarn] = useState('')
@@ -132,22 +246,66 @@ function Finder({ open }: { open: boolean }) {
   const set = <K extends keyof Ask>(k: K, v: Ask[K]) => setAsk(a => ({ ...a, [k]: v }))
   const kid = ask.who === 'child'
 
+  const key = (t: string) => t.toLowerCase().trim()
+  /** Réponse en flux : chaque idée s'affiche dès qu'elle est écrite, puis sa photo et son prix arrivent */
   const run = async (more = false) => {
     setBusy(true); setErr(''); setWarn('')
-    const { data, error } = await supabase.functions.invoke('gift-ideas', {
-      body: { ...ask, age: ask.age ? Number(ask.age) : null, exclude: more ? results.map(r => r.title) : [] },
-    })
-    setBusy(false)
-    if (error) {
-      let msg = errMsg(error)
-      try { const b = await (error as { context?: Response }).context?.json(); if (b?.error) msg = b.error } catch { /* ignore */ }
-      setErr(msg); return
+    const base = more ? results.length : 0
+    const shown = new Set(more ? results.map(r => key(r.title)) : [])
+    if (!more) setResults([])
+    const pos = new Map<number, number>()   // n° d'idée envoyé par le serveur → place dans la liste affichée
+    let added = 0
+    const fail = (msg: string) => { setErr(msg); setBusy(false) }
+    try {
+      const { data: { session } } = await supabase.auth.getSession()
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/gift-ideas`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: `Bearer ${session?.access_token ?? SUPABASE_KEY}` },
+        body: JSON.stringify({ ...ask, categories: cats, age: ask.age ? Number(ask.age) : null, exclude: more ? results.map(r => r.title) : [], stream: true }),
+      })
+      if (!res.ok || !res.body) {
+        const j = await res.json().catch(() => null) as { error?: string } | null
+        return fail(j?.error ?? `La recherche n'a pas abouti (erreur ${res.status}). Réessayez dans un instant.`)
+      }
+      const reader = res.body.getReader()
+      const dec = new TextDecoder()
+      let buf = ''
+      const handle = (o: { type: string; i?: number; title?: string; why?: string; searchUrl?: string; product?: Product | null; results?: FinderResult[]; warning?: string }) => {
+        if (o.type === 'idea' && o.title) {
+          if (shown.has(key(o.title))) return
+          shown.add(key(o.title))
+          const at = base + added++
+          pos.set(o.i!, at)
+          setResults(r => [...r, { title: o.title!, why: o.why ?? '', searchUrl: o.searchUrl ?? '', source: 'ia', product: undefined }])
+          // la première nouvelle idée arrive : on l'amène à l'écran
+          if (added === 1) window.setTimeout(() => document.getElementById(`idee-${at}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80)
+        } else if (o.type === 'product') {
+          const at = pos.get(o.i!)
+          if (at !== undefined) setResults(r => r.map((x, k) => k === at ? { ...x, product: o.product ?? null } : x))
+        } else if (o.type === 'fallback') {
+          const list = (o.results ?? []).filter(r => !shown.has(key(r.title)))
+          added += list.length
+          setResults(r => more ? [...r, ...list] : list)
+          if (o.warning) setWarn(o.warning)
+        } else if (o.type === 'done' && o.warning) setWarn(o.warning)
+      }
+      while (true) {
+        const { value, done } = await reader.read()
+        if (done) break
+        buf += dec.decode(value, { stream: true })
+        let n: number
+        while ((n = buf.indexOf('\n')) >= 0) {
+          const line = buf.slice(0, n).trim(); buf = buf.slice(n + 1)
+          if (line) { try { handle(JSON.parse(line)) } catch { /* ligne illisible : ignorée */ } }
+        }
+      }
+    } catch {
+      return fail('Connexion interrompue : réessayez dans un instant.')
     }
-    if (data?.error) { setErr(data.error); return }
-    if (data?.warning) setWarn(data.warning)
-    const list = (data?.results ?? []) as FinderResult[]
-    if (!list.length) setErr("Pas d'idée trouvée avec ces mots : essayez d'autres centres d'intérêt.")
-    setResults(r => more ? [...r, ...list] : list)
+    setBusy(false)
+    // produits jamais arrivés (coupure) : on affiche l'idée sans produit plutôt qu'un chargement sans fin
+    setResults(r => r.map(x => x.product === undefined ? { ...x, product: null } : x))
+    if (!added) setErr(more ? "Plus de nouvelle idée pour cette description : essayez d'autres centres d'intérêt." : "Pas d'idée trouvée avec ces mots : essayez d'autres centres d'intérêt.")
   }
   const submit = (e: FormEvent) => { e.preventDefault(); run(false) }
 
@@ -185,12 +343,21 @@ function Finder({ open }: { open: boolean }) {
             </select>
           </label>
         </div>
-        <label className="likes">{ask.who === 'me' ? "J'aime…" : kid ? 'Il ou elle adore…' : 'Il ou elle aime…'}
-          <textarea rows={2} required minLength={3} maxLength={600} value={ask.likes} onChange={e => set('likes', e.target.value)}
-            placeholder={kid ? 'Les dinosaures, le foot, dessiner, les histoires du soir…' : 'Le vélo de route, la cuisine italienne, le jazz, bricoler…'} />
+        <fieldset className="cats">
+          <legend>Catégories <span className="opt">· facultatif, jusqu’à {MAX_CATS}</span></legend>
+          <div className="cat-list">
+            {(kid ? CATS_KID : CATS_ADULT).map(c => (
+              <button type="button" key={c} className={cats.includes(c) ? 'on' : ''} aria-pressed={cats.includes(c)} onClick={() => toggleCat(c)}
+                disabled={!cats.includes(c) && cats.length >= MAX_CATS}>{c}</button>
+            ))}
+          </div>
+        </fieldset>
+        <label className="likes"><span>{ask.who === 'me' ? "J'aime…" : kid ? 'Il ou elle adore…' : 'Il ou elle aime…'} <span className="opt">· facultatif</span></span>
+          <textarea rows={2} maxLength={600} value={ask.likes} onChange={e => set('likes', e.target.value)}
+            placeholder={kid ? 'Les dinosaures, le foot, dessiner… ou laissez vide pour voir les tendances' : 'Le vélo de route, la cuisine italienne, le jazz… ou laissez vide pour voir les tendances'} />
         </label>
         <div className="row wrap gap">
-          <button className="btn btn-primary btn-accent" disabled={busy}>{busy ? 'Recherche…' : 'Trouver des idées'}</button>
+          <button className="btn btn-primary btn-accent" disabled={busy}>{busy ? 'Recherche…' : !ask.likes.trim() && !cats.length ? 'Voir les tendances' : 'Trouver des idées'}</button>
           <span className="muted small">L’âge et le sexe sont retenus sur cet appareil. Ce que vous décrivez sert seulement à cette recherche et n’est pas enregistré.</span>
         </div>
       </form>
@@ -201,7 +368,7 @@ function Finder({ open }: { open: boolean }) {
         <div className="finder-results">
           <Wall>
             {results.map((r, i) => (
-              <Pin key={r.title + i} canAdd={ask.who !== 'other'} textCover
+              <Pin key={r.title + i} id={`idee-${i}`} canAdd={ask.who !== 'other' && r.product !== undefined} pending={r.product === undefined} prefer={ask.who === 'child' ? 'child' : 'me'} textCover
                 it={{ name: r.title, text: r.why, url: r.product?.url ?? r.searchUrl, shop: r.product?.shop ?? 'bol.com',
                   image: r.product?.image ?? null, price: r.product?.price ?? null }} />
             ))}
@@ -216,6 +383,10 @@ function Finder({ open }: { open: boolean }) {
 
 /* ---------- Pages ---------- */
 export default function Ideas() {
+  return <QuickAdd><IdeasPage /></QuickAdd>
+}
+
+function IdeasPage() {
   const { slug } = useParams()
   const [params] = useSearchParams()
   const { guides, err } = useGuides()

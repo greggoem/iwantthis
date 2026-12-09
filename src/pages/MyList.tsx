@@ -28,14 +28,14 @@ import { formatAge, isKid, lastListId, rememberList } from '../lib/kids'
 import { GiveListModal, ManageListModal, OffersCard, managedBy, type ListOffer, type ManagersInfo } from '../components/ListManagers'
 
 /** groupId : '' = liste, un identifiant = groupe existant, NEW_GROUP = groupe à créer avec newGroup / newPickOne */
-interface Draft { title: string; url: string; details: string; price: string; image: string; groupId: string; newGroup: string; newPickOne: boolean; listId?: string }
+export interface Draft { title: string; url: string; details: string; price: string; image: string; groupId: string; newGroup: string; newPickOne: boolean; listId?: string }
 /** Listes où l'on peut ajouter : la sienne et celles de ses enfants */
-interface Target { id: string; name: string; color: string | null; kid: boolean }
-const NEW_GROUP = '__new__'
+export interface Target { id: string; name: string; color: string | null; kid: boolean }
+export const NEW_GROUP = '__new__'
 const empty: Draft = { title: '', url: '', details: '', price: '', image: '', groupId: '', newGroup: '', newPickOne: false }
 
 /* ---------- Formulaire cadeau (ajout et modification) ---------- */
-function ItemForm({ initial, groups, onSubmit, onCancel, submitLabel, stepped = false, linkFooter, targets, initialTarget, currentListId, myName = '' }: {
+export function ItemForm({ initial, groups, onSubmit, onCancel, submitLabel, stepped = false, linkFooter, targets, initialTarget, currentListId, myName = '' }: {
   initial: Draft; groups: Item[]; onSubmit: (d: Draft) => Promise<string | null>; onCancel: () => void; submitLabel: string
   /** « Pour qui ? » : affiché quand le compte tient au moins une liste d'enfant */
   targets?: Target[]; initialTarget?: string; currentListId?: string; myName?: string

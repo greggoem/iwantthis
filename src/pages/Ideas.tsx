@@ -20,7 +20,7 @@ interface Idea { name: string; text: string; url: string; shop: string; image: s
 interface Guide { slug: string; kicker: string; title: string; summary: string; intro: string; sections: { title: string; sub: string; items: Idea[] }[] }
 type Product = { title: string; url: string; image: string | null; price: number | null; shop: string }
 /** product : undefined = produit encore en recherche (affichage en flux), null = pas de produit trouvé */
-interface FinderResult { title: string; why: string; searchUrl: string; source: 'ia' | 'selection'; product?: Product | null }
+interface FinderResult { title: string; why: string; searchUrl: string; source: 'ia' | 'selection'; product?: Product | null; dropped?: boolean }
 
 let cache: Guide[] | null = null
 function useGuides() {
@@ -256,6 +256,7 @@ function Finder({ open }: { open: boolean }) {
     if (!more) setResults([])
     const pos = new Map<number, number>()   // n° d'idée envoyé par le serveur → place dans la liste affichée
     let added = 0
+    let kept = 0   // idées reliées à un vrai produit
     const fail = (msg: string) => { setErr(msg); setBusy(false) }
     try {
       const { data: { session } } = await supabase.auth.getSession()
@@ -282,10 +283,13 @@ function Finder({ open }: { open: boolean }) {
           if (added === 1) window.setTimeout(() => document.getElementById(`idee-${at}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80)
         } else if (o.type === 'product') {
           const at = pos.get(o.i!)
-          if (at !== undefined) setResults(r => r.map((x, k) => k === at ? { ...x, product: o.product ?? null } : x))
+          // pas de vrai produit trouvé : l'idée est retirée (jamais de lien vers une page de recherche)
+          if (at !== undefined && o.product) kept++
+          if (at !== undefined) setResults(r => r.map((x, k) => k === at ? (o.product ? { ...x, product: o.product } : { ...x, product: null, dropped: true }) : x))
         } else if (o.type === 'fallback') {
           const list = (o.results ?? []).filter(r => !shown.has(key(r.title)))
           added += list.length
+          kept += list.length
           setResults(r => more ? [...r, ...list] : list)
           if (o.warning) setWarn(o.warning)
         } else if (o.type === 'done' && o.warning) setWarn(o.warning)
@@ -305,8 +309,8 @@ function Finder({ open }: { open: boolean }) {
     }
     setBusy(false)
     // produits jamais arrivés (coupure) : on affiche l'idée sans produit plutôt qu'un chargement sans fin
-    setResults(r => r.map(x => x.product === undefined ? { ...x, product: null } : x))
-    if (!added) setErr(more ? "Plus de nouvelle idée pour cette description : essayez d'autres centres d'intérêt." : "Pas d'idée trouvée avec ces mots : essayez d'autres centres d'intérêt.")
+    setResults(r => r.map(x => x.product === undefined ? { ...x, product: null, dropped: true } : x))
+    if (!kept) setErr(more ? "Plus de nouvelle idée pour cette description : essayez d'autres centres d'intérêt." : "Pas d'idée trouvée avec ces mots : essayez d'autres centres d'intérêt.")
   }
   const submit = (e: FormEvent) => { e.preventDefault(); run(false) }
 
@@ -368,7 +372,7 @@ function Finder({ open }: { open: boolean }) {
       {results.length > 0 && (
         <div className="finder-results">
           <Wall>
-            {results.map((r, i) => (
+            {results.map((r, i) => r.dropped ? null : (
               <Pin key={r.title + i} id={`idee-${i}`} canAdd={ask.who !== 'other' && r.product !== undefined} pending={r.product === undefined} prefer={ask.who === 'child' ? 'child' : 'me'} textCover
                 it={{ name: r.title, text: r.why, url: r.product?.url ?? r.searchUrl, shop: r.product?.shop ?? 'bol.com',
                   image: r.product?.image ?? null, price: r.product?.price ?? null }} />

@@ -1,6 +1,7 @@
 // Edge Function « gift-ideas » : idées de cadeaux sur mesure.
 // 1. Claude propose des idées adaptées (pour moi / un enfant / un proche, âge, goûts, budget).
-// 2. Chaque idée est reliée à un vrai produit du catalogue bol.com (photo, prix indicatif, lien).
+// 2. L'IA choisit le magasin (bol, Amazon, Coolblue, DreamLand, Decathlon…) ; chez bol, vrai produit du catalogue
+//    (photo, prix, lien) ; ailleurs, lien vers la recherche du magasin et photo du même produit prise chez bol.
 // 3. Sans clé Claude, repli sur nos sélections /idees/ (recherche par mots-clés).
 // Secrets : ANTHROPIC_API_KEY, BOL_CATALOG_CLIENT_ID / BOL_CATALOG_CLIENT_SECRET (sinon BOL_CLIENT_ID / BOL_CLIENT_SECRET).
 // Réservée aux utilisateurs connectés ; environ 15 demandes par personne et par jour.
@@ -22,7 +23,7 @@ const USAGE = new Map<string, number[]>()
 
 type Who = 'me' | 'child' | 'other'
 interface Ask { who: Who; age: number | null; gender: 'h' | 'f' | 'x'; relation: string; likes: string; categories: string[]; budget: string; exclude: string[] }
-interface Idea { title: string; why: string; search: string; budget?: string }
+interface Idea { title: string; why: string; search: string; shop: string; q: string; budget?: string }
 interface Product { title: string; url: string; image: string | null; price: number | null; shop: string; ean?: string | null }
 export interface Result { title: string; why: string; product: Product | null; searchUrl: string; source: 'ia' | 'selection' }
 
@@ -74,7 +75,8 @@ function parseIdea(line: string): Idea | null {
   try {
     const i = JSON.parse(l) as Idea
     if (!i?.title || !i?.search) return null
-    return { title: clean(i.title, 90), why: clean(i.why, 260), search: clean(i.search, 80), budget: clean(i.budget, 20) }
+    const shop = SHOPS[clean(i.shop, 20).toLowerCase()] ? clean(i.shop, 20).toLowerCase() : 'bol'
+    return { title: clean(i.title, 90), why: clean(i.why, 260), search: clean(i.search, 80), shop, q: clean(i.q || i.title, 80), budget: clean(i.budget, 20) }
   } catch { return null }
 }
 
@@ -82,10 +84,13 @@ async function* claudeStream(key: string, a: Ask, trending: string[] = []): Asyn
   const month = new Date().toLocaleDateString('fr-BE', { month: 'long', year: 'numeric' })
   const system = `Tu es le conseiller cadeaux du site belge I Want This (listes d'envies partagées). Nous sommes en ${month}.
 Propose exactement 10 idées de cadeaux concrètes, variées (pas 10 fois la même catégorie) et adaptées à l'âge, aux goûts et au budget.
-Chaque idée doit correspondre à un produit qu'on trouve facilement en Belgique sur bol.com (marque et modèle quand c'est utile).
+Pour chaque idée, choisis le magasin en ligne belge où on la trouve le plus naturellement, parmi : ${Object.keys(SHOPS).join(', ')}.
+Varie les magasins : jouets → dreamland, sport → decathlon, high-tech → coolblue ou mediamarkt, livres/BD/musique/jeux → fnac, LEGO → lego, maison → ikea, mode → zalando ; environ 3 idées sur 10 chez amazon et 2 ou 3 chez bol.
+Nomme un produit précis qu'on trouve dans ce magasin (marque et modèle quand c'est utile) ; les marques propres d'un magasin (Decathlon : Quechua, Domyos, Oxelo, Perfly… ; IKEA) restent chez ce magasin.
+Le titre, « q » et « search » désignent exactement le même produit.
 Pour un enfant : jouets et livres adaptés à son âge, rien de dangereux. Pas d'alcool, de tabac, d'arme, de médicament ni de cadeau intime.
 Réponds UNIQUEMENT avec 10 lignes, une idée par ligne, chacune un objet JSON complet sur une seule ligne, sans tableau ni texte autour :
-{"title":"nom court du cadeau en français","why":"une phrase courte qui explique pourquoi ça plaira, en vouvoyant","search":"requête de recherche bol.com en néerlandais, 2 à 5 mots, avec la marque si utile","budget":"ordre de prix, ex. 25 €"}`
+{"title":"nom court du cadeau en français","why":"une phrase courte qui explique pourquoi ça plaira, en vouvoyant","shop":"un des magasins de la liste","q":"recherche en français dans ce magasin, 2 à 5 mots, marque et modèle","search":"la même recherche en néerlandais pour bol.com, 2 à 5 mots","budget":"ordre de prix, ex. 25 €"}`
   const res = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
@@ -223,6 +228,32 @@ async function bolBigImage(token: string, ean: string, tries = 0): Promise<strin
 
 const bolSearchUrl = (q: string) => `https://www.bol.com/be/nl/s/?searchtext=${encodeURIComponent(q)}`
 
+/** Magasins proposés par le conseiller : nom affiché et page de recherche (adresses vérifiées le 09/12/2026, sauf Fnac
+    qui bloque les visites automatiques). bol.com a en plus son catalogue : vrai produit, photo et prix. */
+const SHOPS: Record<string, { name: string; search: (q: string) => string }> = {
+  bol: { name: 'bol.com', search: q => bolSearchUrl(q) },
+  amazon: { name: 'Amazon.com.be', search: q => `https://www.amazon.com.be/s?k=${encodeURIComponent(q)}&language=fr_BE` },
+  coolblue: { name: 'Coolblue', search: q => `https://www.coolblue.be/fr/rechercher?query=${encodeURIComponent(q)}` },
+  mediamarkt: { name: 'MediaMarkt', search: q => `https://www.mediamarkt.be/fr/search.html?query=${encodeURIComponent(q)}` },
+  fnac: { name: 'Fnac', search: q => `https://www.fr.fnac.be/SearchResult/ResultList.aspx?Search=${encodeURIComponent(q)}` },
+  dreamland: { name: 'DreamLand', search: q => `https://www.dreamland.be/fr/recherche/produits?q=${encodeURIComponent(q)}` },
+  decathlon: { name: 'Decathlon', search: q => `https://www.decathlon.be/fr/search?Ntt=${encodeURIComponent(q)}` },
+  lego: { name: 'LEGO', search: q => `https://www.lego.com/fr-be/search?q=${encodeURIComponent(q)}` },
+  ikea: { name: 'IKEA', search: q => `https://www.ikea.com/be/fr/search/?q=${encodeURIComponent(q)}` },
+  zalando: { name: 'Zalando', search: q => `https://fr.zalando.be/catalogue/?q=${encodeURIComponent(q)}` },
+}
+const searchUrlFor = (i: Idea) => i.shop === 'bol' ? bolSearchUrl(i.search) : SHOPS[i.shop].search(i.q)
+
+/** Relie une idée à un produit : chez bol, le vrai produit (photo, prix, lien) ; ailleurs, la recherche du magasin choisi
+    avec la photo du même produit trouvée dans le catalogue bol (sans prix : il varie d'un magasin à l'autre) */
+async function resolve(token: string | null, i: Idea, maxPrice: number | null): Promise<Product | null> {
+  const bol = token ? await bolSearch(token, i.search, false, i.shop === 'bol' ? maxPrice : null).catch(() => null) as Product | null : null
+  if (bol?.ean) bol.image = (await bolBigImage(token!, bol.ean).catch(() => null)) ?? bol.image
+  if (bol) delete bol.ean
+  if (i.shop === 'bol') return bol
+  return { title: i.title, url: SHOPS[i.shop].search(i.q), image: bol?.image ?? null, price: null, shop: SHOPS[i.shop].name }
+}
+
 // ---------- Repli : nos sélections ----------
 // deno-lint-ignore no-explicit-any
 async function siteData(): Promise<{ guides: any[] } | null> {
@@ -315,14 +346,8 @@ Deno.serve(async (req) => {
         try {
           for await (const idea of claudeStream(key, ask, trending)) {
             const i = n++
-            send({ type: 'idea', i, title: idea.title, why: idea.why, searchUrl: bolSearchUrl(idea.search) })
-            jobs.push(limit(async () => {
-              const token = await tokenP
-              const p = token ? await bolSearch(token, idea.search, false, maxPrice).catch(() => null) as Product | null : null
-              if (p?.ean) p.image = (await bolBigImage(token!, p.ean).catch(() => null)) ?? p.image
-              if (p) delete p.ean
-              send({ type: 'product', i, product: p })
-            }))
+            send({ type: 'idea', i, title: idea.title, why: idea.why, searchUrl: searchUrlFor(idea), shop: SHOPS[idea.shop].name })
+            jobs.push(limit(async () => send({ type: 'product', i, product: await resolve(await tokenP, idea, maxPrice) })))
           }
           await Promise.all(jobs)
           send({ type: 'done' })
@@ -346,15 +371,9 @@ Deno.serve(async (req) => {
     return json({ mode: 'selection', results: await fromSelections(ask), detail, warning: 'Le conseiller est indisponible pour l’instant : voici des idées de nos sélections.' })
   }
   const token = await bolToken()
-  const results: Result[] = await Promise.all(ideas.map(async i => ({
-    title: i.title, why: i.why, source: 'ia' as const, searchUrl: bolSearchUrl(i.search),
-    product: token ? await bolSearch(token, i.search, false, maxPrice).catch(() => null) as Product | null : null,
-  })))
-  // photos en grand : 3 appels à la fois au plus (le catalogue limite le nombre de requêtes)
-  const todo = results.map(r => r.product).filter((p): p is Product => !!p && !!p.ean)
-  for (let k = 0; k < todo.length; k += 3) {
-    await Promise.all(todo.slice(k, k + 3).map(async p => { p.image = (await bolBigImage(token!, p.ean!).catch(() => null)) ?? p.image }))
-  }
-  for (const r of results) if (r.product) delete r.product.ean
+  const limit = limiter(4)   // le catalogue bol limite le nombre de requêtes
+  const results: Result[] = await Promise.all(ideas.map(i => limit(async () => ({
+    title: i.title, why: i.why, source: 'ia' as const, searchUrl: searchUrlFor(i), product: await resolve(token, i, maxPrice),
+  }))))
   return json({ mode: 'ia', results })
 })

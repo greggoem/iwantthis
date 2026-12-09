@@ -232,38 +232,45 @@ const bolSearchUrl = (q: string) => `https://www.bol.com/be/nl/s/?searchtext=${e
 /** Magasins proposés par le conseiller : nom, domaine (pour la recherche web) et forme d'une vraie page produit.
     bol.com passe par son catalogue (photo, prix, lien) ; les autres par une recherche web (Serper, clé SERPER_API_KEY)
     qui donne la page produit du magasin. Jamais de lien vers une page de recherche. */
-const SHOPS: Record<string, { name: string; site: string; product: RegExp }> = {
+const SHOPS: Record<string, { name: string; site: string; product: RegExp; pages?: string }> = {
   bol: { name: 'bol.com', site: 'bol.com', product: /bol\.com\/be\/(nl|fr)\/p\// },
   amazon: { name: 'Amazon.com.be', site: 'amazon.com.be', product: /amazon\.com\.be\/(?:.*\/)?(?:dp|gp\/product)\/[A-Z0-9]{10}/ },
-  coolblue: { name: 'Coolblue', site: 'coolblue.be', product: /coolblue\.be\/(fr\/produit|nl\/product)\/\d+/ },
-  mediamarkt: { name: 'MediaMarkt', site: 'mediamarkt.be', product: /mediamarkt\.be\/(fr|nl)\/product\/.+\.html/ },
+  coolblue: { name: 'Coolblue', site: 'coolblue.be', pages: 'coolblue.be/fr/produit', product: /coolblue\.be\/(fr\/produit|nl\/product)\/\d+/ },
+  mediamarkt: { name: 'MediaMarkt', site: 'mediamarkt.be', pages: 'mediamarkt.be/fr/product', product: /mediamarkt\.be\/(fr|nl)\/product\/.+\.html/ },
   fnac: { name: 'Fnac', site: 'fr.fnac.be', product: /fnac\.be\/(?:.*\/)?a\d+(?:\/[^/?#]*)?$/ },
-  dreamland: { name: 'DreamLand', site: 'dreamland.be', product: /dreamland\.be\/(fr\/produits|nl\/producten)\/.+\/\d+/ },
-  decathlon: { name: 'Decathlon', site: 'decathlon.be', product: /decathlon\.be\/(fr|nl)\/p\// },
-  lego: { name: 'LEGO', site: 'lego.com/fr-be', product: /lego\.com\/[a-z-]+\/product\// },
-  ikea: { name: 'IKEA', site: 'ikea.com/be', product: /ikea\.com\/be\/(fr|nl)\/p\// },
+  dreamland: { name: 'DreamLand', site: 'dreamland.be', pages: 'dreamland.be/fr/produits', product: /dreamland\.be\/(fr\/produits|nl\/producten)\/.+\/\d+/ },
+  decathlon: { name: 'Decathlon', site: 'decathlon.be', pages: 'decathlon.be/fr/p', product: /decathlon\.be\/(fr|nl)\/p\// },
+  lego: { name: 'LEGO', site: 'lego.com/fr-be', pages: 'lego.com/fr-be/product', product: /lego\.com\/[a-z-]+\/product\// },
+  ikea: { name: 'IKEA', site: 'ikea.com/be', pages: 'ikea.com/be/fr/p', product: /ikea\.com\/be\/(fr|nl)\/p\// },
   zalando: { name: 'Zalando', site: 'zalando.be', product: /zalando\.be\/[^/?#]+\.html$/ },
 }
 
-/** Page produit d'un magasin via une recherche web (Google, par Serper) ; null si aucune vraie page produit */
+/** Page produit d'un magasin via une recherche web (Google, par Serper) ; null si aucune vraie page produit.
+    D'abord dans la partie « fiches produit » du site (Google y renvoie sinon surtout des catégories), puis dans tout le site. */
 async function shopProduct(key: string, shop: string, q: string): Promise<{ url: string; title: string; price: number | null } | null> {
   const s = SHOPS[shop]
-  const res = await fetch('https://google.serper.dev/search', {
-    method: 'POST', headers: { 'X-API-KEY': key, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ q: `${q} site:${s.site}`, gl: 'be', hl: 'fr', num: 10 }), signal: AbortSignal.timeout(8000),
-  })
-  if (!res.ok) return null
-  const j = await res.json() as { organic?: { link?: string; title?: string; price?: number | string }[] }
-  const hit = (j.organic ?? []).find(o => o.link && s.product.test(o.link.split('?')[0]) && !/\/avis$/.test(o.link))
-  if (!hit) return null
-  let url = hit.link!.split('#')[0]
-  // Amazon : adresse courte et propre (le tag partenaire est ajouté au clic, s'il existe)
-  const asin = shop === 'amazon' ? url.match(/\/(?:dp|gp\/product)\/([A-Z0-9]{10})/)?.[1] : null
-  if (asin) url = `https://www.amazon.com.be/dp/${asin}`
-  else url = url.split('?')[0]
-  const title = clean(String(hit.title ?? '').replace(/\s*[|:–-]\s*(Amazon|Coolblue|MediaMarkt|Fnac|Dreamland|DreamLand|Decathlon|LEGO|IKEA|Zalando)[^|]*$/i, ''), 160)
-  const price = Number(String(hit.price ?? '').replace(',', '.').replace(/[^\d.]/g, ''))
-  return { url, title, price: Number.isFinite(price) && price > 0 ? price : null }
+  const words = norm(q).split(/[^a-z0-9]+/).filter(w => w.length > 2)
+  // le titre de la page reprend au moins une partie de la recherche (pas un autre produit du magasin)
+  const close = (t: string) => { const n = norm(t); const k = words.filter(w => n.includes(w)).length; return k >= Math.max(1, Math.ceil(words.length * 0.4)) }
+  for (const site of s.pages ? [s.pages, s.site] : [s.site]) {
+    const res = await fetch('https://google.serper.dev/search', {
+      method: 'POST', headers: { 'X-API-KEY': key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ q: `${q} site:${site}`, gl: 'be', hl: 'fr', num: 10 }), signal: AbortSignal.timeout(8000),
+    })
+    if (!res.ok) { console.warn('gift-ideas serper', shop, res.status); return null }
+    const j = await res.json() as { organic?: { link?: string; title?: string; price?: number | string }[] }
+    const hit = (j.organic ?? []).find(o => o.link && s.product.test(o.link.split('?')[0]) && !/\/avis$/.test(o.link) && close(`${o.title ?? ''} ${o.link}`))
+    if (!hit) continue
+    let url = hit.link!.split('#')[0]
+    // Amazon : adresse courte et propre (le tag partenaire est ajouté au clic, s'il existe)
+    const asin = shop === 'amazon' ? url.match(/\/(?:dp|gp\/product)\/([A-Z0-9]{10})/)?.[1] : null
+    url = asin ? `https://www.amazon.com.be/dp/${asin}` : url.split('?')[0]
+    const title = clean(String(hit.title ?? '').replace(/\s*[|:–-]\s*(Amazon|Coolblue|MediaMarkt|Fnac|Dreamland|DreamLand|Decathlon|LEGO|IKEA|Zalando)[^|]*$/i, ''), 160)
+    const price = Number(String(hit.price ?? '').replace(',', '.').replace(/[^\d.]/g, ''))
+    return { url, title, price: Number.isFinite(price) && price > 0 ? price : null }
+  }
+  console.warn('gift-ideas serper sans page produit', shop, q)
+  return null
 }
 
 /** Relie une idée à un vrai produit (jamais une page de recherche) :
@@ -280,7 +287,8 @@ async function resolve(token: string | null, i: Idea, maxPrice: number | null): 
       return { title: p.title || i.title, url: p.url, image, price: p.price, shop: SHOPS[i.shop].name }
     }
   }
-  const bol = token ? await bolSearch(token, i.search, false, maxPrice).catch(() => null) as Product | null : null
+  // repli sur bol pour une idée prévue ailleurs : seulement le même produit (correspondance stricte), sinon l'idée est retirée
+  const bol = token ? await bolSearch(token, i.search, false, maxPrice, i.shop !== 'bol').catch(() => null) as Product | null : null
   if (!bol) return null
   if (bol.ean) bol.image = (await bolBigImage(token!, bol.ean).catch(() => null)) ?? bol.image
   delete bol.ean
@@ -345,6 +353,19 @@ Deno.serve(async (req) => {
     const raw = t ? await bolSearch(t, 'lego duplo', true) as { status: number; body: string } : null
     return json({ token: !!t, claude: !!Deno.env.get('ANTHROPIC_API_KEY'), status: raw?.status ?? null,
       parsed: t ? await bolSearch(t, 'lego duplo') : null, sample: raw ? raw.body.slice(0, 1500) : null })
+  }
+
+  // diagnostic : que renvoie la recherche web pour un magasin ? (liens seulement, jamais la clé)
+  if (body.probe === 'serper' && typeof body.shop === 'string' && SHOPS[body.shop] && typeof body.q === 'string') {
+    const k = Deno.env.get('SERPER_API_KEY')?.trim()
+    if (!k) return json({ serper: false })
+    const r = await fetch('https://google.serper.dev/search', {
+      method: 'POST', headers: { 'X-API-KEY': k, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ q: `${clean(body.q, 80)} site:${SHOPS[body.shop].site}`, gl: 'be', hl: 'fr', num: 10 }),
+    })
+    const t = await r.json().catch(() => null) as { organic?: { link?: string; title?: string }[]; message?: string } | null
+    return json({ serper: true, status: r.status, message: t?.message ?? null, links: (t?.organic ?? []).map(o => [o.link, o.title]),
+      found: await shopProduct(k, body.shop, clean(body.q, 80)) })
   }
 
   const ask = parseAsk(body)

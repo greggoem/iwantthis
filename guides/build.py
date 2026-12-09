@@ -35,7 +35,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "public" / "idees"
 
 AMAZON_BE_TAG = ""  # nouvel identifiant Amazon Belgique, à remplir dès qu'Amazon l'attribue
-SHOW_AMAZON_IMAGES = True  # False : masque les photos hébergées par Amazon (m.media-amazon.com)
+SHOW_AMAZON_IMAGES = False  # True : affiche aussi les photos hébergées par Amazon (m.media-amazon.com)
 
 IMAGES = json.loads((pathlib.Path(__file__).parent / "data" / "images.json").read_text(encoding="utf-8"))
 

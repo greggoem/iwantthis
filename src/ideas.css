@@ -202,3 +202,11 @@ html[data-theme="doodle"] .finder .cat-list button { border: 2px solid #1a1a1a; 
 html[data-theme="doodle"] .finder .cat-list button.on { background: #ffe9a8; color: #1a1a1a; }
 html[data-theme="doodle"] .finder .cats legend, html[data-theme="doodle"] .finder .likes > span { font-size: 1.05rem; color: #1a1a1a; }
 @media (max-width: 520px) { .finder .cat-list button { font-size: .8rem; padding: .34rem .65rem; } }
+
+/* fiche en attente de son produit (réponse en flux) */
+.ideas .ph-loading { display: block; width: 100%; height: 100%; background: linear-gradient(100deg, var(--tile) 30%, color-mix(in srgb, var(--tile) 70%, #fff) 50%, var(--tile) 70%); background-size: 200% 100%; animation: ideas-shimmer 1.2s linear infinite; }
+html[data-theme="nuit"] .ideas .ph-loading { background-image: linear-gradient(100deg, #2a2a31 30%, #34343d 50%, #2a2a31 70%); }
+@keyframes ideas-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.ideas .pin.is-pending { animation: ideas-in .25s ease-out; }
+@keyframes ideas-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ideas .ph-loading, .ideas .pin.is-pending { animation: none; } }

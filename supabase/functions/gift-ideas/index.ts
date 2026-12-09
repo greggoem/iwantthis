@@ -67,29 +67,78 @@ function describe(a: Ask, trending: string[] = []): string {
 }
 
 // ---------- Claude ----------
-async function askClaude(key: string, a: Ask, trending: string[] = []): Promise<Idea[]> {
+// Réponse en « JSON Lines » (une idée par ligne) et en flux : chaque idée est utilisable dès qu'elle est écrite.
+function parseIdea(line: string): Idea | null {
+  const l = line.trim().replace(/^[\[,]+|[\],]+$/g, '').trim()
+  if (!l.startsWith('{')) return null
+  try {
+    const i = JSON.parse(l) as Idea
+    if (!i?.title || !i?.search) return null
+    return { title: clean(i.title, 90), why: clean(i.why, 260), search: clean(i.search, 80), budget: clean(i.budget, 20) }
+  } catch { return null }
+}
+
+async function* claudeStream(key: string, a: Ask, trending: string[] = []): AsyncGenerator<Idea> {
   const month = new Date().toLocaleDateString('fr-BE', { month: 'long', year: 'numeric' })
   const system = `Tu es le conseiller cadeaux du site belge I Want This (listes d'envies partagées). Nous sommes en ${month}.
 Propose exactement 10 idées de cadeaux concrètes, variées (pas 10 fois la même catégorie) et adaptées à l'âge, aux goûts et au budget.
 Chaque idée doit correspondre à un produit qu'on trouve facilement en Belgique sur bol.com (marque et modèle quand c'est utile).
 Pour un enfant : jouets et livres adaptés à son âge, rien de dangereux. Pas d'alcool, de tabac, d'arme, de médicament ni de cadeau intime.
-Réponds UNIQUEMENT avec du JSON, sans texte autour, au format :
-{"ideas":[{"title":"nom court du cadeau en français","why":"une phrase qui explique pourquoi ça plaira, en vouvoyant","search":"requête de recherche bol.com en néerlandais, 2 à 5 mots, avec la marque si utile","budget":"ordre de prix, ex. 25 €"}]}`
+Réponds UNIQUEMENT avec 10 lignes, une idée par ligne, chacune un objet JSON complet sur une seule ligne, sans tableau ni texte autour :
+{"title":"nom court du cadeau en français","why":"une phrase courte qui explique pourquoi ça plaira, en vouvoyant","search":"requête de recherche bol.com en néerlandais, 2 à 5 mots, avec la marque si utile","budget":"ordre de prix, ex. 25 €"}`
   const res = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({ model: MODEL, max_tokens: 2600, system, messages: [{ role: 'user', content: describe(a, trending) }] }),
-    signal: AbortSignal.timeout(40000),
+    // pas de réflexion préalable (inutile ici et 10 s d'attente) ; effort « low » recommandé pour les usages sensibles au délai
+    body: JSON.stringify({ model: MODEL, max_tokens: 2600, stream: true, thinking: { type: 'between_tools' }, output_config: { effort: 'low' }, system, messages: [{ role: 'user', content: describe(a, trending) }] }),
+    signal: AbortSignal.timeout(45000),
   })
-  if (!res.ok) throw new Error(`Claude : HTTP ${res.status} ${(await res.text()).slice(0, 200)}`)
-  const j = await res.json()
-  const text = (j?.content ?? []).map((c: { text?: string }) => c.text ?? '').join('')
-  const m = text.match(/\{[\s\S]*\}/)
-  if (!m) throw new Error('Claude : réponse illisible')
-  const ideas = (JSON.parse(m[0])?.ideas ?? []) as Idea[]
-  return ideas.filter(i => i && i.title && i.search).slice(0, 10).map(i => ({
-    title: clean(i.title, 90), why: clean(i.why, 260), search: clean(i.search, 80), budget: clean(i.budget, 20),
-  }))
+  if (!res.ok || !res.body) throw new Error(`Claude : HTTP ${res.status} ${(await res.text()).slice(0, 200)}`)
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
+  let sse = '', text = '', n = 0
+  const take = function* (final = false) {
+    let k: number
+    while ((k = text.indexOf('\n')) >= 0 || (final && text.trim())) {
+      const line = k >= 0 ? text.slice(0, k) : text
+      text = k >= 0 ? text.slice(k + 1) : ''
+      const idea = parseIdea(line)
+      if (idea && n < 10) { n++; yield idea }
+    }
+  }
+  while (true) {
+    const { value, done } = await reader.read()
+    if (done) break
+    sse += value
+    let k: number
+    while ((k = sse.indexOf('\n')) >= 0) {
+      const line = sse.slice(0, k).trim(); sse = sse.slice(k + 1)
+      if (!line.startsWith('data:')) continue
+      // deno-lint-ignore no-explicit-any
+      let ev: any
+      try { ev = JSON.parse(line.slice(5)) } catch { continue }
+      if (ev.type === 'error') throw new Error(`Claude : ${ev.error?.message ?? 'erreur'}`)
+      if (ev.type === 'content_block_delta' && ev.delta?.type === 'text_delta') { text += ev.delta.text; yield* take() }
+    }
+  }
+  yield* take(true)
+  if (n === 0) throw new Error('Claude : réponse illisible')
+}
+
+async function askClaude(key: string, a: Ask, trending: string[] = []): Promise<Idea[]> {
+  const out: Idea[] = []
+  for await (const i of claudeStream(key, a, trending)) out.push(i)
+  return out
+}
+
+/** Au plus `n` tâches à la fois (le catalogue bol limite le nombre de requêtes) */
+function limiter(n: number) {
+  let active = 0
+  const queue: (() => void)[] = []
+  return async <T>(fn: () => Promise<T>): Promise<T> => {
+    if (active >= n) await new Promise<void>(r => queue.push(r))
+    active++
+    try { return await fn() } finally { active--; queue.shift()?.() }
+  }
 }
 
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -248,15 +297,55 @@ Deno.serve(async (req) => {
     const results = await fromSelections(ask)
     return json({ mode: 'selection', results })
   }
-  let ideas: Idea[]
   const trending = ask.likes ? [] : trendingFor(ask, await siteData())
+  const maxPrice = /^\d+$/.test(ask.budget) ? Number(ask.budget) * 1.2 : null
+
+  // Mode flux (nouvelle page Idées) : une ligne JSON par événement, envoyée dès qu'elle est prête
+  //   {type:'idea', i, title, why, searchUrl} → {type:'product', i, product|null} → … → {type:'done'}
+  //   repli si Claude ne répond pas : {type:'fallback', results, warning}
+  if (body.stream === true) {
+    const enc = new TextEncoder()
+    const stream = new ReadableStream({
+      async start(ctrl) {
+        const send = (o: unknown) => ctrl.enqueue(enc.encode(JSON.stringify(o) + '\n'))
+        const tokenP = bolToken().catch(() => null)
+        const limit = limiter(4)
+        const jobs: Promise<void>[] = []
+        let n = 0
+        try {
+          for await (const idea of claudeStream(key, ask, trending)) {
+            const i = n++
+            send({ type: 'idea', i, title: idea.title, why: idea.why, searchUrl: bolSearchUrl(idea.search) })
+            jobs.push(limit(async () => {
+              const token = await tokenP
+              const p = token ? await bolSearch(token, idea.search, false, maxPrice).catch(() => null) as Product | null : null
+              if (p?.ean) p.image = (await bolBigImage(token!, p.ean).catch(() => null)) ?? p.image
+              if (p) delete p.ean
+              send({ type: 'product', i, product: p })
+            }))
+          }
+          await Promise.all(jobs)
+          send({ type: 'done' })
+        } catch (e) {
+          const detail = String((e as Error).message).replace(/sk-ant-[\w-]+/g, '…').slice(0, 240)
+          console.error('gift-ideas flux', detail)
+          await Promise.allSettled(jobs)
+          if (n === 0) send({ type: 'fallback', results: await fromSelections(ask), detail, warning: 'Le conseiller est indisponible pour l’instant : voici des idées de nos sélections.' })
+          else send({ type: 'done', warning: 'La recherche s’est arrêtée en cours de route : voici les idées déjà trouvées.' })
+        }
+        ctrl.close()
+      },
+    })
+    return new Response(stream, { headers: { ...CORS, 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-store' } })
+  }
+
+  let ideas: Idea[]
   try { ideas = await askClaude(key, ask, trending) } catch (e) {
     const detail = String((e as Error).message).replace(/sk-ant-[\w-]+/g, '…').slice(0, 240)
     console.error('gift-ideas Claude', detail)
     return json({ mode: 'selection', results: await fromSelections(ask), detail, warning: 'Le conseiller est indisponible pour l’instant : voici des idées de nos sélections.' })
   }
   const token = await bolToken()
-  const maxPrice = /^\d+$/.test(ask.budget) ? Number(ask.budget) * 1.2 : null
   const results: Result[] = await Promise.all(ideas.map(async i => ({
     title: i.title, why: i.why, source: 'ia' as const, searchUrl: bolSearchUrl(i.search),
     product: token ? await bolSearch(token, i.search, false, maxPrice).catch(() => null) as Product | null : null,

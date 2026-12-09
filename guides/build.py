@@ -340,6 +340,23 @@ def build_index(guides):
         f"{SITE}/idees/", body, og_image=first), encoding="utf-8")
 
 
+def build_data(guides):
+    """Données des sélections pour l'onglet « Idées » de l'application (même contenu, même look)."""
+    out = []
+    for g in guides:
+        secs = []
+        for s_ in g["sections"]:
+            its = [{"name": it["name"], "text": re.sub(r"\*\*(.+?)\*\*", r"\1", it["text"]), "url": it["url"],
+                    "shop": shop(it["url"]), "image": image(it["url"]), "popular": bool(it.get("popular")),
+                    "age": it.get("age")} for it in s_.get("items", [])]
+            if its:
+                secs.append({"title": s_["title"], "sub": re.sub(r"\*\*(.+?)\*\*", r"\1", s_.get("sub", "")), "items": its})
+        out.append({"slug": g["slug"], "kicker": g["kicker"], "title": g["title"], "summary": g["summary"],
+                    "intro": re.sub(r"\*\*(.+?)\*\*|\[([^\]]+)\]\([^)]+\)", lambda m: m.group(1) or m.group(2), g["intro"][0]),
+                    "sections": secs})
+    (OUT / "data.json").write_text(json.dumps({"guides": out}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
 def build_sitemap(guides):
     path = ROOT / "public" / "sitemap.xml"
     old = path.read_text(encoding="utf-8") if path.exists() else ""
@@ -356,5 +373,6 @@ if __name__ == "__main__":
     for g in guides:
         print("page :", build_guide(g, guides).relative_to(ROOT))
     build_index(guides)
+    build_data(guides)
     build_sitemap(guides)
     print("index et sitemap.xml générés")

@@ -11,6 +11,7 @@ const NAV: { to: string; label: string; short: string; icon: IconName; end?: boo
   { to: '/listes', label: 'Listes de mes proches', short: 'Proches', icon: 'users' },
   { to: '/offrir', label: 'À offrir', short: 'À offrir', icon: 'bag' },
   { to: '/evenements', label: 'Événements', short: 'Événements', icon: 'calendar' },
+  { to: '/idees', label: 'Idées', short: 'Idées', icon: 'sparkles' },
 ]
 
 export default function Layout() {

@@ -60,7 +60,7 @@ function describe(a: Ask): string {
 // ---------- Claude ----------
 async function askClaude(key: string, a: Ask): Promise<Idea[]> {
   const system = `Tu es le conseiller cadeaux du site belge I Want This (listes d'envies partagées).
-Propose 9 idées de cadeaux concrètes, variées (pas 9 fois la même catégorie) et adaptées à l'âge, aux goûts et au budget.
+Propose exactement 10 idées de cadeaux concrètes, variées (pas 10 fois la même catégorie) et adaptées à l'âge, aux goûts et au budget.
 Chaque idée doit correspondre à un produit qu'on trouve facilement en Belgique sur bol.com (marque et modèle quand c'est utile).
 Pour un enfant : jouets et livres adaptés à son âge, rien de dangereux. Pas d'alcool, de tabac, d'arme, de médicament ni de cadeau intime.
 Réponds UNIQUEMENT avec du JSON, sans texte autour, au format :
@@ -68,7 +68,7 @@ Réponds UNIQUEMENT avec du JSON, sans texte autour, au format :
   const res = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({ model: MODEL, max_tokens: 1800, system, messages: [{ role: 'user', content: describe(a) }] }),
+    body: JSON.stringify({ model: MODEL, max_tokens: 2600, system, messages: [{ role: 'user', content: describe(a) }] }),
     signal: AbortSignal.timeout(40000),
   })
   if (!res.ok) throw new Error(`Claude : HTTP ${res.status} ${(await res.text()).slice(0, 200)}`)
@@ -77,7 +77,7 @@ Réponds UNIQUEMENT avec du JSON, sans texte autour, au format :
   const m = text.match(/\{[\s\S]*\}/)
   if (!m) throw new Error('Claude : réponse illisible')
   const ideas = (JSON.parse(m[0])?.ideas ?? []) as Idea[]
-  return ideas.filter(i => i && i.title && i.search).slice(0, 9).map(i => ({
+  return ideas.filter(i => i && i.title && i.search).slice(0, 10).map(i => ({
     title: clean(i.title, 90), why: clean(i.why, 260), search: clean(i.search, 80), budget: clean(i.budget, 20),
   }))
 }
@@ -142,7 +142,7 @@ async function bolSearch(token: string, q: string, raw = false, maxPrice: number
   const image = pick(prod, 'image.url', 'images.0.url', 'image.renditions.0.url', 'imageUrl') as string | null
   const ean = pick(prod, 'ean') as string | null
   const price = Number(pick(r, 'offer.price', 'offer.price.amount', 'bestOffer.price', 'offers.0.price'))
-  return { title: clean(title, 160), url, image, price: Number.isFinite(price) ? price : null, shop: 'bol.com', ean } as Product
+  return { title: clean(title, 160), url, image, price: Number.isFinite(price) && price > 0 ? price : null, shop: 'bol.com', ean } as Product
 }
 
 /** La recherche ne donne qu'une vignette de 250 px : on prend la première photo du produit en ~550 px
@@ -183,7 +183,8 @@ async function fromSelections(a: Ask): Promise<Result[]> {
       scored.push({ s: s_, r: { title: it.name, why: it.text, product: { title: it.name, url: it.url, image: it.image, price: null, shop: it.shop }, searchUrl: it.url, source: 'selection' } })
     }
   }
-  return scored.filter(x => x.s > 0).sort((x, y) => y.s - x.s).slice(0, 9).map(x => x.r)
+  const seen = new Set(a.exclude.map(norm))
+  return scored.filter(x => x.s > 0 && !seen.has(norm(x.r.title))).sort((x, y) => y.s - x.s).slice(0, 10).map(x => x.r)
 }
 
 Deno.serve(async (req) => {

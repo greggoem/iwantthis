@@ -165,3 +165,18 @@ html[data-theme="doodle"] .finder input:focus, html[data-theme="doodle"] .finder
 }
 html[data-theme="doodle"] .ideas .kicker { font-size: .9rem; letter-spacing: .04em; }
 html[data-theme="doodle"] .ideas .lede { color: #1a1a1a; }
+
+/* ajout sans quitter la page */
+.ideas button.save { border: 0; font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; }
+.ideas .save.done { background: var(--ok); opacity: 1; box-shadow: none; }
+html[data-theme="nuit"] .ideas .save.done { color: #0b2a17; }
+html[data-theme="doodle"] .ideas .save.done { background: #cdeedd; }
+.ideas .pin { scroll-margin-top: 90px; }
+.ideas-toast { position: fixed; left: 50%; bottom: 1.2rem; transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: .8rem;
+  max-width: calc(100vw - 2rem); padding: .65rem .7rem .65rem 1rem; border-radius: 14px; background: var(--ink); color: var(--surface);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .25); font-size: .9rem; }
+.ideas-toast span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ideas-toast a { color: inherit; font-weight: 700; white-space: nowrap; }
+.ideas-toast .icon-btn { color: inherit; font-size: 1.2rem; width: 28px; height: 28px; }
+@media (max-width: 760px) { .ideas-toast { bottom: calc(72px + env(safe-area-inset-bottom)); } }
+html[data-theme="doodle"] .ideas-toast { background: #fff; color: #1a1a1a; border: 2.5px solid #1a1a1a; }

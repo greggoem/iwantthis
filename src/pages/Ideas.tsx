@@ -1,7 +1,11 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { supabase, errMsg } from '../lib/supabase'
-import { buildLink, useAffiliates } from '../lib/affiliate'
+import { buildLink, safeUrl, useAffiliates } from '../lib/affiliate'
+import { lastListId, rememberList } from '../lib/kids'
+import type { Item, Wishlist } from '../lib/types'
+import Modal from '../components/Modal'
+import { ItemForm, NEW_GROUP, type Draft, type Target } from './MyList'
 import { Notice, Spinner } from '../components/ui'
 import '../ideas.css'
 
@@ -31,6 +35,99 @@ function addHref(it: { url: string; name: string; image: string | null; price?: 
   return `/?add=1&u=${enc(it.url)}&t=${enc(it.name.slice(0, 200))}${it.image ? '&i=' + enc(it.image) : ''}${it.price ? '&p=' + enc(String(it.price)) : ''}`
 }
 
+/* ---------- Ajout à une liste sans quitter la page ---------- */
+type Prefer = 'me' | 'child'
+interface AddApi { open: (it: Idea, prefer?: Prefer) => void; added: Record<string, string> }
+const AddCtx = createContext<AddApi | null>(null)
+
+/** Fenêtre d'ajout (le même formulaire que « Ma liste », avec le choix de la liste) ouverte par-dessus la page Idées */
+function QuickAdd({ children }: { children: ReactNode }) {
+  const [req, setReq] = useState<{ it: Idea; prefer?: Prefer } | null>(null)
+  const [lists, setLists] = useState<Wishlist[] | null>(null)
+  const [groups, setGroups] = useState<Item[]>([])
+  const [added, setAdded] = useState<Record<string, string>>({})   // lien du produit → liste où il a été ajouté
+  const [toast, setToast] = useState('')
+  const [err, setErr] = useState('')
+  useEffect(() => { if (!toast) return; const t = window.setTimeout(() => setToast(''), 6000); return () => window.clearTimeout(t) }, [toast])
+
+  const loadLists = async () => {
+    if (lists) return
+    const { data, error } = await supabase.rpc('ensure_my_list')
+    if (error) { setErr(errMsg(error)); return }
+    const mine = (Array.isArray(data) ? data[0] : data) as Wishlist
+    const [{ data: k }, { data: g }] = await Promise.all([
+      supabase.rpc('my_child_lists'),
+      supabase.from('items').select('*').eq('list_id', mine.id).eq('is_group', true).order('title'),
+    ])
+    setGroups((g as Item[]) ?? [])
+    setLists([mine, ...((k as Wishlist[]) ?? [])])
+  }
+  const open = (it: Idea, prefer?: Prefer) => { setErr(''); setReq({ it, prefer }); loadLists() }
+  const close = () => setReq(null)
+
+  const mine = lists?.[0]
+  const kids = lists?.slice(1) ?? []
+  const last = lastListId()
+  // liste proposée : celle d'un enfant pour « Pour un enfant », la mienne pour « Pour ma liste », sinon la dernière utilisée
+  const initialTarget = !mine ? undefined
+    : req?.prefer === 'child' ? (kids.find(l => l.id === last) ?? kids[0] ?? mine).id
+    : req?.prefer === 'me' ? mine.id
+    : (lists!.find(l => l.id === last) ?? mine).id
+  const targets: Target[] | undefined = lists && lists.length > 1
+    ? lists.map(l => ({ id: l.id, name: l.child_name || 'Moi', color: l.child_color ?? null, kid: !!l.child_name }))
+    : undefined
+
+  const submit = async (d: Draft): Promise<string | null> => {
+    if (!mine || !req) return 'Liste introuvable.'
+    const dest = d.listId ?? mine.id
+    let parent: string | null = d.groupId || null
+    if (d.groupId === NEW_GROUP) {
+      const { data, error } = await supabase.from('items').insert({ list_id: dest, title: d.newGroup.trim(), is_group: true, pick_one: d.newPickOne }).select('id').single()
+      if (error) return errMsg(error)
+      parent = (data as { id: string }).id
+    }
+    const { error } = await supabase.from('items').insert({
+      list_id: dest, parent_id: parent, title: d.title.trim(),
+      url: d.url.trim() ? safeUrl(d.url)!.toString() : null, details: d.details.trim() || null,
+      price: d.price === '' ? null : Number(d.price), image_url: d.image && safeUrl(d.image) ? d.image : null,
+    })
+    if (error) return errMsg(error)
+    rememberList(dest)
+    const l = lists!.find(x => x.id === dest)
+    const where = l?.child_name ? `la liste de ${l.child_name}` : 'votre liste'
+    setAdded(a => ({ ...a, [req.it.url]: where }))
+    setToast(`« ${d.title.trim()} » ajouté à ${where}.`)
+    setReq(null)
+    return null
+  }
+
+  const initial: Draft | null = req ? {
+    title: req.it.name.slice(0, 200), url: req.it.url, details: '', price: req.it.price ? String(Math.round(req.it.price * 100) / 100) : '',
+    image: req.it.image ?? '', groupId: '', newGroup: '', newPickOne: false,
+  } : null
+
+  return (
+    <AddCtx.Provider value={{ open, added }}>
+      {children}
+      {req && initial && (
+        <Modal title="Ajouter à une liste" onClose={close}>
+          {err ? <Notice>{err}</Notice>
+            : !lists ? <Spinner />
+            : <ItemForm key={req.it.url} groups={groups} initial={initial} submitLabel="Ajouter" onCancel={close} onSubmit={submit}
+                targets={targets} initialTarget={initialTarget} currentListId={mine!.id} />}
+        </Modal>
+      )}
+      {toast && (
+        <div className="ideas-toast" role="status" aria-live="polite">
+          <span>✓ {toast}</span>
+          <Link to="/">Voir ma liste</Link>
+          <button type="button" className="icon-btn" aria-label="Fermer" onClick={() => setToast('')}>×</button>
+        </div>
+      )}
+    </AddCtx.Provider>
+  )
+}
+
 /** Grille de fiches alignées (même hauteur sur une rangée) */
 function Wall({ children }: { children: ReactNode }) {
   return <div className="pins">{children}</div>
@@ -49,16 +146,20 @@ function Photo({ src, alt, label }: { src: string | null; alt: string; label?: s
   return <img src={src} alt={alt} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setBroken(true)} />
 }
 
-function Pin({ it, canAdd = true, textCover = false }: { it: Idea; canAdd?: boolean; textCover?: boolean }) {
+function Pin({ it, canAdd = true, textCover = false, prefer, id }: { it: Idea; canAdd?: boolean; textCover?: boolean; prefer?: Prefer; id?: string }) {
+  const qa = useContext(AddCtx)
+  const done = qa?.added[it.url]
   const programs = useAffiliates()
   const link = buildLink(it.url, programs)
   const href = link?.href ?? it.url
   return (
-    <article className="pin">
+    <article className="pin" id={id}>
       <div className="pin-media">
         <a href={href} target="_blank" rel="sponsored nofollow noopener" tabIndex={-1} aria-hidden="true"><Photo src={it.image} alt={it.name} label={textCover ? it.name : undefined} /></a>
         {it.popular && <span className="badge" title="Ajouté par au moins deux comptes I Want This">Dans plusieurs listes</span>}
-        {canAdd && <Link className="save" to={addHref(it)} aria-label={`Ajouter « ${it.name} » à ma liste`}>+ Ma liste</Link>}
+        {canAdd && (qa
+          ? <button type="button" className={`save${done ? ' done' : ''}`} onClick={() => qa.open(it, prefer)} aria-label={done ? `Déjà ajouté à ${done} : ajouter encore` : `Ajouter « ${it.name} » à une liste`}>{done ? '✓ Ajouté' : '+ Ma liste'}</button>
+          : <Link className="save" to={addHref(it)} aria-label={`Ajouter « ${it.name} » à ma liste`}>+ Ma liste</Link>)}
       </div>
       <div className="pin-body">
         <h3><a href={href} target="_blank" rel="sponsored nofollow noopener">{it.name}</a></h3>
@@ -145,9 +246,14 @@ function Finder({ open }: { open: boolean }) {
     }
     if (data?.error) { setErr(data.error); return }
     if (data?.warning) setWarn(data.warning)
-    const list = (data?.results ?? []) as FinderResult[]
-    if (!list.length) setErr("Pas d'idée trouvée avec ces mots : essayez d'autres centres d'intérêt.")
+    const key = (t: string) => t.toLowerCase().trim()
+    const shown = new Set(more ? results.map(r => key(r.title)) : [])
+    const list = ((data?.results ?? []) as FinderResult[]).filter(r => !shown.has(key(r.title)))
+    if (!list.length) { setErr(more ? "Plus de nouvelle idée pour cette description : essayez d'autres centres d'intérêt." : "Pas d'idée trouvée avec ces mots : essayez d'autres centres d'intérêt."); return }
+    const first = more ? results.length : 0
     setResults(r => more ? [...r, ...list] : list)
+    // on amène la première des nouvelles idées à l'écran
+    window.setTimeout(() => document.getElementById(`idee-${first}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120)
   }
   const submit = (e: FormEvent) => { e.preventDefault(); run(false) }
 
@@ -201,7 +307,7 @@ function Finder({ open }: { open: boolean }) {
         <div className="finder-results">
           <Wall>
             {results.map((r, i) => (
-              <Pin key={r.title + i} canAdd={ask.who !== 'other'} textCover
+              <Pin key={r.title + i} id={`idee-${i}`} canAdd={ask.who !== 'other'} prefer={ask.who === 'child' ? 'child' : 'me'} textCover
                 it={{ name: r.title, text: r.why, url: r.product?.url ?? r.searchUrl, shop: r.product?.shop ?? 'bol.com',
                   image: r.product?.image ?? null, price: r.product?.price ?? null }} />
             ))}
@@ -216,6 +322,10 @@ function Finder({ open }: { open: boolean }) {
 
 /* ---------- Pages ---------- */
 export default function Ideas() {
+  return <QuickAdd><IdeasPage /></QuickAdd>
+}
+
+function IdeasPage() {
   const { slug } = useParams()
   const [params] = useSearchParams()
   const { guides, err } = useGuides()

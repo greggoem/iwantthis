@@ -23,7 +23,7 @@ const USAGE = new Map<string, number[]>()
 type Who = 'me' | 'child' | 'other'
 interface Ask { who: Who; age: number | null; gender: 'h' | 'f' | 'x'; relation: string; likes: string; budget: string; exclude: string[] }
 interface Idea { title: string; why: string; search: string; budget?: string }
-interface Product { title: string; url: string; image: string | null; price: number | null; shop: string }
+interface Product { title: string; url: string; image: string | null; price: number | null; shop: string; ean?: string | null }
 export interface Result { title: string; why: string; product: Product | null; searchUrl: string; source: 'ia' | 'selection' }
 
 const clean = (v: unknown, n: number) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n)
@@ -82,6 +82,8 @@ Réponds UNIQUEMENT avec du JSON, sans texte autour, au format :
   }))
 }
 
+const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+
 // ---------- bol.com (catalogue) ----------
 let bolCache: { token: string; until: number } | null = null
 async function bolToken(): Promise<string | null> {
@@ -108,10 +110,10 @@ const pick = (o: any, ...paths: string[]) => {
   return null
 }
 
-async function bolSearch(token: string, q: string, raw = false) {
+async function bolSearch(token: string, q: string, raw = false, maxPrice: number | null = null) {
   const u = new URL('https://api.bol.com/marketing/catalog/v1/products/search')
   u.search = new URLSearchParams({
-    'search-term': q, 'country-code': 'BE', 'page-size': '4',
+    'search-term': q, 'country-code': 'BE', 'page-size': '10',
     'include-image': 'true', 'include-offer': 'true', 'include-rating': 'false',
   }).toString()
   const res = await fetch(u, { headers: { Accept: 'application/json', 'Accept-Language': 'nl', Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(12000) })
@@ -119,22 +121,50 @@ async function bolSearch(token: string, q: string, raw = false) {
   if (!res.ok) return null
   const j = await res.json()
   const list = (j?.results ?? j?.products ?? []) as unknown[]
+  // on choisit le résultat qui ressemble le plus à l'idée (et pas un accessoire : housse, chargeur…)
+  const words = norm(q).split(/[^a-z0-9]+/).filter(w => w.length > 1)
+  const ACCESSORY = /\b(hoes|hoesje|case|beschermhoes|oplader|kabel|adapter|onderdeel|reserve|vervang|sticker|houder voor)\b/
+  let best: { r: unknown; prod: unknown; score: number } | null = null
   for (const r of list) {
     const prod = pick(r, 'product') ?? r
-    const url = pick(prod, 'url', 'urls.0.value', 'productUrl') as string | null
-    const title = pick(prod, 'title') as string | null
-    if (!url || !title) continue
-    const image = pick(prod, 'image.url', 'images.0.url', 'image.renditions.0.url', 'imageUrl') as string | null
-    const price = Number(pick(r, 'offer.price', 'offer.price.amount', 'bestOffer.price', 'offers.0.price'))
-    return { title: clean(title, 160), url, image, price: Number.isFinite(price) ? price : null, shop: 'bol.com' } as Product
+    const title = norm(String(pick(prod, 'title') ?? ''))
+    if (!title || !pick(prod, 'url')) continue
+    let score = words.reduce((n, w) => n + (title.includes(w) ? 1 : 0), 0)
+    if (ACCESSORY.test(title) && !ACCESSORY.test(norm(q))) score -= 3
+    const p = Number(pick(r, 'offer.price'))
+    if (maxPrice && Number.isFinite(p) && p > maxPrice) continue   // hors budget (+20 % de tolérance) : on passe au suivant
+    if (!best || score > best.score) best = { r, prod, score }
   }
-  return null
+  if (!best || best.score <= 0) return null
+  const { r, prod } = best
+  const url = pick(prod, 'url', 'urls.0.value', 'productUrl') as string
+  const title = pick(prod, 'title') as string
+  const image = pick(prod, 'image.url', 'images.0.url', 'image.renditions.0.url', 'imageUrl') as string | null
+  const ean = pick(prod, 'ean') as string | null
+  const price = Number(pick(r, 'offer.price', 'offer.price.amount', 'bestOffer.price', 'offers.0.price'))
+  return { title: clean(title, 160), url, image, price: Number.isFinite(price) ? price : null, shop: 'bol.com', ean } as Product
+}
+
+/** La recherche ne donne qu'une vignette de 250 px : on prend la première photo du produit en ~550 px
+    (réponse /media : { images: [{ order, renditions: [{ width, height, url }] }] }) */
+async function bolBigImage(token: string, ean: string, tries = 0): Promise<string | null> {
+  if (tries < 0) return null
+  const res = await fetch(`https://api.bol.com/marketing/catalog/v1/products/${encodeURIComponent(ean)}/media`, {
+    headers: { Accept: 'application/json', 'Accept-Language': 'nl', Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000),
+  })
+  if (res.status === 429) { await new Promise(r => setTimeout(r, 600)); return bolBigImage(token, ean, tries + 1 > 2 ? -99 : tries + 1) }
+  if (!res.ok) return null
+  const j = await res.json() as { images?: { order?: number; renditions?: { width?: number; url?: string }[] }[] }
+  const img = (j.images ?? []).slice().sort((x, y) => (x.order ?? 0) - (y.order ?? 0))[0]
+  const r = (img?.renditions ?? []).filter(x => x.url && x.width)
+  if (!r.length) return null
+  const good = r.filter(x => x.width! >= 400 && x.width! <= 900).sort((x, y) => x.width! - y.width!)[0]
+  return (good ?? r.sort((x, y) => y.width! - x.width!)[0]).url!
 }
 
 const bolSearchUrl = (q: string) => `https://www.bol.com/be/nl/s/?searchtext=${encodeURIComponent(q)}`
 
 // ---------- Repli : nos sélections ----------
-const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 async function fromSelections(a: Ask): Promise<Result[]> {
   const res = await fetch(`${SITE}/idees/data.json`, { signal: AbortSignal.timeout(8000) })
   if (!res.ok) return []
@@ -197,9 +227,16 @@ Deno.serve(async (req) => {
     return json({ mode: 'selection', results: await fromSelections(ask), detail, warning: 'Le conseiller est indisponible pour l’instant : voici des idées de nos sélections.' })
   }
   const token = await bolToken()
+  const maxPrice = /^\d+$/.test(ask.budget) ? Number(ask.budget) * 1.2 : null
   const results: Result[] = await Promise.all(ideas.map(async i => ({
     title: i.title, why: i.why, source: 'ia' as const, searchUrl: bolSearchUrl(i.search),
-    product: token ? await bolSearch(token, i.search).catch(() => null) as Product | null : null,
+    product: token ? await bolSearch(token, i.search, false, maxPrice).catch(() => null) as Product | null : null,
   })))
+  // photos en grand : 3 appels à la fois au plus (le catalogue limite le nombre de requêtes)
+  const todo = results.map(r => r.product).filter((p): p is Product => !!p && !!p.ean)
+  for (let k = 0; k < todo.length; k += 3) {
+    await Promise.all(todo.slice(k, k + 3).map(async p => { p.image = (await bolBigImage(token!, p.ean!).catch(() => null)) ?? p.image }))
+  }
+  for (const r of results) if (r.product) delete r.product.ean
   return json({ mode: 'ia', results })
 })

@@ -65,6 +65,14 @@ AMAZON_NOTE = "En tant que Partenaire Amazon, I Want This réalise un bénéfice
 
 e = lambda s: html.escape(str(s), quote=True)
 
+# Mur décalé : chaque fiche occupe autant de rangées de 4 px que sa hauteur (repli : grille simple sans script)
+MASONRY_JS = ("(function(){var R=4,G=function(g){return parseFloat(getComputedStyle(g).columnGap)||14};"
+    "function lay(){document.querySelectorAll('.pins').forEach(function(g){g.classList.add('masonry');var gap=G(g);"
+    "g.querySelectorAll('.pin').forEach(function(p){p.style.gridRowEnd='span '+Math.ceil((p.getBoundingClientRect().height+gap)/R)})})}"
+    "var t;function soon(){clearTimeout(t);t=setTimeout(lay,60)}"
+    "document.querySelectorAll('.pins img').forEach(function(i){if(!i.complete){i.addEventListener('load',soon);i.addEventListener('error',soon)}});"
+    "addEventListener('resize',soon);addEventListener('load',lay);lay()})();")
+
 
 def host(url: str) -> str:
     h = urlsplit(url).hostname or ""
@@ -159,6 +167,7 @@ def page(title, description, canonical, body, jsonld=None, og_image=None):
   <p><a href="/">I Want This</a> · <a href="/idees/">Idées cadeaux</a> · <a href="/exemple/">Exemple de liste</a> · <a href="/privacy.html">Confidentialité</a></p>
 </footer>
 </div>
+<script>{MASONRY_JS}</script>
 </body>
 </html>
 """
@@ -192,7 +201,7 @@ def board(g, big=False):
     """Carte d'une sélection avec un collage de 3 photos (style tableau Pinterest)."""
     its = all_items(g)[:3]
     if its:
-        imgs = "".join(thumb(it["url"], "", f"b{i}") for i, it in enumerate(its))
+        imgs = "".join(f'<span class="cell b{i}">{thumb(it["url"], "")}</span>' for i, it in enumerate(its))
         collage = f'<div class="collage">{imgs}</div>'
     else:
         collage = '<div class="collage text-cover"><span>🎁</span><span>Le guide</span></div>'

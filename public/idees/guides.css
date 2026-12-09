@@ -57,10 +57,13 @@ section.text { max-width: 50rem; }
 .note { background: var(--accent-soft); border-color: #ffd9cf; }
 
 /* Mur de photos (colonnes façon Pinterest) */
-.pins { columns: 2; column-gap: var(--gap); }
-@media (min-width: 760px) { .pins { columns: 3; } }
-@media (min-width: 1060px) { .pins { columns: 4; } }
-.pin { break-inside: avoid; display: inline-block; width: 100%; margin: 0 0 var(--gap); background: var(--surface); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); transition: transform .18s ease, box-shadow .18s ease; }
+/* Grille ; le petit script en bas de page la transforme en mur décalé (masonry), ordre de lecture conservé */
+.pins { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
+@media (min-width: 760px) { .pins { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1060px) { .pins { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.pins.masonry { grid-auto-rows: 4px; row-gap: 0; }
+.pins.masonry .pin { margin-bottom: var(--gap); }
+.pin { display: block; align-self: start; background: var(--surface); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); transition: transform .18s ease, box-shadow .18s ease; }
 .pin:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
 .pin-media { position: relative; background: var(--tile); }
 .pin-media > a { display: block; }
@@ -90,8 +93,9 @@ section.text { max-width: 50rem; }
 .board { display: flex; flex-direction: column; gap: .15rem; text-decoration: none; background: var(--surface); border-radius: 22px; padding: 10px 10px 1rem; box-shadow: var(--shadow); transition: transform .18s ease, box-shadow .18s ease; }
 .board:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
 .collage { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 6px; height: 200px; margin-bottom: .7rem; }
-.collage > * { width: 100%; height: 100%; min-height: 0; border-radius: 14px; background: var(--tile); }
-.collage img { object-fit: contain; padding: 10px; mix-blend-mode: multiply; }
+.collage .cell { display: block; min-height: 0; border-radius: 14px; background: var(--tile); overflow: hidden; }
+.collage .cell > * { width: 100%; height: 100%; }
+.collage img { display: block; object-fit: contain; padding: 10px; mix-blend-mode: multiply; }
 .collage .b0 { grid-row: span 2; }
 .collage .ph { aspect-ratio: auto; font-size: 1.6rem; }
 .collage.text-cover { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; background: linear-gradient(135deg, #ffe4dc, #fff3cf); border-radius: 14px; font-weight: 800; font-size: 1.1rem; }
@@ -118,3 +122,12 @@ details p { margin: .6rem 0 .2rem; }
 
 footer { border-top: 1px solid var(--line); margin-top: 3rem; padding: 1.4rem 0 2.4rem; font-size: .85rem; color: var(--muted); }
 footer p { margin: .35rem 0; max-width: 50rem; }
+@media (max-width: 520px) {
+  :root { --gap: 10px; }
+  .pin-body { padding: .6rem .7rem .8rem; }
+  .pin h3 { font-size: .93rem; }
+  .pin-text { font-size: .84rem; }
+  .pin-media img { padding: 8px; }
+  .save { font-size: .74rem; padding: .35rem .6rem; }
+  .badge { font-size: .66rem; }
+}

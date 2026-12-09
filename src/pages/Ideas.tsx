@@ -79,7 +79,7 @@ function Pin({ it, canAdd = true, textCover = false }: { it: Idea; canAdd?: bool
       </div>
       <div className="pin-body">
         <h3><a href={href} target="_blank" rel="sponsored nofollow noopener">{it.name}</a></h3>
-        <p className="pin-shop">{it.age && <span className="chip">{it.age}</span>}<span>{it.shop}</span>{it.price ? <span>· environ {Math.round(it.price)} €</span> : null}</p>
+        <p className="pin-shop">{it.age && <span className="chip">{it.age}</span>}<span>{it.shop}</span>{it.price ? <span>· {Math.round(it.price)} €</span> : null}</p>
         <p className="pin-text">{it.text}</p>
         <a className="pin-go" href={href} target="_blank" rel="sponsored nofollow noopener">Voir chez {it.shop} <span aria-hidden="true">→</span></a>
       </div>
@@ -181,7 +181,7 @@ function Finder({ open }: { open: boolean }) {
             placeholder={kid ? 'Les dinosaures, le foot, dessiner, les histoires du soir…' : 'Le vélo de route, la cuisine italienne, le jazz, bricoler…'} />
         </label>
         <div className="row wrap gap">
-          <button className="btn btn-accent" disabled={busy}>{busy ? 'Recherche…' : 'Trouver des idées'}</button>
+          <button className="btn btn-primary btn-accent" disabled={busy}>{busy ? 'Recherche…' : 'Trouver des idées'}</button>
           <span className="muted small">Votre description sert seulement à cette recherche : elle n'est pas enregistrée.</span>
         </div>
       </form>

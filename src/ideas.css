@@ -11,14 +11,15 @@
 .ideas .crumbs { font-size: .85rem; color: var(--muted); margin: 0 0 .6rem; }
 .ideas .crumbs a { color: var(--muted); }
 .ideas-hero { padding: .4rem 0 .4rem; }
-.btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
-.btn-accent:hover { filter: brightness(.95); }
+.btn.btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 650; }
+.btn.btn-accent:hover { background: var(--accent); border-color: var(--accent); filter: brightness(.94); }
 
 /* pastilles de rubriques */
 .ideas .chips { position: sticky; top: 56px; z-index: 10; display: flex; gap: .5rem; overflow-x: auto; padding: .6rem 0; background: linear-gradient(var(--bg) 80%, transparent); scrollbar-width: none; }
 .ideas .chips::-webkit-scrollbar { display: none; }
 .ideas .chips a { flex: none; text-decoration: none; font-size: .88rem; font-weight: 600; padding: .42rem .9rem; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); }
-.ideas .chips a:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+.ideas .chips a { color: var(--ink); }
+.ideas .chips a:hover { background: var(--ink); color: var(--surface); border-color: var(--ink); }
 
 /* mur de photos */
 .ideas .pins { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
@@ -26,13 +27,13 @@
 @media (min-width: 1060px) { .ideas .pins { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .ideas .pins.masonry { grid-auto-rows: 4px; row-gap: 0; }
 .ideas .pins.masonry .pin { margin-bottom: var(--gap); }
-.ideas .pin { display: block; align-self: start; background: var(--surface); border-radius: 18px; overflow: hidden; box-shadow: var(--pin-shadow); transition: transform .18s ease, box-shadow .18s ease; }
+.ideas .pin { display: block; align-self: start; background: var(--surface); border: 1px solid var(--line-soft); border-radius: 18px; overflow: hidden; box-shadow: var(--pin-shadow); transition: transform .18s ease, box-shadow .18s ease; }
 .ideas .pin:hover { transform: translateY(-3px); box-shadow: var(--pin-shadow-hover); }
 .ideas .pin-media { position: relative; background: var(--tile); }
-.ideas .pin-media > a { display: block; }
+.ideas .pin-media > a { display: block; text-decoration: none; }
 .ideas .pin-media img { display: block; width: 100%; height: auto; max-height: 380px; object-fit: contain; padding: 14px; mix-blend-mode: multiply; }
 .ideas .ph { display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 5; font-size: 2.6rem; width: 100%; background: #ffe4dc; }
-.ideas .ph-text { flex-direction: column; gap: .4rem; aspect-ratio: 1 / 1; padding: 1.2rem; text-align: center; font-size: 1.15rem; font-weight: 800; line-height: 1.2; letter-spacing: -.02em; color: var(--ink); }
+.ideas .ph-text { flex-direction: column; gap: .4rem; aspect-ratio: 1 / 1; padding: 1.2rem; text-align: center; font-size: 1.15rem; font-weight: 800; line-height: 1.2; letter-spacing: -.02em; color: #2a2150; }
 .ideas .ph-text span { font-size: 1.8rem; }
 .ideas .badge { position: absolute; left: 10px; top: 10px; white-space: nowrap; max-width: calc(100% - 20px); overflow: hidden; text-overflow: ellipsis; font-size: .72rem; font-weight: 700; color: #b4361a; background: rgba(255, 255, 255, .94); border-radius: 999px; padding: .25rem .6rem; box-shadow: 0 1px 4px rgba(0, 0, 0, .08); }
 .ideas .save { position: absolute; right: 10px; top: 10px; text-decoration: none; font-size: .82rem; font-weight: 700; color: #fff; background: var(--accent); border-radius: 999px; padding: .45rem .8rem; box-shadow: 0 2px 8px rgba(255, 90, 54, .35); transition: opacity .15s ease, transform .15s ease; }
@@ -51,7 +52,7 @@
 
 /* sélections (collages) */
 .ideas .boards { display: grid; gap: 1.1rem; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); margin: 1rem 0; }
-.ideas .board { display: flex; flex-direction: column; gap: .15rem; text-decoration: none; background: var(--surface); border-radius: 22px; padding: 10px 10px 1rem; box-shadow: var(--pin-shadow); transition: transform .18s ease, box-shadow .18s ease; }
+.ideas .board { display: flex; flex-direction: column; gap: .15rem; text-decoration: none; color: var(--ink); background: var(--surface); border: 1px solid var(--line-soft); border-radius: 22px; padding: 10px 10px 1rem; box-shadow: var(--pin-shadow); transition: transform .18s ease, box-shadow .18s ease; }
 .ideas .board:hover { transform: translateY(-3px); box-shadow: var(--pin-shadow-hover); }
 .ideas .collage { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 6px; height: 190px; margin-bottom: .7rem; }
 .ideas .collage .cell { display: block; min-height: 0; border-radius: 14px; background: var(--tile); overflow: hidden; }
@@ -59,25 +60,95 @@
 .ideas .collage img { display: block; object-fit: contain; padding: 10px; mix-blend-mode: multiply; }
 .ideas .collage .b0 { grid-row: span 2; }
 .ideas .collage .ph { aspect-ratio: auto; font-size: 1.6rem; }
-.ideas .collage.text-cover { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; background: linear-gradient(135deg, #ffe4dc, #fff3cf); border-radius: 14px; font-weight: 800; }
+.ideas .collage.text-cover { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; background: linear-gradient(135deg, #ffe4dc, #fff3cf); color: #2a2150; border-radius: 14px; font-weight: 800; }
 .ideas .collage.text-cover span:first-child { font-size: 2.4rem; }
 .ideas .board .kicker, .ideas .board strong, .ideas .board-sum, .ideas .count { padding: 0 .4rem; }
 .ideas .board strong { font-size: 1.05rem; line-height: 1.25; letter-spacing: -.02em; }
 .ideas .board-sum { color: var(--muted); font-size: .88rem; line-height: 1.45; }
 .ideas .count { font-size: .8rem; font-weight: 700; margin-top: .35rem; }
 
-/* trouveur d'idées */
-.finder { margin: 1.2rem 0 .5rem; padding: 1.4rem; border-radius: 24px; background: linear-gradient(120deg, #fff0eb 0%, #f3ecff 100%); border: 1px solid #f1e4f5; scroll-margin-top: 80px; }
-.finder-head h2 { margin: .2rem 0 1rem; }
+/* trouveur d'idées : couleurs tirées du thème (fond, texte, bordures) pour rester lisible partout */
+.finder { margin: 1.2rem 0 .5rem; padding: 1.4rem; border-radius: 24px; color: var(--ink); scroll-margin-top: 80px;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--accent) 8%, var(--surface)) 0%, color-mix(in srgb, #8b5cf6 7%, var(--surface)) 100%);
+  border: 1px solid var(--line); }
+.finder-head h2 { margin: .2rem 0 1rem; color: var(--ink); }
 .finder-form { display: flex; flex-direction: column; gap: .9rem; }
-.finder .seg { display: inline-flex; flex-wrap: wrap; gap: .35rem; background: rgba(255, 255, 255, .7); padding: .3rem; border-radius: 999px; align-self: flex-start; }
+.finder .seg { display: inline-flex; flex-wrap: wrap; gap: .3rem; background: var(--surface); border: 1px solid var(--line); padding: .3rem; border-radius: 999px; align-self: flex-start; }
 .finder .seg button { font: inherit; font-weight: 600; font-size: .9rem; border: 0; background: transparent; padding: .45rem .95rem; border-radius: 999px; cursor: pointer; color: var(--ink-2); }
-.finder .seg button.on { background: var(--ink); color: #fff; }
+.finder .seg button:hover { color: var(--ink); background: var(--fill); }
+.finder .seg button.on { background: var(--ink); color: var(--surface); }
 .finder-row { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
 .finder label { display: flex; flex-direction: column; gap: .3rem; font-size: .85rem; font-weight: 600; color: var(--ink-2); }
-.finder input, .finder select, .finder textarea { font: inherit; font-weight: 400; padding: .6rem .75rem; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); width: 100%; }
+.finder input, .finder select, .finder textarea { font: inherit; font-size: .95rem; font-weight: 400; padding: .6rem .75rem; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); width: 100%; }
+.finder input::placeholder, .finder textarea::placeholder { color: var(--muted); opacity: 1; }
+.finder input:focus, .finder select:focus, .finder textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
 .finder textarea { resize: vertical; }
+.finder .muted { color: var(--muted); }
 .finder-results { margin-top: 1.3rem; display: flex; flex-direction: column; gap: 1rem; }
+
+/* ---------- Thème Nuit : cartes sombres bordées, photos sur fond clair ---------- */
+html[data-theme="nuit"] .ideas { --tile: #f4f4f6;
+  --pin-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 18px rgba(0, 0, 0, .3);
+  --pin-shadow-hover: 0 2px 4px rgba(0, 0, 0, .4), 0 14px 34px rgba(0, 0, 0, .5); }
+html[data-theme="nuit"] .ideas .pin, html[data-theme="nuit"] .ideas .board { border-color: var(--line); }
+html[data-theme="nuit"] .ideas .pin-media { border-bottom: 1px solid var(--line); }
+html[data-theme="nuit"] .finder { background: linear-gradient(120deg, #24202a 0%, #1f1d2a 100%); border-color: #34303f; }
+html[data-theme="nuit"] .finder input, html[data-theme="nuit"] .finder select, html[data-theme="nuit"] .finder textarea, html[data-theme="nuit"] .finder .seg { background: #15151a; border-color: #3a3a46; }
+html[data-theme="nuit"] .finder .seg button.on { background: var(--accent); color: #fff; }
+html[data-theme="nuit"] .ideas .chips a { background: var(--surface); border-color: var(--line); color: var(--ink-2); }
+html[data-theme="nuit"] .ideas .chips a:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* ---------- Thème Menthe : vert profond, bordures teintées ---------- */
+html[data-theme="menthe"] .ideas { --accent: #0f6b45; --tile: #f4fbf7; }
+html[data-theme="menthe"] .ideas .pin, html[data-theme="menthe"] .ideas .board { border: 1.5px solid #a7dcc0; }
+html[data-theme="menthe"] .ideas .save, html[data-theme="menthe"] .ideas .btn.btn-accent { background: #0f4d36; border-color: #0f4d36; color: #fff; box-shadow: none; }
+html[data-theme="menthe"] .finder { --accent: #0f6b45; background: linear-gradient(120deg, #ffffff 0%, #e0f2e8 100%); border: 1.5px solid #a7dcc0; }
+html[data-theme="menthe"] .finder .seg button.on { background: #0f4d36; color: #fff; }
+html[data-theme="menthe"] .finder input, html[data-theme="menthe"] .finder select, html[data-theme="menthe"] .finder textarea { border-color: #a7dcc0; }
+
+/* ---------- Thème Fête : ombres colorées décalées, tuiles pastel ---------- */
+html[data-theme="fete"] .ideas .pin, html[data-theme="fete"] .ideas .board { border: 1.5px solid var(--f-edge); box-shadow: 3px 3px 0 var(--f-pink); }
+html[data-theme="fete"] .ideas .pin:nth-child(5n+2), html[data-theme="fete"] .ideas .board:nth-child(5n+2) { box-shadow: 3px 3px 0 var(--f-yellow); }
+html[data-theme="fete"] .ideas .pin:nth-child(5n+3), html[data-theme="fete"] .ideas .board:nth-child(5n+3) { box-shadow: 3px 3px 0 var(--f-mint); }
+html[data-theme="fete"] .ideas .pin:nth-child(5n+4), html[data-theme="fete"] .ideas .board:nth-child(5n+4) { box-shadow: 3px 3px 0 var(--f-sky); }
+html[data-theme="fete"] .ideas .pin:nth-child(5n+5), html[data-theme="fete"] .ideas .board:nth-child(5n+5) { box-shadow: 3px 3px 0 var(--f-violet); }
+html[data-theme="fete"] .ideas .pin:hover, html[data-theme="fete"] .ideas .board:hover { transform: translate(-1px, -2px); }
+html[data-theme="fete"] .ideas .pin-media { border-bottom: 1.5px solid var(--f-edge); }
+html[data-theme="fete"] .ideas .pin:nth-child(5n+1) .pin-media { background: #ffe9f1; }
+html[data-theme="fete"] .ideas .pin:nth-child(5n+2) .pin-media { background: #fff3cf; }
+html[data-theme="fete"] .ideas .pin:nth-child(5n+3) .pin-media { background: #dcf9ef; }
+html[data-theme="fete"] .ideas .pin:nth-child(5n+4) .pin-media { background: #e0f4fd; }
+html[data-theme="fete"] .ideas .pin:nth-child(5n+5) .pin-media { background: #efe8ff; }
+html[data-theme="fete"] .finder { background: #fff; border: 1.5px solid var(--f-edge); box-shadow: 4px 4px 0 var(--f-yellow); }
+html[data-theme="fete"] .finder .seg { background: var(--fill); border-color: var(--f-edge); }
+html[data-theme="fete"] .finder .seg button.on { background: var(--f-pink); color: #fff; }
+html[data-theme="fete"] .finder input, html[data-theme="fete"] .finder select, html[data-theme="fete"] .finder textarea { border-color: var(--f-edge); background: #fffdf8; }
+
+/* ---------- Thème Doodle : trait noir épais, cartes pastel, coins irréguliers ---------- */
+html[data-theme="doodle"] .ideas { --tile: #fff; }
+html[data-theme="doodle"] .ideas .pin, html[data-theme="doodle"] .ideas .board, html[data-theme="doodle"] .finder { border: 2.5px solid #1a1a1a; border-radius: 30px 24px 34px 26px / 26px 34px 24px 30px; }
+html[data-theme="doodle"] .ideas .pin:nth-child(2n), html[data-theme="doodle"] .ideas .board:nth-child(2n) { border-radius: 24px 32px 26px 34px / 34px 26px 32px 24px; }
+html[data-theme="doodle"] .ideas .pin:nth-child(5n+1), html[data-theme="doodle"] .ideas .board:nth-child(5n+1) { background: var(--c1); }
+html[data-theme="doodle"] .ideas .pin:nth-child(5n+2), html[data-theme="doodle"] .ideas .board:nth-child(5n+2) { background: var(--c2); }
+html[data-theme="doodle"] .ideas .pin:nth-child(5n+3), html[data-theme="doodle"] .ideas .board:nth-child(5n+3) { background: var(--c3); }
+html[data-theme="doodle"] .ideas .pin:nth-child(5n+4), html[data-theme="doodle"] .ideas .board:nth-child(5n+4) { background: var(--c4); }
+html[data-theme="doodle"] .ideas .pin:nth-child(5n+5), html[data-theme="doodle"] .ideas .board:nth-child(5n+5) { background: var(--c5); }
+html[data-theme="doodle"] .ideas .pin:hover, html[data-theme="doodle"] .ideas .board:hover { transform: rotate(-.6deg); }
+html[data-theme="doodle"] .ideas .pin-media { background: #fff; border-bottom: 2.5px solid #1a1a1a; }
+html[data-theme="doodle"] .ideas .collage .cell { background: #fff; border: 2px solid #1a1a1a; }
+html[data-theme="doodle"] .ideas .pin h3, html[data-theme="doodle"] .ideas .board strong { font-family: 'Caveat Brush', 'Patrick Hand', cursive; font-weight: 400; font-size: 1.3rem; line-height: 1.1; }
+html[data-theme="doodle"] .ideas .pin-text, html[data-theme="doodle"] .ideas .board-sum { color: #333; font-size: 1rem; }
+html[data-theme="doodle"] .ideas .save, html[data-theme="doodle"] .ideas .badge { border: 2px solid #1a1a1a; color: #1a1a1a; }
+html[data-theme="doodle"] .ideas .save { background: #ffe9a8; }
+html[data-theme="doodle"] .ideas .chips a { background: #fff; border: 1.8px solid #1a1a1a; color: #1a1a1a; }
+html[data-theme="doodle"] .ideas .chips a:hover { background: #ffe9a8; color: #1a1a1a; }
+html[data-theme="doodle"] .finder { background: #fff; }
+html[data-theme="doodle"] .finder .seg { background: #fff5da; border: 2px solid #1a1a1a; }
+html[data-theme="doodle"] .finder .seg button { font-size: 1.05rem; color: #1a1a1a; }
+html[data-theme="doodle"] .finder .seg button.on { background: #ffe9a8; color: #1a1a1a; box-shadow: inset 0 0 0 2px #1a1a1a !important; }
+html[data-theme="doodle"] .finder label { font-size: 1.05rem; color: #1a1a1a; }
+html[data-theme="doodle"] .finder input, html[data-theme="doodle"] .finder select, html[data-theme="doodle"] .finder textarea { border: 2px solid #1a1a1a; border-radius: 14px 10px 15px 11px / 10px 15px 11px 14px; background: #fff; font-size: 1.05rem; }
+html[data-theme="doodle"] .finder input:focus, html[data-theme="doodle"] .finder select:focus, html[data-theme="doodle"] .finder textarea:focus { background: #fffbe9; }
 
 @media (max-width: 520px) {
   .ideas { --gap: 10px; }
@@ -87,4 +158,9 @@
   .ideas .pin-media img { padding: 8px; }
   .ideas .save { font-size: .74rem; padding: .35rem .6rem; }
   .finder { padding: 1.1rem; }
+  .finder .seg { display: grid; grid-template-columns: repeat(3, 1fr); align-self: stretch; border-radius: 16px; gap: .2rem; }
+  .finder .seg button { padding: .5rem .25rem; font-size: .82rem; border-radius: 12px; line-height: 1.2; }
+  html[data-theme="doodle"] .finder .seg button { font-size: .95rem; }
 }
+html[data-theme="doodle"] .ideas .kicker { font-size: .9rem; letter-spacing: .04em; }
+html[data-theme="doodle"] .ideas .lede { color: #1a1a1a; }

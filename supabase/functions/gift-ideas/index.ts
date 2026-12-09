@@ -2,7 +2,7 @@
 // 1. Claude propose des idées adaptées (pour moi / un enfant / un proche, âge, goûts, budget).
 // 2. Chaque idée est reliée à un vrai produit du catalogue bol.com (photo, prix indicatif, lien).
 // 3. Sans clé Claude, repli sur nos sélections /idees/ (recherche par mots-clés).
-// Secrets : ANTHROPIC_API_KEY (facultatif au début), BOL_CLIENT_ID, BOL_CLIENT_SECRET.
+// Secrets : ANTHROPIC_API_KEY, BOL_CATALOG_CLIENT_ID / BOL_CATALOG_CLIENT_SECRET (sinon BOL_CLIENT_ID / BOL_CLIENT_SECRET).
 // Réservée aux utilisateurs connectés ; environ 15 demandes par personne et par jour.
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { createClient } from 'jsr:@supabase/supabase-js@2'
@@ -86,7 +86,9 @@ Réponds UNIQUEMENT avec du JSON, sans texte autour, au format :
 let bolCache: { token: string; until: number } | null = null
 async function bolToken(): Promise<string | null> {
   if (bolCache && bolCache.until > Date.now()) return bolCache.token
-  const id = Deno.env.get('BOL_CLIENT_ID')?.trim(), secret = Deno.env.get('BOL_CLIENT_SECRET')?.trim()
+  // identifiants « Open API » dédiés au catalogue s'ils existent, sinon ceux du relevé des revenus
+  const id = (Deno.env.get('BOL_CATALOG_CLIENT_ID') ?? Deno.env.get('BOL_CLIENT_ID'))?.trim()
+  const secret = (Deno.env.get('BOL_CATALOG_CLIENT_SECRET') ?? Deno.env.get('BOL_CLIENT_SECRET'))?.trim()
   if (!id || !secret) return null
   const res = await fetch('https://login.bol.com/token?grant_type=client_credentials', {
     method: 'POST', headers: { Accept: 'application/json', Authorization: 'Basic ' + btoa(`${id}:${secret}`) },

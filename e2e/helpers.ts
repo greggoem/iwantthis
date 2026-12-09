@@ -15,7 +15,8 @@ export const TEST_PREFIX = '[test auto]'
 /** Bruit de scripts tiers (mesure d'audience, affiliation) : ne fait pas échouer les tests */
 // « due to access control checks » : message de Safari/WebKit pour une requête annulée par un changement de page
 // (un vrai problème CORS apparaîtrait aussi dans Chrome et Firefox, qui restent surveillés).
-const IGNORED = /skimresources|skimlinks|umami|ERR_FAILED|due to access control checks|ResizeObserver loop|Download the React DevTools/i
+// « has been rejected because it is in a cross-site context » : Firefox signale un cookie refusé posé par le serveur d'images d'un magasin
+const IGNORED = /skimresources|skimlinks|umami|ERR_FAILED|due to access control checks|ResizeObserver loop|Download the React DevTools|rejected because it is in a cross-site context/i
 
 type Fixtures = { problems: string[] }
 

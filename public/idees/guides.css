@@ -83,19 +83,16 @@ section.text { max-width: 50rem; }
 .box li { margin: .25rem 0; }
 .note { background: var(--accent-soft); border-color: #ffd9cf; }
 
-/* Mur de photos (colonnes façon Pinterest) */
-/* Grille ; le petit script en bas de page la transforme en mur décalé (masonry), ordre de lecture conservé */
-.pins { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
+/* Grille de fiches : même hauteur sur une rangée, photo dans un cadre fixe, lien en bas */
+.pins { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); align-items: stretch; }
 @media (min-width: 760px) { .pins { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 1060px) { .pins { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.pins.masonry { grid-auto-rows: 4px; row-gap: 0; }
-.pins.masonry .pin { margin-bottom: var(--gap); }
-.pin { display: block; align-self: start; background: var(--surface); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); transition: transform .18s ease, box-shadow .18s ease; }
+.pin { display: flex; flex-direction: column; background: var(--surface); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); transition: transform .18s ease, box-shadow .18s ease; }
 .pin:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
-.pin-media { position: relative; background: var(--tile); }
-.pin-media > a { display: block; }
-.pin-media img { display: block; width: 100%; height: auto; max-height: 380px; object-fit: contain; padding: 14px; mix-blend-mode: multiply; }
-.ph { display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 5; font-size: 2.6rem; width: 100%; }
+.pin-media { position: relative; flex: none; aspect-ratio: 4 / 3; background: var(--tile); }
+.pin-media > a { display: block; width: 100%; height: 100%; }
+.pin-media img { display: block; width: 100%; height: 100%; object-fit: contain; padding: 16px; mix-blend-mode: multiply; }
+.ph { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; font-size: 2.6rem; }
 .badge { position: absolute; left: 10px; top: 10px; white-space: nowrap; max-width: calc(100% - 20px); overflow: hidden; text-overflow: ellipsis; font-size: .72rem; font-weight: 700; color: #b4361a; background: rgba(255, 255, 255, .94); border-radius: 999px; padding: .25rem .6rem; box-shadow: 0 1px 4px rgba(0, 0, 0, .08); }
 .save { position: absolute; right: 10px; top: 10px; text-decoration: none; font-size: .82rem; font-weight: 700; color: #fff; background: var(--accent); border-radius: 999px; padding: .45rem .8rem; box-shadow: 0 2px 8px rgba(255, 90, 54, .35); transition: opacity .15s ease, transform .15s ease; }
 .save:hover { transform: scale(1.05); }
@@ -104,14 +101,14 @@ section.text { max-width: 50rem; }
   .save { opacity: 0; }
   .pin:hover .save, .save:focus-visible { opacity: 1; }
 }
-.pin-body { padding: .75rem .95rem 1rem; }
+.pin-body { flex: 1; display: flex; flex-direction: column; padding: .75rem .95rem 1rem; }
 .pin h3 { font-size: 1rem; line-height: 1.3; letter-spacing: -.01em; margin: 0 0 .25rem; }
 .pin h3 a { text-decoration: none; }
 .pin h3 a:hover { text-decoration: underline; }
 .pin-shop { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; font-size: .8rem; color: var(--muted); margin: 0 0 .45rem; }
 .pin-shop .chip { background: var(--fill); color: #3a383d; border-radius: 999px; padding: .05rem .5rem; }
 .pin-text { font-size: .9rem; line-height: 1.5; color: #2f2d32; margin: 0 0 .6rem; }
-.pin-go { font-size: .86rem; font-weight: 700; text-decoration: none; color: var(--ink); }
+.pin-go { margin-top: auto; font-size: .86rem; font-weight: 700; text-decoration: none; color: var(--ink); }
 .pin-go:hover { color: var(--accent); }
 
 /* Sélections (tableaux avec collage de photos) */
@@ -158,3 +155,6 @@ footer p { margin: .35rem 0; max-width: 50rem; }
   .save { font-size: .74rem; padding: .35rem .6rem; }
   .badge { font-size: .66rem; }
 }
+
+/* titres de rubrique visibles sous la barre de pastilles collante */
+h2[id], section[id] { scroll-margin-top: 70px; }

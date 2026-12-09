@@ -217,26 +217,52 @@ def board(g, big=False):
 </a>"""
 
 
+def hero_art(items):
+    """Mosaïque de 4 photos à droite du titre (ordinateur) ; masquée sur mobile."""
+    pics = [it for it in items if image(it["url"])][:4]
+    if len(pics) < 3:
+        return ""
+    return '<div class="hero-art" aria-hidden="true">' + "".join(
+        f'<span class="art a{i}">{thumb(it["url"], "")}</span>' for i, it in enumerate(pics)) + "</div>"
+
+
+def tips_block(g):
+    cards = []
+    for t in g["tips"]:
+        m = re.match(r"\*\*(.+?)\*\*\s*(.*)", t)
+        head, rest = (m.group(1), m.group(2)) if m else ("", t)
+        cards.append(f'<li>{f"<strong>{e(head)}</strong>" if head else ""}<span>{rich(rest)}</span></li>')
+    return f'<aside class="tips"><h2>{e(g["tips_title"])}</h2><ol>{"".join(cards)}</ol></aside>'
+
+
+FINDER = """<aside class="finder-cta">
+  <div><span class="kicker">Nouveau</span>
+  <h2>Des idées sur mesure en 30 secondes</h2>
+  <p>Dites-nous pour qui (vous, un enfant ou un proche), son âge et ce qu'il ou elle aime : nous proposons des idées à ajouter à une liste ou à offrir.</p></div>
+  <a class="btn btn-accent" href="/#/idees?trouver=1">Trouver des idées</a>
+</aside>"""
+
+
 def build_guide(g, guides):
     canonical = f"{SITE}/idees/{g['slug']}/"
     n_items = sum(len(s.get("items", [])) for s in g["sections"])
     meta = f"Mis à jour le {e(g['updated_label'])}" + (f" · {n_items} idées" if n_items else "")
     parts = [f"""<p class="crumbs"><a href="/">Accueil</a> › <a href="/idees/">Idées cadeaux</a> › {e(g['title'])}</p>
-<section class="hero">
+<section class="hero hero-split">
+  <div class="hero-text">
   <span class="kicker">{e(g['kicker'])}</span>
   <h1>{e(g['title'])}</h1>
   {''.join(f'<p class="lede">{rich(p)}</p>' if i == 0 else f'<p>{rich(p)}</p>' for i, p in enumerate(g['intro']))}
   <p class="meta">{meta}</p>
+  </div>
+  {hero_art(all_items(g))}
 </section>"""]
     item_sections = [s for s in g["sections"] if s.get("items")]
     if len(item_sections) > 1:
         parts.append('<nav class="chips" aria-label="Rubriques">' + "".join(
             f'<a href="#{slugify(s["title"])}">{e(s["title"])}</a>' for s in item_sections) + "</nav>")
     if g.get("tips"):
-        parts.append(f"""<aside class="box note">
-  <h2>{e(g['tips_title'])}</h2>
-  <ul>{''.join(f'<li>{rich(t)}</li>' for t in g['tips'])}</ul>
-</aside>""")
+        parts.append(tips_block(g))
     items_ld = []
     for s in g["sections"]:
         body = "".join(f"<p>{rich(p)}</p>" for p in s.get("paragraphs", []))
@@ -249,6 +275,8 @@ def build_guide(g, guides):
         sub = f'<p class="sub">{rich(s["sub"])}</p>' if s.get("sub") else ""
         cls = ' class="text"' if not s.get("items") else ""
         parts.append(f'<section id="{slugify(s["title"])}"{cls}>\n  <h2>{e(s["title"])}</h2>\n  {sub}\n  {body}\n</section>')
+    if item_sections:
+        parts.append(FINDER)
     parts.append(f"""<section class="cta">
   <h2>{e(g.get('cta_title', 'Une liste d’envies à partager ?'))}</h2>
   <p>{e(g.get('cta_text', 'Créez votre liste, partagez-la avec vos proches : chacun indique ce qu’il offre, sans doublon et sans gâcher la surprise.'))}</p>
@@ -285,12 +313,16 @@ def build_index(guides):
         for it in all_items(g):
             if it.get("popular") and it["url"] not in seen:
                 seen.add(it["url"]); popular.append(it)
-    body = f"""<section class="hero hero-index">
+    body = f"""<section class="hero hero-split hero-index">
+  <div class="hero-text">
   <span class="kicker">Idées cadeaux</span>
   <h1>Les idées cadeaux de la communauté I Want This</h1>
   <p class="lede">Chaque jour, les membres d'I Want This ajoutent à leur liste d'envies ce qui leur ferait vraiment plaisir. Nous partons de ces envies, sans jamais montrer qui les a ajoutées, pour proposer des sélections par âge, par personne et par budget.</p>
   <p>Chaque idée se garde en un clic dans votre propre liste, à partager ensuite avec vos proches.</p>
+  </div>
+  {hero_art(popular)}
 </section>
+{FINDER}
 <div class="boards">{boards}</div>
 <section>
   <h2>Repérées dans plusieurs listes</h2>
@@ -306,6 +338,23 @@ def build_index(guides):
     (OUT / "index.html").write_text(page("Idées cadeaux par âge, par personne et par budget · I Want This",
         "Idées cadeaux tirées des vraies listes d'envies des membres d'I Want This : enfants, ados, elle, lui, maison, Secret Santa. Disponibles en Belgique.",
         f"{SITE}/idees/", body, og_image=first), encoding="utf-8")
+
+
+def build_data(guides):
+    """Données des sélections pour l'onglet « Idées » de l'application (même contenu, même look)."""
+    out = []
+    for g in guides:
+        secs = []
+        for s_ in g["sections"]:
+            its = [{"name": it["name"], "text": re.sub(r"\*\*(.+?)\*\*", r"\1", it["text"]), "url": it["url"],
+                    "shop": shop(it["url"]), "image": image(it["url"]), "popular": bool(it.get("popular")),
+                    "age": it.get("age")} for it in s_.get("items", [])]
+            if its:
+                secs.append({"title": s_["title"], "sub": re.sub(r"\*\*(.+?)\*\*", r"\1", s_.get("sub", "")), "items": its})
+        out.append({"slug": g["slug"], "kicker": g["kicker"], "title": g["title"], "summary": g["summary"],
+                    "intro": re.sub(r"\*\*(.+?)\*\*|\[([^\]]+)\]\([^)]+\)", lambda m: m.group(1) or m.group(2), g["intro"][0]),
+                    "sections": secs})
+    (OUT / "data.json").write_text(json.dumps({"guides": out}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
 def build_sitemap(guides):
@@ -324,5 +373,6 @@ if __name__ == "__main__":
     for g in guides:
         print("page :", build_guide(g, guides).relative_to(ROOT))
     build_index(guides)
+    build_data(guides)
     build_sitemap(guides)
     print("index et sitemap.xml générés")

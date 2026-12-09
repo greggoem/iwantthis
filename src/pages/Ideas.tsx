@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { supabase, errMsg } from '../lib/supabase'
 import { buildLink, useAffiliates } from '../lib/affiliate'
@@ -31,26 +31,9 @@ function addHref(it: { url: string; name: string; image: string | null; price?: 
   return `/?add=1&u=${enc(it.url)}&t=${enc(it.name.slice(0, 200))}${it.image ? '&i=' + enc(it.image) : ''}${it.price ? '&p=' + enc(String(it.price)) : ''}`
 }
 
-/** Mur décalé façon Pinterest : chaque fiche occupe autant de rangées de 4 px que sa hauteur */
+/** Grille de fiches alignées (même hauteur sur une rangée) */
 function Wall({ children }: { children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null)
-  useLayoutEffect(() => {
-    const g = ref.current
-    if (!g) return
-    let t = 0
-    const lay = () => {
-      g.classList.add('masonry')
-      const gap = parseFloat(getComputedStyle(g).columnGap) || 14
-      g.querySelectorAll<HTMLElement>('.pin').forEach(p => { p.style.gridRowEnd = 'span ' + Math.ceil((p.getBoundingClientRect().height + gap) / 4) })
-    }
-    const soon = () => { window.clearTimeout(t); t = window.setTimeout(lay, 50) }
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(soon) : null
-    g.querySelectorAll('.pin').forEach(p => ro?.observe(p))
-    window.addEventListener('resize', soon)
-    lay()
-    return () => { ro?.disconnect(); window.removeEventListener('resize', soon); window.clearTimeout(t) }
-  }, [children])
-  return <div className="pins" ref={ref}>{children}</div>
+  return <div className="pins">{children}</div>
 }
 
 const TILE_COLORS = ['#ffe4dc', '#e3f0ff', '#e8f6e9', '#fff3cf', '#efe6ff', '#ffe6f0']

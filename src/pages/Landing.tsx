@@ -1,7 +1,51 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { APP_NAME } from '../lib/supabase'
 import Icon, { type IconName } from '../components/Icon'
 import Logo from '../components/Logo'
+
+/** Sélections « Idées cadeaux » (pages publiques /idees/, données /idees/data.json) mises en avant sur l'accueil */
+interface GuideCard { slug: string; kicker: string; title: string; summary: string; pics: string[]; n: number }
+function useGuideCards(): GuideCard[] | null {
+  const [cards, setCards] = useState<GuideCard[] | null>(null)
+  useEffect(() => {
+    fetch('/idees/data.json').then(r => r.ok ? r.json() : null).then((d: { guides?: { slug: string; kicker: string; title: string; summary: string; sections: { items: { image: string | null }[] }[] }[] } | null) => {
+      const list = (d?.guides ?? []).map(g => {
+        const items = g.sections.flatMap(s => s.items)
+        return { slug: g.slug, kicker: g.kicker, title: g.title, summary: g.summary, n: items.length, pics: items.map(i => i.image).filter((x): x is string => !!x).slice(0, 3) }
+      }).filter(g => g.pics.length >= 3).slice(0, 6)
+      setCards(list)
+    }).catch(() => setCards([]))
+  }, [])
+  return cards
+}
+
+function LandingIdeas() {
+  const cards = useGuideCards()
+  if (cards && !cards.length) return null
+  return (
+    <section className="land-sec land-alt" aria-labelledby="land-ideas-title">
+      <div className="land-in">
+        <h2 id="land-ideas-title">Idées cadeaux</h2>
+        <p className="land-ideas-sub">Nos sélections par âge et par envie, tirées de ce que les membres ajoutent vraiment à leurs listes, avec nos conseils pour bien choisir.</p>
+        <div className="land-ideas">
+          {(cards ?? []).map(g => (
+            <a key={g.slug} className="land-idea" href={`/idees/${g.slug}/`}>
+              <span className="land-idea-pics" aria-hidden>
+                {g.pics.map((src, i) => <span key={src} className={`p p${i}`}><img src={src} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" /></span>)}
+              </span>
+              <span className="land-idea-k">{g.kicker}</span>
+              <strong>{g.title}</strong>
+              <span className="small muted">{g.summary}</span>
+              <span className="land-idea-n">{g.n} idées →</span>
+            </a>
+          ))}
+        </div>
+        <p className="center"><a className="btn" href="/idees/">Toutes les idées cadeaux</a></p>
+      </div>
+    </section>
+  )
+}
 
 const STEPS = [
   { t: 'Créez votre liste', d: 'Collez le lien d\'un produit : l\'image et le prix sont récupérés pour vous. Ajoutez la taille, la couleur… ou une simple idée.' },
@@ -98,6 +142,8 @@ export default function Landing() {
           </div>
         </div>
       </section>
+
+      <LandingIdeas />
 
       <section className="land-sec">
         <div className="land-in land-narrow">

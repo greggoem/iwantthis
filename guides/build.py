@@ -71,6 +71,7 @@ MASONRY_JS = ("(function(){var R=4,G=function(g){return parseFloat(getComputedSt
     "g.querySelectorAll('.pin').forEach(function(p){p.style.gridRowEnd='span '+Math.ceil((p.getBoundingClientRect().height+gap)/R)})})}"
     "var t;function soon(){clearTimeout(t);t=setTimeout(lay,60)}"
     "document.querySelectorAll('.pins img').forEach(function(i){if(!i.complete){i.addEventListener('load',soon);i.addEventListener('error',soon)}});"
+    "if(window.ResizeObserver){var ro=new ResizeObserver(soon);document.querySelectorAll('.pin').forEach(function(p){ro.observe(p)})}"
     "addEventListener('resize',soon);addEventListener('load',lay);lay()})();")
 
 
@@ -176,7 +177,7 @@ def page(title, description, canonical, body, jsonld=None, og_image=None):
 def card(it):
     """Fiche façon Pinterest : grande photo, bouton « + » pour l'ajouter à sa liste, texte dessous."""
     name, url, store = it["name"], it["url"], shop(it["url"])
-    pop = '<span class="badge" title="Ajouté par plusieurs comptes I Want This">Repéré dans plusieurs listes</span>' if it.get("popular") else ""
+    pop = '<span class="badge" title="Ajouté par au moins deux comptes I Want This">Dans plusieurs listes</span>' if it.get("popular") else ""
     age = f'<span class="chip">{e(it["age"])}</span>' if it.get("age") else ""
     return f"""<article class="pin">
   <div class="pin-media">

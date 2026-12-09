@@ -69,7 +69,7 @@ section.text { max-width: 50rem; }
 .pin-media > a { display: block; }
 .pin-media img { display: block; width: 100%; height: auto; max-height: 380px; object-fit: contain; padding: 14px; mix-blend-mode: multiply; }
 .ph { display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 5; font-size: 2.6rem; width: 100%; }
-.badge { position: absolute; left: 10px; top: 10px; font-size: .72rem; font-weight: 700; color: #b4361a; background: rgba(255, 255, 255, .94); border-radius: 999px; padding: .25rem .6rem; box-shadow: 0 1px 4px rgba(0, 0, 0, .08); }
+.badge { position: absolute; left: 10px; top: 10px; white-space: nowrap; max-width: calc(100% - 20px); overflow: hidden; text-overflow: ellipsis; font-size: .72rem; font-weight: 700; color: #b4361a; background: rgba(255, 255, 255, .94); border-radius: 999px; padding: .25rem .6rem; box-shadow: 0 1px 4px rgba(0, 0, 0, .08); }
 .save { position: absolute; right: 10px; top: 10px; text-decoration: none; font-size: .82rem; font-weight: 700; color: #fff; background: var(--accent); border-radius: 999px; padding: .45rem .8rem; box-shadow: 0 2px 8px rgba(255, 90, 54, .35); transition: opacity .15s ease, transform .15s ease; }
 .save:hover { transform: scale(1.05); }
 .badge + .save { top: auto; bottom: 10px; }
@@ -126,7 +126,7 @@ footer p { margin: .35rem 0; max-width: 50rem; }
   :root { --gap: 10px; }
   .pin-body { padding: .6rem .7rem .8rem; }
   .pin h3 { font-size: .93rem; }
-  .pin-text { font-size: .84rem; }
+  .pin-text { font-size: .84rem; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
   .pin-media img { padding: 8px; }
   .save { font-size: .74rem; padding: .35rem .6rem; }
   .badge { font-size: .66rem; }

@@ -79,7 +79,7 @@ function Pin({ it, canAdd = true, textCover = false }: { it: Idea; canAdd?: bool
       </div>
       <div className="pin-body">
         <h3><a href={href} target="_blank" rel="sponsored nofollow noopener">{it.name}</a></h3>
-        <p className="pin-shop">{it.age && <span className="chip">{it.age}</span>}<span>{it.shop}</span>{it.price ? <span>· environ {Math.round(it.price)} €</span> : null}</p>
+        <p className="pin-shop">{it.age && <span className="chip">{it.age}</span>}<span>{it.shop}</span>{it.price ? <span>· {Math.round(it.price)} €</span> : null}</p>
         <p className="pin-text">{it.text}</p>
         <a className="pin-go" href={href} target="_blank" rel="sponsored nofollow noopener">Voir chez {it.shop} <span aria-hidden="true">→</span></a>
       </div>
@@ -106,13 +106,40 @@ function Board({ g }: { g: Guide }) {
 /* ---------- Trouveur d'idées sur mesure ---------- */
 type Who = 'me' | 'child' | 'other'
 interface Ask { who: Who; age: string; gender: 'h' | 'f' | 'x'; relation: string; likes: string; budget: string }
-const ASK_KEY = 'iwt.finder'
 const emptyAsk: Ask = { who: 'me', age: '', gender: 'x', relation: '', likes: '', budget: '' }
 
+/* Mémorisé sur cet appareil seulement (localStorage), pour chaque cas « moi / enfant / offrir » :
+   âge, sexe (et « qui ? » pour offrir), plus le dernier choix et le budget. Jamais les goûts décrits. */
+type Person = { age: string; gender: Ask['gender']; relation: string }
+interface Saved { who: Who; budget: string; people: Partial<Record<Who, Person>> }
+const SAVE_KEY = 'iwt.finder.v2'
+const OLD_KEY = 'iwt.finder'
+function loadSaved(): Saved {
+  try {
+    const v = JSON.parse(localStorage.getItem(SAVE_KEY) ?? 'null') as Saved | null
+    if (v?.people) return v
+    // ancienne version : tout le formulaire (goûts compris) était gardé ; on ne reprend que l'âge, le sexe et le budget
+    const old = JSON.parse(localStorage.getItem(OLD_KEY) ?? 'null') as Partial<Ask> | null
+    localStorage.removeItem(OLD_KEY)
+    if (old) {
+      const who: Who = old.who === 'child' || old.who === 'other' ? old.who : 'me'
+      return { who, budget: old.budget ?? '', people: { [who]: { age: old.age ?? '', gender: old.gender ?? 'x', relation: old.relation ?? '' } } }
+    }
+  } catch { /* ignore */ }
+  return { who: 'me', budget: '', people: {} }
+}
+const askFrom = (s: Saved, who: Who, likes = ''): Ask => ({ ...emptyAsk, ...s.people[who], who, budget: s.budget, likes })
+
 function Finder({ open }: { open: boolean }) {
-  const [ask, setAsk] = useState<Ask>(() => {
-    try { return { ...emptyAsk, ...JSON.parse(localStorage.getItem(ASK_KEY) ?? '{}') } } catch { return emptyAsk }
-  })
+  const [saved] = useState(loadSaved)
+  const [ask, setAsk] = useState<Ask>(() => askFrom(saved, saved.who))
+  // à chaque changement : retenir l'âge, le sexe, « qui ? » du cas en cours, le cas choisi et le budget
+  useEffect(() => {
+    saved.who = ask.who; saved.budget = ask.budget
+    saved.people[ask.who] = { age: ask.age, gender: ask.gender, relation: ask.relation }
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(saved)) } catch { /* ignore */ }
+  }, [saved, ask.who, ask.age, ask.gender, ask.relation, ask.budget])
+  const choose = (who: Who) => setAsk(a => a.who === who ? a : askFrom(saved, who, a.likes))
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [warn, setWarn] = useState('')
@@ -124,7 +151,6 @@ function Finder({ open }: { open: boolean }) {
 
   const run = async (more = false) => {
     setBusy(true); setErr(''); setWarn('')
-    try { localStorage.setItem(ASK_KEY, JSON.stringify(ask)) } catch { /* ignore */ }
     const { data, error } = await supabase.functions.invoke('gift-ideas', {
       body: { ...ask, age: ask.age ? Number(ask.age) : null, exclude: more ? results.map(r => r.title) : [] },
     })
@@ -151,7 +177,7 @@ function Finder({ open }: { open: boolean }) {
       <form onSubmit={submit} className="finder-form">
         <div className="seg" role="radiogroup" aria-label="Pour qui ?">
           {([['me', 'Pour ma liste'], ['child', 'Pour un enfant'], ['other', 'Pour offrir']] as const).map(([v, l]) => (
-            <button type="button" key={v} role="radio" aria-checked={ask.who === v} className={ask.who === v ? 'on' : ''} onClick={() => set('who', v)}>{l}</button>
+            <button type="button" key={v} role="radio" aria-checked={ask.who === v} className={ask.who === v ? 'on' : ''} onClick={() => choose(v)}>{l}</button>
           ))}
         </div>
         <div className="finder-row">
@@ -181,8 +207,8 @@ function Finder({ open }: { open: boolean }) {
             placeholder={kid ? 'Les dinosaures, le foot, dessiner, les histoires du soir…' : 'Le vélo de route, la cuisine italienne, le jazz, bricoler…'} />
         </label>
         <div className="row wrap gap">
-          <button className="btn btn-accent" disabled={busy}>{busy ? 'Recherche…' : 'Trouver des idées'}</button>
-          <span className="muted small">Votre description sert seulement à cette recherche : elle n'est pas enregistrée.</span>
+          <button className="btn btn-primary btn-accent" disabled={busy}>{busy ? 'Recherche…' : 'Trouver des idées'}</button>
+          <span className="muted small">L’âge et le sexe sont retenus sur cet appareil. Ce que vous décrivez sert seulement à cette recherche et n’est pas enregistré.</span>
         </div>
       </form>
       {err && <Notice>{err}</Notice>}

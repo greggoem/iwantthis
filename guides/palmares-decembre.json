@@ -1,0 +1,119 @@
+{
+  "order": 1,
+  "slug": "palmares-envies-decembre",
+  "kicker": "Palmarès · décembre 2026",
+  "title": "Le palmarès des envies de décembre",
+  "seo_title": "Idées cadeaux de Noël 2026 : les envies les plus ajoutées sur I Want This",
+  "description": "Les cadeaux que les membres d'I Want This ont ajoutés à plusieurs listes d'envies en décembre 2026 : maison, mode, jeux, musique. Une sélection tirée de vraies listes, disponible en Belgique.",
+  "summary": "Les envies qui reviennent dans plusieurs listes ce mois-ci.",
+  "updated": "2026-12-09",
+  "updated_label": "9 décembre 2026",
+  "intro": [
+    "Ce palmarès ne sort pas d'un catalogue : il rassemble des cadeaux que plusieurs membres d'I Want This ont ajoutés, chacun de son côté, à leur liste d'envies pour Noël. Quand une même envie apparaît dans plusieurs listes, c'est souvent le signe d'un cadeau qui fait vraiment plaisir.",
+    "Nous ne montrons jamais qui a ajouté quoi. Les produits sont regroupés par thème, avec quelques mots sur ce qui les rend intéressants. Chaque idée peut être gardée en un clic dans votre propre liste."
+  ],
+  "tips_title": "Comment lire ce palmarès",
+  "tips": [
+    "<strong>« Repéré dans plusieurs listes »</strong> veut dire que l'envie a été ajoutée par au moins deux comptes différents.",
+    "<strong>Les tailles et couleurs</strong> comptent pour les vêtements : une liste d'envies permet justement de les préciser.",
+    "<strong>Les prix changent</strong> souvent en décembre : seul celui affiché par le magasin fait foi."
+  ],
+  "sections": [
+    {
+      "title": "Pour la maison",
+      "sub": "Les objets du quotidien, mais en mieux : la catégorie qui revient le plus dans les listes d'adultes.",
+      "items": [
+        {
+          "name": "Planche à découper double face en titane et paille de blé",
+          "url": "https://www.amazon.com.be/dp/B0DZVK3RXR",
+          "popular": true,
+          "text": "L'envie ajoutée par le plus de membres. Une face en titane, une face en paille de blé, pensée pour ne pas glisser sur le plan de travail : le genre d'objet qu'on n'achète pas pour soi, mais qu'on est content de recevoir."
+        },
+        {
+          "name": "Corbeille en bois « Structure » de Zara",
+          "url": "https://www.zara.com/be/fr/poubelle-bois-structure-p46537743.html",
+          "popular": true,
+          "text": "Une petite corbeille en bois au dessin structuré, qui passe du bureau à la salle de bain. La preuve qu'un objet pratique peut aussi être un beau cadeau de déco."
+        },
+        {
+          "name": "Diffuseur à bâtonnets Paddywax Apothecary, Amber & Smoke",
+          "url": "https://www.majoliebougie.com/diffuseurs-a-batonnets/7047-apothecary-3fl-oz-amber-glass-diffuser-amber-smoke.html",
+          "popular": true,
+          "text": "Un flacon en verre ambré façon apothicaire et une senteur boisée et fumée. Il parfume une pièce sans flamme, ce qui en fait un cadeau facile pour une chambre ou une entrée."
+        },
+        {
+          "name": "Lot de 2 plateaux de rangement en cuir Valet",
+          "url": "https://www.amazon.com.be/dp/B0C6T29QR5",
+          "popular": true,
+          "text": "Deux vide-poches en cuir pour poser clés, montre, bijoux ou petite monnaie. Un cadeau sobre qui met de l'ordre sur un bureau ou une table de nuit."
+        }
+      ]
+    },
+    {
+      "title": "À porter",
+      "sub": "Matières douces et pièces de base : les vêtements qu'on demande pour l'hiver.",
+      "items": [
+        {
+          "name": "Serviette de bain moelleuse Bonsoirs, motif Piano Rouge",
+          "url": "https://www.bonsoirs.com/fr-be/products/serviette-de-bain-moelleuse-piano-rouge",
+          "popular": true,
+          "text": "Le linge de bain épais de Bonsoirs, ici dans un motif rayé rouge. Un bon exemple d'envie à noter avec le format voulu : la liste évite de se tromper de taille."
+        },
+        {
+          "name": "Peignoir en coton de Zara",
+          "url": "https://www.zara.com/be/fr/peignoir-coton-overlock--320-gxm---p44547014.html",
+          "popular": true,
+          "text": "Un peignoir en coton aux finitions surpiquées, à associer à la serviette ci-dessus pour un vrai coffret salle de bain. Vérifiez la taille dans la liste de la personne."
+        },
+        {
+          "name": "Pantalon Barrel en jersey Uniqlo",
+          "url": "https://www.uniqlo.com/be/fr/products/E475344-000/00",
+          "popular": true,
+          "text": "Une coupe large et arrondie, en jersey confortable, qui se porte aussi bien à la maison qu'en ville. Précisez la taille et la couleur dans votre liste."
+        },
+        {
+          "name": "Pull à capuche zippé en cachemire Eric Bompard",
+          "url": "https://www.eric-bompard.com/fr-be/products/pull-a-capuche-charles-mo1082-002",
+          "popular": true,
+          "text": "Le grand cadeau de la sélection : un sweat zippé, mais en cachemire. Il se prête bien à un cadeau commun, en se partageant la somme."
+        }
+      ]
+    },
+    {
+      "title": "Écouter et jouer",
+      "sub": "La musique et les jeux restent des valeurs sûres, à condition de viser juste.",
+      "items": [
+        {
+          "name": "Angèle — Instinct, en vinyle bleu",
+          "url": "https://www.fr.fnac.be/a23565055/Angele-Instinct-Vinyle-Bleu-Vinyle-album",
+          "popular": true,
+          "text": "L'album Instinct d'Angèle en vinyle de couleur. Les vinyles reviennent souvent dans les listes, et ce sont aussi des cadeaux faciles à offrir en double : raison de plus pour les y noter."
+        },
+        {
+          "name": "EA Sports FC 27 sur PS5",
+          "url": "https://www.coolblue.be/fr/produit/983236/ea-sports-fc-27-ps5.html",
+          "popular": true,
+          "text": "Le jeu de football d'EA Sports, édition 2027, ajouté dans plusieurs listes. Vérifiez la console (PS5, Xbox, Switch) avant d'acheter : c'est l'erreur la plus courante avec les jeux vidéo."
+        },
+        {
+          "name": "Mini vidéoprojecteur portable Salange",
+          "url": "https://www.amazon.com.be/dp/B0G43FF84L",
+          "popular": true,
+          "text": "Un petit projecteur pour regarder un film sur un mur de chambre ou de salon. L'idée du cinéma à la maison revient dans plusieurs listes."
+        }
+      ]
+    }
+  ],
+  "cta_title": "Votre propre palmarès",
+  "cta_text": "Ajoutez vos envies à une liste, partagez-la avec vos proches : chacun indique ce qu'il offre, sans doublon et sans gâcher la surprise.",
+  "faq": [
+    {
+      "q": "D'où viennent ces idées ?",
+      "a": "Des listes d'envies créées sur I Want This. Nous retenons les produits ajoutés par au moins deux comptes différents, sans jamais montrer qui les a ajoutés."
+    },
+    {
+      "q": "Le palmarès change-t-il ?",
+      "a": "Oui, il est mis à jour au fil des envies ajoutées sur le site. La date de mise à jour figure en haut de la page."
+    }
+  ]
+}

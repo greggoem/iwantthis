@@ -1,0 +1,116 @@
+{
+  "order": 4,
+  "slug": "cadeaux-9-12-ans",
+  "kicker": "Enfants · 9 à 12 ans",
+  "title": "Cadeaux pour les 9 à 12 ans",
+  "seo_title": "Idées cadeaux pour enfants de 9 à 12 ans : jeux vidéo, sport, déco de chambre",
+  "description": "Ce que les 9-12 ans mettent dans leur liste d'envies : jeux vidéo, sport à la maison, figurines, LEGO, déco de chambre. Sélection tirée de vraies listes I Want This, disponible en Belgique.",
+  "summary": "L'âge où la liste passe des jouets aux consoles, au sport et à la chambre.",
+  "updated": "2026-12-09",
+  "updated_label": "9 décembre 2026",
+  "intro": [
+    "Entre 9 et 12 ans, la liste d'envies change de visage. Les jouets laissent la place aux jeux vidéo, au sport à la maison, aux objets pour décorer sa chambre et aux figurines à collectionner. C'est aussi l'âge où l'enfant commence à remplir sa liste lui-même.",
+    "Toutes les idées de cette page ont été ajoutées dans des listes d'enfants de cet âge sur I Want This. Nous les avons regroupées par thème, sans jamais montrer qui les a ajoutées."
+  ],
+  "tips_title": "À vérifier avant d'offrir",
+  "tips": [
+    "<strong>La console.</strong> Un jeu PS5 ne fonctionne pas sur une Switch : la liste précise souvent la plateforme, lisez-la jusqu'au bout.",
+    "<strong>L'âge du jeu.</strong> Les jeux vidéo portent un âge PEGI : vérifiez-le pour les plus jeunes.",
+    "<strong>La place.</strong> Panier de basket mural, cibles de hockey : demandez aux parents où ils comptent l'installer."
+  ],
+  "sections": [
+    {
+      "title": "Jeux vidéo",
+      "sub": "Les envies les plus fréquentes à cet âge, et les plus faciles à doubler.",
+      "items": [
+        {
+          "name": "EA Sports FC 27 sur PS5",
+          "url": "https://www.coolblue.be/fr/produit/983236/ea-sports-fc-27-ps5.html",
+          "popular": true,
+          "text": "Le jeu de football d'EA Sports, ajouté dans plusieurs listes sur le site. Quand plusieurs personnes y pensent, la liste évite qu'il arrive en double."
+        },
+        {
+          "name": "Gran Turismo 7 sur PS5",
+          "url": "https://www.amazon.com.be/dp/B09H2P828W",
+          "text": "La référence des jeux de course automobile sur PlayStation, en version physique et en français. Une envie notée dans une liste d'enfant sur le site."
+        },
+        {
+          "name": "NBA 2K26 sur PS5",
+          "url": "https://www.amazon.com.be/dp/B0FH7G32GT",
+          "text": "Le jeu de basket NBA 2K, édition 2026, pour les fans de NBA. À associer au panier mural plus bas pour jouer aussi en vrai."
+        }
+      ]
+    },
+    {
+      "title": "Sport à la maison",
+      "sub": "Pour s'entraîner dans le jardin, le garage ou la chambre.",
+      "items": [
+        {
+          "name": "Panier de basket mural Goplus",
+          "url": "https://www.amazon.com.be/dp/B0D5XSQR6L",
+          "text": "Un panneau de 72 cm avec un cercle de 43 cm, à fixer au mur. Une envie notée dans une liste d'enfant sur le site : prévoyez la fixation avec les parents."
+        },
+        {
+          "name": "Tapis d'entraînement de football",
+          "url": "https://www.amazon.com.be/dp/B0F9W3WL12",
+          "text": "Un tapis antidérapant de 90 x 60 cm avec des exercices de dribble imprimés. Pour travailler la technique à l'intérieur quand il pleut."
+        },
+        {
+          "name": "Cibles de tir pour hockey, lot de 4",
+          "url": "https://www.amazon.com.be/dp/B0G5GVX8VK",
+          "text": "Quatre cibles à accrocher dans les coins d'un but de hockey, pour travailler la précision. Un petit cadeau très ciblé pour un jeune joueur."
+        }
+      ]
+    },
+    {
+      "title": "Construire et collectionner",
+      "sub": "LEGO et figurines : ce qu'on expose sur l'étagère.",
+      "items": [
+        {
+          "name": "LEGO Disney — Stitch et Scrump",
+          "url": "https://www.dreamland.be/nl/producten/43296-lego-disney-stitch-en-scrump/02350271",
+          "text": "Stitch, le personnage de Disney, à construire en briques avec sa poupée Scrump. Une envie ajoutée dans une liste d'enfant sur le site."
+        },
+        {
+          "name": "Funko Pop! — Stranger Things, Dustin",
+          "url": "https://www.amazon.com.be/dp/B0G36CV49N",
+          "text": "Les figurines Funko Pop reviennent souvent dans les listes de cet âge, chacune selon sa série préférée. Celle-ci représente Dustin, de Stranger Things."
+        },
+        {
+          "name": "Funko Pop! — Les Simpson, Homer",
+          "url": "https://www.amazon.com.be/dp/B07RPPD9HZ",
+          "text": "Un petit cadeau qui complète une collection. Avec les Funko, la liste évite d'offrir une figurine déjà sur l'étagère."
+        }
+      ]
+    },
+    {
+      "title": "Pour la chambre",
+      "sub": "Lumières et objets pour faire de sa chambre un vrai repaire.",
+      "items": [
+        {
+          "name": "Lampe à lave rouge et violette",
+          "url": "https://www.amazon.com.be/dp/B0FY744J1Z",
+          "text": "La lampe rétro aux bulles qui montent et descendent, avec deux ampoules fournies. Un objet de chambre qui revient à la mode."
+        },
+        {
+          "name": "Ruban LED néon de 10 mètres",
+          "url": "https://www.amazon.com.be/dp/B0CDBYRNMB",
+          "text": "Un ruban lumineux souple, dont on change la couleur depuis une application. Le cadeau classique pour personnaliser sa chambre."
+        },
+        {
+          "name": "Radio-réveil avec haut-parleur Bluetooth et chargeur",
+          "url": "https://www.amazon.com.be/dp/B0CFJ8ZXBS",
+          "text": "Un réveil qui joue la musique du téléphone et le recharge pendant la nuit. Pratique pour un premier téléphone sans l'avoir sous l'oreiller."
+        }
+      ]
+    }
+  ],
+  "cta_title": "Et si l'enfant faisait sa liste lui-même ?",
+  "cta_text": "À cet âge, l'enfant peut ajouter ses envies, et la famille voit ce qui est déjà prévu. La surprise reste entière : il ne voit pas qui offre quoi.",
+  "faq": [
+    {
+      "q": "Un enfant de 10 ans peut-il avoir sa propre liste ?",
+      "a": "Oui : un parent peut tenir la liste de son enfant et la partager. Voir [les listes des enfants](/listes-enfants/)."
+    }
+  ]
+}

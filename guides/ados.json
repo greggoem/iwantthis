@@ -1,0 +1,93 @@
+{
+  "order": 5,
+  "slug": "cadeaux-ados",
+  "kicker": "Ados et jeunes adultes",
+  "title": "Cadeaux pour ados : ce qu'ils mettent vraiment dans leur liste",
+  "seo_title": "Idées cadeaux pour ados 2026 : K-pop, manga, vinyles, audio",
+  "description": "Ce que les ados et jeunes adultes ajoutent à leur liste d'envies sur I Want This : albums K-pop, manga, vinyles, écouteurs, déco de chambre. Sélection disponible en Belgique.",
+  "summary": "Albums K-pop, manga, vinyles et écouteurs : leurs vraies envies.",
+  "updated": "2026-12-09",
+  "updated_label": "9 décembre 2026",
+  "intro": [
+    "Offrir à un ado, c'est souvent viser à côté : trop enfantin, pas le bon groupe, pas la bonne édition. La solution la plus simple reste de regarder ce qu'il a lui-même noté. Les listes d'envies des ados sur I Want This sont très précises : un album dans une version donnée, le tome suivant d'un manga, un modèle d'écouteurs.",
+    "Voici les envies qui reviennent dans leurs listes, regroupées par thème. Nous ne montrons jamais qui les a ajoutées."
+  ],
+  "tips_title": "Le piège des éditions",
+  "tips": [
+    "<strong>Albums K-pop.</strong> Un même album existe souvent en plusieurs versions (couleur, membre du groupe, cartes photo). La version notée dans la liste n'est pas un détail.",
+    "<strong>Manga et BD.</strong> Vérifiez le numéro du tome : offrir le tome 9 à qui attend le 10 est un classique.",
+    "<strong>Vinyle ou CD ?</strong> Demandez s'il y a une platine à la maison avant d'offrir un vinyle."
+  ],
+  "sections": [
+    {
+      "title": "Musique",
+      "sub": "K-pop, pop et vinyles : la musique se collectionne aussi en objet.",
+      "items": [
+        {
+          "name": "Stray Kids — THIS et THAT, vinyle gris édition limitée",
+          "url": "https://www.fr.fnac.be/a23346087/Stray-Kids-THIS-et-THAT-MOONSTONE-Edition-Limitee-Exclusivite-Fnac-Vinyle-Gris-Vinyle-album",
+          "text": "Une édition limitée en vinyle d'un groupe de K-pop présent dans plusieurs envies du site. Pour un fan, l'objet compte autant que la musique."
+        },
+        {
+          "name": "ILLIT — 4e mini-album, avec cartes photo",
+          "url": "https://www.amazon.com.be/dp/B0H3JWXDQY",
+          "text": "Les albums K-pop se vendent avec livret et cartes photo à collectionner, et en plusieurs versions. Celui-ci a été ajouté dans une version précise : c'est elle qu'il faut offrir."
+        },
+        {
+          "name": "Un album d'ATEEZ",
+          "url": "https://www.amazon.com.be/dp/B0HRV19KR4",
+          "text": "Autre groupe de K-pop qui revient dans les listes. Si votre ado en est fan, sa liste vous dira exactement quel album il lui manque."
+        },
+        {
+          "name": "Billie Eilish — Hit Me Hard and Soft, en CD",
+          "url": "https://www.fr.fnac.be/a19860754/BILLIE-EILISH-HIT-ME-HARD-AND-SOFT-CD-album",
+          "text": "L'album de Billie Eilish noté dans une liste du site. Le CD reste un cadeau abordable, à glisser à côté d'un plus gros paquet."
+        }
+      ]
+    },
+    {
+      "title": "Lire",
+      "sub": "Le manga reste en tête des envies de lecture à cet âge.",
+      "items": [
+        {
+          "name": "Ton visage au clair de lune, tome 10",
+          "url": "https://www.fr.fnac.be/a22561805/Ton-visage-au-clair-de-lune-Ton-visage-au-clair-de-lune-T10-Mika-Yamamori",
+          "text": "Une série de Mika Yamamori, dont les tomes 9 et 10 ont été ajoutés dans une liste du site. Le cas typique où la liste évite d'offrir le mauvais tome."
+        },
+        {
+          "name": "Spy x Family, tome 17",
+          "url": "https://www.fr.fnac.be/a23176476/Spy-x-Family-Spy-x-Family-tome-17-Tatsuya-Endo",
+          "text": "La série de Tatsuya Endo, entre espionnage et comédie familiale. Petit prix, grand plaisir pour qui suit la série."
+        }
+      ]
+    },
+    {
+      "title": "Écouter et décorer",
+      "sub": "Le son partout, et une chambre à son image.",
+      "items": [
+        {
+          "name": "Apple AirPods 4",
+          "url": "https://www.amazon.com.be/dp/B0DGHWD7CT",
+          "text": "Les écouteurs sans fil d'Apple, notés dans une liste du site. Un gros cadeau qui se prête bien à une participation à plusieurs."
+        },
+        {
+          "name": "JBL Clip 5",
+          "url": "https://www.coolblue.be/en/product/940574/jbl-clip-5-black.html",
+          "text": "Une petite enceinte Bluetooth avec un mousqueton, à accrocher au sac. Le genre de cadeau qui sert tous les jours."
+        },
+        {
+          "name": "Bouchons d'oreilles Loop Experience 2",
+          "url": "https://www.bol.com/be/fr/p/bouchons-d-oreilles-loop-experience-2-protection-auditive-certifiee-pour-les-concerts-et-festivals-evenements-live-musiciens-sports-dj-et-vie-nocturne-reduction-du-bruit-17-db/9300000183949685/",
+          "text": "Des bouchons pensés pour les concerts et festivals : ils baissent le volume sans couper la musique. Un cadeau malin pour un ado qui sort."
+        },
+        {
+          "name": "Lampe coucher de soleil",
+          "url": "https://www.amazon.com.be/dp/B0DXK72BPS",
+          "text": "Une lampe qui projette un halo orangé sur le mur, comme un coucher de soleil. Petit prix, grand effet dans une chambre."
+        }
+      ]
+    }
+  ],
+  "cta_title": "Laissez-les faire leur liste",
+  "cta_text": "Un ado sait ce qu'il veut. Avec une liste partagée, la famille le voit aussi, et chacun indique ce qu'il offre sans gâcher la surprise."
+}

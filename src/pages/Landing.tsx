@@ -34,9 +34,9 @@ const ROWS = [
 
 // Exemple public de liste (liens partenaires Amazon avec l'ID de suivi de chaque boutique, vérifiables sans compte)
 const EXAMPLE: { e: string; t: string; store: string; href: string }[] = [
-  { e: '🍎', t: 'HABA — Mon premier verger', store: 'Amazon.com.be', href: 'https://www.amazon.com.be/dp/B002C9M6F4?tag=iwantthis016-21' },
-  { e: '🚂', t: 'LEGO DUPLO — Le train d\'aventures interactif', store: 'Amazon.com.be', href: 'https://www.amazon.com.be/dp/B0CWH4J73Z?tag=iwantthis016-21' },
-  { e: '🧩', t: 'Ravensburger — 3 puzzles « Chantier »', store: 'Amazon.com.be', href: 'https://www.amazon.com.be/dp/B00ZP3M5JG?tag=iwantthis016-21' },
+  { e: '🍎', t: 'HABA — Mon premier verger', store: 'Amazon.com.be', href: 'https://www.amazon.com.be/dp/B002C9M6F4' },
+  { e: '🚂', t: 'LEGO DUPLO — Le train d\'aventures interactif', store: 'Amazon.com.be', href: 'https://www.amazon.com.be/dp/B0CWH4J73Z' },
+  { e: '🧩', t: 'Ravensburger — 3 puzzles « Chantier »', store: 'Amazon.com.be', href: 'https://www.amazon.com.be/dp/B00ZP3M5JG' },
   { e: '🃏', t: 'Dobble Kids', store: 'Amazon.fr', href: 'https://www.amazon.fr/dp/B08R7VGQKY?tag=iwantthis0e2-21' },
   { e: '🖍️', t: 'Crayola — Coffret de coloriage 140 pièces', store: 'Amazon.nl', href: 'https://www.amazon.nl/dp/B00CI6J5JQ?tag=iwantthis05-21' },
 ]
@@ -66,7 +66,7 @@ export default function Landing() {
               <Link className="btn btn-primary btn-lg" to="/login?mode=up">Créer ma liste <Icon name="arrow" size={18} /></Link>
               <Link className="btn btn-lg" to="/login">J'ai déjà un compte</Link>
             </div>
-            <p className="small muted land-note">Gratuit · sans application à installer · <a href="/exemple/">Voir un exemple de liste</a></p>
+            <p className="small muted land-note">Gratuit · sans application à installer · <a href="/exemple/">Voir un exemple de liste</a> · <a href="/idees/">Idées cadeaux</a></p>
           </div>
 
           <div className="land-mock" aria-hidden>
@@ -151,7 +151,7 @@ export default function Landing() {
 
       <footer className="footer">
         Certains liens vers des magasins sont des liens partenaires : le prix ne change pas pour vous, mais ils peuvent rapporter une petite commission au site. En tant que Partenaire Amazon, I Want This réalise un bénéfice sur les achats remplissant les conditions requises.
-        <br /><a href="/exemple/">Exemple de liste</a> · <a href="/liste-de-noel/">Liste de Noël</a> · <a href="/liste-anniversaire/">Liste d'anniversaire</a> · <a href="/secret-santa-bureau/">Secret Santa au bureau</a> · <a href="/tirage-au-sort/">Tirage au sort</a> · <a href="/listes-enfants/">Listes d'enfants</a><br /><a href="/comment-ca-marche/">Comment ça marche</a> · <a href="/presse.html">Presse</a> · <a href="/privacy.html">Confidentialité</a>
+        <br /><a href="/idees/">Idées cadeaux</a> · <a href="/exemple/">Exemple de liste</a> · <a href="/liste-de-noel/">Liste de Noël</a> · <a href="/liste-anniversaire/">Liste d'anniversaire</a> · <a href="/secret-santa-bureau/">Secret Santa au bureau</a> · <a href="/tirage-au-sort/">Tirage au sort</a> · <a href="/listes-enfants/">Listes d'enfants</a><br /><a href="/comment-ca-marche/">Comment ça marche</a> · <a href="/presse.html">Presse</a> · <a href="/privacy.html">Confidentialité</a>
       </footer>
     </div>
   )

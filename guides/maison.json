@@ -1,0 +1,106 @@
+{
+  "order": 9,
+  "slug": "cadeaux-maison-deco",
+  "kicker": "Maison et déco",
+  "title": "Cadeaux maison et déco : les objets les plus demandés",
+  "seo_title": "Idées cadeaux maison et déco : cuisine, ambiance, objets du quotidien",
+  "description": "Les cadeaux pour la maison que les membres d'I Want This mettent dans leur liste : cuisine, verres, éclairage, enceintes connectées, déco. Disponibles en Belgique.",
+  "summary": "Cuisine, éclairage et petits objets qui changent le quotidien.",
+  "updated": "2026-12-09",
+  "updated_label": "9 décembre 2026",
+  "intro": [
+    "Sur I Want This, une bonne part des envies des adultes concernent la maison : un ustensile de cuisine qu'on n'ose pas s'acheter, des verres pour recevoir, une lumière plus douce pour le salon. Ce sont des cadeaux qu'on utilise tous les jours, et qui rappellent souvent celui ou celle qui les a offerts.",
+    "Voici les envies maison qui reviennent dans les listes du site, dont plusieurs ont été ajoutées par des membres différents."
+  ],
+  "tips_title": "Un cadeau maison réussi",
+  "tips": [
+    "<strong>Respectez le style</strong> de la maison : la liste dit souvent la couleur ou la matière préférée.",
+    "<strong>Évitez les doublons</strong> d'ustensiles : deux cuiseurs à œufs, c'est un de trop. Une liste partagée règle la question.",
+    "<strong>Pour un couple</strong>, un cadeau maison commun fait plaisir aux deux."
+  ],
+  "sections": [
+    {
+      "title": "En cuisine",
+      "sub": "Les ustensiles qu'on n'achète pas pour soi.",
+      "items": [
+        {
+          "name": "Planche à découper double face en titane et paille de blé",
+          "url": "https://www.amazon.com.be/dp/B0DZVK3RXR",
+          "popular": true,
+          "text": "L'envie maison ajoutée par le plus de membres. Deux faces, deux usages, et un dessous antidérapant. Voir aussi le palmarès de décembre."
+        },
+        {
+          "name": "Krups — cuiseur à œufs électrique 7 œufs",
+          "url": "https://www.amazon.com.be/dp/B0CGZNPW1R",
+          "text": "Des œufs à la coque, mollets ou durs, cuits juste comme il faut, avec coupe-œuf et porte-œufs. Le petit appareil des petits-déjeuners du dimanche."
+        },
+        {
+          "name": "Ember Mug 2 — tasse chauffante intelligente",
+          "url": "https://www.amazon.fr/dp/B07Z5H4TF5",
+          "text": "Une tasse qui garde le café ou le thé à la température choisie. Le cadeau de luxe pour qui oublie toujours sa tasse sur le bureau."
+        }
+      ]
+    },
+    {
+      "title": "Pour recevoir",
+      "sub": "Les beaux objets de la table et de l'apéro.",
+      "items": [
+        {
+          "name": "Verres Aperol Spritz 450 ml, lot de 6",
+          "url": "https://www.amazon.com.be/dp/B0D25SRRHV",
+          "text": "Les grands verres à pied du spritz, pour l'apéro d'été… ou d'hiver. Noté dans une liste du site."
+        },
+        {
+          "name": "Verres à latte macchiato à double paroi, lot de 2",
+          "url": "https://www.amazon.com.be/dp/B07BHLZV1Z",
+          "text": "Des verres en borosilicate où le café semble flotter, qui ne brûlent pas les doigts. Un joli cadeau pour un amateur de café."
+        }
+      ]
+    },
+    {
+      "title": "Lumière et ambiance",
+      "sub": "Pour des soirées plus douces.",
+      "items": [
+        {
+          "name": "Réveil lumière lever de soleil",
+          "url": "https://www.amazon.com.be/dp/B0GXFGHR6K",
+          "text": "Un réveil qui allume progressivement la lumière avant de sonner, pour des matins d'hiver moins brutaux. Noté dans une liste du site."
+        },
+        {
+          "name": "Bougies chauffe-plat LED",
+          "url": "https://www.amazon.com.be/dp/B0H5CM7Y6J",
+          "text": "L'ambiance des bougies, sans flamme ni cire qui coule : pratique avec des enfants ou des animaux. Une envie notée sur le site."
+        },
+        {
+          "name": "Diffuseur à bâtonnets Paddywax Apothecary",
+          "url": "https://www.majoliebougie.com/diffuseurs-a-batonnets/7047-apothecary-3fl-oz-amber-glass-diffuser-amber-smoke.html",
+          "popular": true,
+          "text": "Un parfum d'intérieur boisé et fumé dans un flacon ambré, repéré dans plusieurs listes."
+        }
+      ]
+    },
+    {
+      "title": "Maison connectée et loisirs",
+      "sub": "Les cadeaux qu'on partage en famille.",
+      "items": [
+        {
+          "name": "Google Home Speaker, crème",
+          "url": "https://www.coolblue.be/fr/produit/980572/google-home-speaker-creme.html",
+          "text": "Une enceinte connectée pour la musique, la radio et les questions du quotidien. Notée dans une liste du site."
+        },
+        {
+          "name": "Plateau à puzzle avec tiroirs, 1000 à 1500 pièces",
+          "url": "https://www.amazon.com.be/dp/B0BR53V7GN",
+          "text": "Un plateau qui range un puzzle en cours et ses pièces triées dans des tiroirs. Pour les familles où le puzzle de Noël occupe la table de la salle à manger."
+        },
+        {
+          "name": "Mangeoire à oiseaux Windhager",
+          "url": "https://www.amazon.com.be/dp/B00OIYOEI8",
+          "text": "Un silo à graines à suspendre au jardin ou au balcon. Un cadeau simple qui fait venir les mésanges tout l'hiver."
+        }
+      ]
+    }
+  ],
+  "cta_title": "Une liste pour la maison",
+  "cta_text": "Crémaillère, mariage, Noël : notez vos envies pour la maison et partagez la liste. Chacun voit ce qui est déjà offert."
+}

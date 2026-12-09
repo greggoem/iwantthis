@@ -1,0 +1,99 @@
+{
+  "order": 6,
+  "slug": "idees-cadeaux-elle",
+  "kicker": "Pour elle",
+  "title": "Idées cadeaux pour elle",
+  "seo_title": "Idées cadeaux de Noël pour elle : mode douce, beauté, maison",
+  "description": "Idées de cadeaux pour une femme, tirées des listes d'envies I Want This : cachemire, linge de bain, beauté, bougies, livres. Disponibles en Belgique.",
+  "summary": "Cachemire, salle de bain, beauté et bougies : les envies qui reviennent.",
+  "updated": "2026-12-09",
+  "updated_label": "9 décembre 2026",
+  "intro": [
+    "Les listes d'envies des femmes sur I Want This ont un point commun : beaucoup de matières douces et d'objets pour prendre soin de soi. Cachemire, serviettes épaisses, bougies parfumées et petits appareils de beauté y reviennent souvent.",
+    "Cette sélection reprend ces envies, dont plusieurs ont été ajoutées par des membres différents. Pour les vêtements, la liste de la personne indique en général la taille et la couleur : c'est le moment de la consulter."
+  ],
+  "tips_title": "Pour viser juste",
+  "tips": [
+    "<strong>Taille et couleur.</strong> Pour un vêtement, la liste est le seul endroit où elles sont notées sans avoir à demander.",
+    "<strong>Parfums et bougies.</strong> Les senteurs sont très personnelles : offrez celle qui est dans la liste, pas une voisine.",
+    "<strong>Un beau cadeau à plusieurs.</strong> Pour une pièce en cachemire, proposez une participation commune aux autres invités."
+  ],
+  "sections": [
+    {
+      "title": "Douceur",
+      "sub": "Les matières qu'on a envie de porter tout l'hiver.",
+      "items": [
+        {
+          "name": "Cagoule en cachemire Kujten",
+          "url": "https://www.kujten.com/products/cagoule-sybel-jersey-kaki-chine-2002",
+          "popular": true,
+          "text": "Une cagoule en jersey de cachemire, à porter comme un col montant. Repérée dans plusieurs listes du site."
+        },
+        {
+          "name": "T-shirt manches longues modal et cachemire Intimissimi",
+          "url": "https://www.intimissimi.com/be/fr/product/t-shirt_manches_longues_en_modal_avec_cachemire_ultra-leger_et_col_bateau-CLD28B.html",
+          "popular": true,
+          "text": "Un haut fin à col bateau, en modal mêlé de cachemire, qui se glisse sous un pull. Repéré dans plusieurs listes."
+        },
+        {
+          "name": "Écharpe tube 100 % cachemire",
+          "url": "https://www.amazon.fr/dp/B0BH33TYVH",
+          "text": "Un tour de cou en cachemire, sans bouts qui pendent. Une alternative plus abordable aux grandes marques, notée dans une liste du site."
+        },
+        {
+          "name": "Mocassins Marceau de Sézane",
+          "url": "https://www.sezane.com/eu-en/product/marceau-loafers/mocha",
+          "popular": true,
+          "text": "Des mocassins brun foncé, ajoutés par plusieurs membres. La pointure est indispensable : vérifiez-la dans la liste."
+        }
+      ]
+    },
+    {
+      "title": "Salle de bain",
+      "sub": "Le coin qu'on aime rendre plus confortable.",
+      "items": [
+        {
+          "name": "Serviette de bain moelleuse Bonsoirs, motif Piano Rouge",
+          "url": "https://www.bonsoirs.com/fr-be/products/serviette-de-bain-moelleuse-piano-rouge",
+          "popular": true,
+          "text": "Le linge de bain épais de Bonsoirs, motif rayé rouge, ajouté dans plusieurs listes. Notez le format : plusieurs tailles existent."
+        },
+        {
+          "name": "Chaussons « serviette de bain » de Zara",
+          "url": "https://www.zara.com/be/fr/chaussons-serviette-de-bain-p12601500.html",
+          "popular": true,
+          "text": "Des chaussons en tissu éponge, pour sortir du bain sans avoir froid aux pieds. Un petit cadeau à associer à la serviette ci-dessus."
+        },
+        {
+          "name": "BaByliss — Brosse soufflante",
+          "url": "https://www.amazon.com.be/dp/B0DDCHNPBR",
+          "text": "Une brosse qui sèche et met en forme en même temps. Un appareil de beauté noté dans une liste du site, qui fait gagner du temps le matin."
+        }
+      ]
+    },
+    {
+      "title": "Ambiance et lecture",
+      "sub": "Pour les soirées d'hiver à la maison.",
+      "items": [
+        {
+          "name": "Bougie Paddywax Apothecary, Amber & Smoke",
+          "url": "https://www.majoliebougie.com/paddywax-apothecary/28-amber-and-smoke-apothecary-candle-paddywax.html",
+          "popular": true,
+          "text": "Une bougie en pot de verre ambré, senteur boisée et fumée, ajoutée par plusieurs membres. Elle existe aussi en diffuseur, voir le palmarès de décembre."
+        },
+        {
+          "name": "LEGO Botanicals — Le bouquet de tulipes",
+          "url": "https://www.lego.com/fr-be/product/tulip-bouquet-11501",
+          "text": "Des fleurs en briques qui ne fanent jamais : on les construit, puis on les met dans un vase. Un cadeau original, noté dans une liste du site."
+        },
+        {
+          "name": "Ottolenghi — Flavour",
+          "url": "https://www.amazon.fr/dp/1785038931",
+          "text": "Le livre de cuisine de Yotam Ottolenghi consacré aux légumes et aux saveurs, ici en édition anglaise. Pour celles qui aiment cuisiner et recevoir."
+        }
+      ]
+    }
+  ],
+  "cta_title": "Sa liste, plutôt qu'une devinette",
+  "cta_text": "Invitez-la à noter ses envies sur I Want This : vous saurez quoi offrir, et les autres verront ce qui est déjà pris."
+}

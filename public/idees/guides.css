@@ -90,7 +90,7 @@ section.text { max-width: 50rem; }
 .pin { display: flex; flex-direction: column; background: var(--surface); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); transition: transform .18s ease, box-shadow .18s ease; }
 .pin:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
 .pin-media { position: relative; flex: none; aspect-ratio: 4 / 3; background: var(--tile); }
-.pin-media > a { display: block; width: 100%; height: 100%; }
+.pin-media > a:not(.save) { display: block; width: 100%; height: 100%; }
 .pin-media img { display: block; width: 100%; height: 100%; object-fit: contain; padding: 16px; mix-blend-mode: multiply; }
 .ph { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; font-size: 2.6rem; }
 .badge { position: absolute; left: 10px; top: 10px; white-space: nowrap; max-width: calc(100% - 20px); overflow: hidden; text-overflow: ellipsis; font-size: .72rem; font-weight: 700; color: #b4361a; background: rgba(255, 255, 255, .94); border-radius: 999px; padding: .25rem .6rem; box-shadow: 0 1px 4px rgba(0, 0, 0, .08); }

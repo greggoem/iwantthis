@@ -234,6 +234,21 @@ select { width: auto; max-width: 100%; }
 .land-ex-t { flex: 1; min-width: 0; font-weight: 600; }
 .land-example a { flex: none; font-size: .9rem; font-weight: 600; white-space: nowrap; }
 @media (max-width: 560px) { .land-example li { flex-wrap: wrap; row-gap: .2rem; } .land-ex-t { flex-basis: calc(100% - 3rem); } .land-example a { margin-left: 2.9rem; } }
+/* Accueil : sélections « Idées cadeaux » */
+.land-ideas-sub { text-align: center; color: var(--ink-2); max-width: 40rem; margin: -1.4rem auto 2rem; }
+.land-ideas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; margin-bottom: 1.6rem; }
+.land-idea { display: flex; flex-direction: column; gap: .3rem; padding: 10px 10px 1rem; border-radius: 20px; background: var(--bg); border: 1px solid var(--line); color: var(--ink); text-decoration: none; transition: transform .18s ease, box-shadow .18s ease; }
+.land-idea:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+.land-idea > :not(.land-idea-pics) { padding: 0 .4rem; }
+.land-idea strong { font-size: 1.02rem; line-height: 1.25; letter-spacing: -.02em; }
+.land-idea-pics { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 6px; height: 170px; margin-bottom: .55rem; }
+.land-idea-pics .p { display: block; min-height: 0; border-radius: 13px; overflow: hidden; background: #f5f2ee; }
+.land-idea-pics .p0 { grid-row: span 2; }
+.land-idea-pics img { display: block; width: 100%; height: 100%; object-fit: contain; padding: 8px; mix-blend-mode: multiply; }
+.land-idea-k { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--accent); }
+.land-idea-n { font-size: .82rem; font-weight: 700; margin-top: .25rem; }
+@media (max-width: 860px) { .land-ideas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 540px) { .land-ideas { grid-template-columns: 1fr; } .land-idea-pics { height: 190px; } }
 .land-feat { display: flex; gap: 1rem; align-items: flex-start; }
 .land-ico { width: 46px; height: 46px; border-radius: 13px; border: 1px solid var(--line); display: grid; place-items: center; flex: none; background: var(--bg); }
 .land-faq { background: var(--surface); border: 1px solid var(--line); border-radius: 13px; padding: .9rem 1.1rem; margin-bottom: .55rem; }

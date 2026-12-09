@@ -1,0 +1,121 @@
+{
+  "order": 3,
+  "slug": "cadeaux-noel-6-8-ans",
+  "kicker": "Enfants · 6 à 8 ans",
+  "title": "Cadeaux de Noël pour les 6 à 8 ans",
+  "seo_title": "Cadeaux de Noël 2026 pour enfants de 6 à 8 ans : jeux, livres, créativité",
+  "description": "Idées de cadeaux de Noël pour enfants de 6 à 8 ans : jeux de société, livres et BD, loisirs créatifs, jouets pour bouger. Sélection tirée de vraies listes d'envies, disponible en Belgique.",
+  "summary": "Jeux de société, premières BD, slime et voitures télécommandées.",
+  "updated": "2026-12-09",
+  "updated_label": "9 décembre 2026",
+  "intro": [
+    "À 6 ans, on lit ses premiers mots, on veut gagner aux jeux de société et on a des avis très tranchés sur ce qu'on veut pour Noël. Les listes d'envies de cet âge mélangent souvent un jouet vu à l'école, un livre et une activité à faire à plusieurs.",
+    "Cette page rassemble des envies notées par des parents dans la liste de leur enfant sur I Want This, complétées par des valeurs sûres. Nous indiquons l'âge conseillé ; le prix exact s'affiche sur la page du magasin."
+  ],
+  "tips_title": "Les bons réflexes",
+  "tips": [
+    "<strong>Demandez la lettre.</strong> À cet âge, l'enfant peut écrire ou dicter sa liste : c'est le meilleur point de départ.",
+    "<strong>Un livre dans chaque liste.</strong> Il se glisse facilement à côté d'un plus gros cadeau, et il est rarement offert en double si la liste est partagée.",
+    "<strong>Vérifiez l'âge sur la boîte.</strong> Les jeux de société indiquent un âge minimum : il compte vraiment pour le plaisir de jouer."
+  ],
+  "sections": [
+    {
+      "title": "Jeux de société",
+      "sub": "Des parties courtes, qu'on peut jouer en famille sans s'ennuyer.",
+      "items": [
+        {
+          "name": "Exploding Kittens — le jeu de plateau",
+          "url": "https://www.dreamland.be/fr/produits/exploding-kittens-the-board-game-fr/02258782",
+          "age": "7 ans et +",
+          "text": "La version plateau du jeu de cartes aux chatons explosifs, ajoutée dans une liste sur le site. Des règles simples, beaucoup de rires, et des parties qui ne traînent pas."
+        },
+        {
+          "name": "1000 Bornes",
+          "url": "https://www.amazon.com.be/dp/B00H9Z05QS",
+          "age": "7 ans et +",
+          "text": "Le jeu de cartes de course automobile que les parents connaissent depuis leur propre enfance. Il apprend à compter jusqu'à 1000 sans s'en rendre compte."
+        },
+        {
+          "name": "Dobble Kids",
+          "url": "https://www.amazon.com.be/dp/B08R7VGQKY",
+          "age": "4-6 ans",
+          "text": "Pour les plus jeunes de la tranche ou les petits frères et sœurs : trouver le seul animal commun entre deux cartes, le plus vite possible."
+        }
+      ]
+    },
+    {
+      "title": "Lire",
+      "sub": "Albums et BD : les cadeaux qui se relisent.",
+      "items": [
+        {
+          "name": "La reine des fourmis a disparu",
+          "url": "https://www.amazon.com.be/dp/2226514406",
+          "age": "5-8 ans",
+          "text": "Un album illustré d'Albin Michel Jeunesse, noté dans une liste d'enfant sur le site. À lire à deux voix, en prenant le temps de regarder les images."
+        },
+        {
+          "name": "Le retour de la reine des fourmis",
+          "url": "https://www.amazon.com.be/dp/2226505881",
+          "age": "5-8 ans",
+          "text": "La suite de l'album ci-dessus, notée dans la même liste. Offrir les deux évite la frustration de ne pas connaître la suite."
+        },
+        {
+          "name": "Un album des Schtroumpfs",
+          "url": "https://www.amazon.com.be/dp/2808217951",
+          "age": "6 ans et +",
+          "text": "Un classique belge qui fait le pont entre les générations : les grands-parents l'ont lu, les enfants le découvrent. Une envie notée sur le site."
+        }
+      ]
+    },
+    {
+      "title": "Créer et bricoler",
+      "sub": "Pour les mains qui ne tiennent pas en place.",
+      "items": [
+        {
+          "name": "ZURU Slime Mart — kit de slime",
+          "url": "https://www.bol.com/be/fr/p/zuru-slime-mart-kit-de-jeu-slime-creez-votre-propre-nourriture-en-slime-nourriture-jouet-realiste-coffret-creatif-avec-accessoires-des-6-ans/9300000449229899/",
+          "age": "6 ans et +",
+          "text": "De quoi fabriquer de la fausse nourriture en slime, avec des accessoires de marchande. Une envie notée dans une liste d'enfant sur le site."
+        },
+        {
+          "name": "Crayola — Coffret de coloriage 140 pièces",
+          "url": "https://www.amazon.com.be/dp/B00CI6J5JQ",
+          "age": "5-8 ans",
+          "text": "Feutres, crayons et craies dans une mallette qui se range. Un cadeau qui sert toute l'année, et qui remplace avantageusement les crayons dispersés dans la maison."
+        },
+        {
+          "name": "Ravensburger — 3 puzzles de 49 pièces, véhicules de chantier",
+          "url": "https://www.amazon.com.be/dp/B00ZP3M5JG",
+          "age": "5-6 ans",
+          "text": "Trois puzzles à la difficulté adaptée, pour les fans de grues et de pelleteuses. Le format idéal pour un dimanche après-midi."
+        }
+      ]
+    },
+    {
+      "title": "Bouger",
+      "sub": "Pour dépenser de l'énergie, dedans comme dehors.",
+      "items": [
+        {
+          "name": "Voiture télécommandée tout-terrain Revvix",
+          "url": "https://www.bol.com/be/fr/p/revvix-voiture-de-course-telecommandee-avec-2-batteries-rc-car-buggy-tout-terrain-drift-pour-garcons-filles-et-adultes-monster-truck-radiocommande-pour-l-exterieur-bestuurbare-auto/9300000242118363/",
+          "age": "6 ans et +",
+          "text": "Un buggy tout-terrain livré avec deux batteries, pour jouer plus longtemps. Une envie ajoutée sur le site ; prévoyez un adulte pour la première charge."
+        },
+        {
+          "name": "Jokari en bois",
+          "url": "https://www.dreamland.be/fr/produits/entraineur-de-tennis-jokari-luxe-en-bois/00816564",
+          "age": "6 ans et +",
+          "text": "La balle reliée à son socle par un élastique : on joue seul ou à deux, sans courir après la balle. Un jouet d'extérieur simple qui ne prend pas de place."
+        }
+      ]
+    }
+  ],
+  "cta_title": "Faites la liste de votre enfant",
+  "cta_text": "Ajoutez ses envies en un clic, partagez la liste avec la famille : chacun indique ce qu'il offre, sans doublon et sans gâcher la surprise.",
+  "faq": [
+    {
+      "q": "Mon enfant a déjà une liste : comment la partager ?",
+      "a": "Sur I Want This, un parent tient la liste de son enfant et la partage par un simple lien. Voir [les listes des enfants](/listes-enfants/)."
+    }
+  ]
+}

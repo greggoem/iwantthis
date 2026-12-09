@@ -1,0 +1,65 @@
+{
+  "order": 10,
+  "slug": "eviter-les-cadeaux-en-double",
+  "kicker": "Le guide",
+  "title": "Comment éviter les cadeaux en double, sans gâcher la surprise",
+  "seo_title": "Éviter les cadeaux en double à Noël : le guide de la liste partagée en famille",
+  "description": "Cadeaux en double, surprises gâchées, groupes WhatsApp qui débordent : comment organiser les cadeaux de Noël en famille avec une liste d'envies partagée. Le guide pratique d'I Want This.",
+  "summary": "La méthode, pas à pas, pour une fête sans doublon ni surprise gâchée.",
+  "updated": "2026-12-09",
+  "updated_label": "9 décembre 2026",
+  "intro": [
+    "Chaque fin d'année, les mêmes questions circulent dans les groupes WhatsApp familiaux : « Qu'est-ce qui lui ferait plaisir ? », « Quelqu'un a déjà pris le livre ? ». Les idées s'éparpillent entre messages, mails et post-it. Résultat : des cadeaux en double, des surprises gâchées et beaucoup d'objets qui finissent au grenier.",
+    "J'ai créé I Want This pour ma propre famille : quatre enfants, des grands-parents, des parrains et des marraines, et une logistique des cadeaux devenue un vrai casse-tête. Voici la méthode qui a fonctionné chez nous, que vous utilisiez notre site ou non. — Gregory Goemaere"
+  ],
+  "sections": [
+    {
+      "title": "Pourquoi on offre en double",
+      "paragraphs": [
+        "Le doublon n'est presque jamais une question de goût : c'est un problème d'information. Deux personnes ont la même bonne idée au même moment, et aucune ne sait que l'autre l'a déjà achetée.",
+        "Demander à la personne qui reçoit ne règle rien : soit elle refuse de dire ce qu'elle veut, soit elle le dit à tout le monde, et la surprise disparaît. Et le groupe familial où chacun annonce ce qu'il offre finit toujours par être lu… par la personne concernée."
+      ]
+    },
+    {
+      "title": "La méthode en quatre étapes",
+      "list": [
+        "**Chacun note ses envies au même endroit.** Une liste par personne, avec le lien du magasin, la taille, la couleur ou l'édition voulue. Pour les enfants, un parent tient la liste.",
+        "**On partage la liste par un seul lien.** Pas de tableau à mettre à jour, pas de pièce jointe : le lien suffit, sur WhatsApp ou par mail.",
+        "**On indique ce qu'on offre.** Quand vous prenez un cadeau, vous le signalez dans la liste. Les autres le voient tout de suite ; la personne qui reçoit, elle, ne voit rien.",
+        "**La surprise reste entière jusqu'au jour J.** Ce qui a été offert n'apparaît pour le destinataire qu'après la fête."
+      ]
+    },
+    {
+      "title": "Les cas difficiles",
+      "list": [
+        "**« Je n'ai besoin de rien. »** Demandez trois envies, même petites. Un livre, une bougie, un vinyle : une liste courte vaut mieux qu'une devinette.",
+        "**Le gros cadeau.** Une console ou une trottinette se prête bien à un cadeau commun : une personne organise, les autres participent.",
+        "**Les enfants.** Les grands-parents, parrains et marraines veulent tous gâter le même enfant. Une liste par enfant, partagée à toute la famille, évite les trois peluches identiques.",
+        "**Le Secret Santa.** Quand chacun n'offre qu'à une personne tirée au sort, il faut un tirage fiable et une mini-liste par participant. Voir [le tirage au sort](/tirage-au-sort/) et [le Secret Santa au bureau](/secret-santa-bureau/)."
+      ]
+    },
+    {
+      "title": "Ce que fait I Want This",
+      "paragraphs": [
+        "I Want This est un site belge et gratuit qui applique exactement cette méthode. On ajoute des idées depuis n'importe quel magasin en ligne, on partage sa liste en un lien, et les proches indiquent ce qu'ils offrent sans que la personne qui reçoit le voie. Le site s'installe sur le téléphone comme une application, et une extension pour Chrome, Edge et Firefox permet d'ajouter une envie en un clic depuis un site marchand.",
+        "Pour trouver l'inspiration, nos [idées cadeaux](/idees/) partent de ce que les membres mettent vraiment dans leur liste, par âge et par personne. Et pour voir à quoi ressemble une liste, voici [un exemple](/exemple/)."
+      ]
+    }
+  ],
+  "cta_title": "Essayez pour cette fin d'année",
+  "cta_text": "Créez votre liste en deux minutes, partagez-la avec la famille, et laissez chacun indiquer ce qu'il offre.",
+  "faq": [
+    {
+      "q": "La personne qui reçoit voit-elle qui offre quoi ?",
+      "a": "Non. Les autres invités voient ce qui est déjà pris ; la personne qui reçoit ne le découvre qu'après la fête."
+    },
+    {
+      "q": "Faut-il que tout le monde crée un compte ?",
+      "a": "Pour indiquer ce qu'on offre, oui : c'est ce qui permet de garder la surprise. La création du compte est gratuite."
+    },
+    {
+      "q": "Et pour les enfants qui n'ont pas d'adresse e-mail ?",
+      "a": "Un parent tient la liste de son enfant et la partage. Voir [les listes des enfants](/listes-enfants/)."
+    }
+  ]
+}

@@ -20,8 +20,8 @@ depuis le site du magasin). SHOW_AMAZON_IMAGES = False masque d'un coup toutes l
 de couleur. Pas de prix affiché.
 
 Liens partenaires : mêmes identifiants que la table Supabase `affiliate_programs` (programmes actifs).
-AMAZON_BE_TAG est vide tant que le nouvel identifiant Amazon Belgique n'est pas attribué : les liens
-amazon.com.be partent alors sans identifiant. Le mettre à jour puis relancer le script.
+AMAZON_BE_TAG : identifiant Amazon Belgique (iwantthis08-21 depuis le 09/12/2026). Vide = liens amazon.com.be
+sans identifiant. Après un changement, relancer le script.
 Le bouton « Ajouter à ma liste » envoie le lien SANS identifiant : le site l'ajoute lui-même à l'affichage.
 """
 import html
@@ -34,7 +34,7 @@ SITE = "https://iwantthis.gift"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "public" / "idees"
 
-AMAZON_BE_TAG = ""  # nouvel identifiant Amazon Belgique, à remplir dès qu'Amazon l'attribue
+AMAZON_BE_TAG = "iwantthis08-21"  # identifiant Amazon Belgique (nouvelle demande du 09/12/2026)
 SHOW_AMAZON_IMAGES = False  # True : affiche aussi les photos hébergées par Amazon (m.media-amazon.com)
 
 IMAGES = json.loads((pathlib.Path(__file__).parent / "data" / "images.json").read_text(encoding="utf-8"))

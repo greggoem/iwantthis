@@ -5,3 +5,4 @@ dist
 playwright-report
 test-results
 resultats-tests.json
+server/.indexnow-derniere.json

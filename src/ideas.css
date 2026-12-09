@@ -32,6 +32,8 @@
 .ideas .pin-media > a { display: block; }
 .ideas .pin-media img { display: block; width: 100%; height: auto; max-height: 380px; object-fit: contain; padding: 14px; mix-blend-mode: multiply; }
 .ideas .ph { display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 5; font-size: 2.6rem; width: 100%; background: #ffe4dc; }
+.ideas .ph-text { flex-direction: column; gap: .4rem; aspect-ratio: 1 / 1; padding: 1.2rem; text-align: center; font-size: 1.15rem; font-weight: 800; line-height: 1.2; letter-spacing: -.02em; color: var(--ink); }
+.ideas .ph-text span { font-size: 1.8rem; }
 .ideas .badge { position: absolute; left: 10px; top: 10px; white-space: nowrap; max-width: calc(100% - 20px); overflow: hidden; text-overflow: ellipsis; font-size: .72rem; font-weight: 700; color: #b4361a; background: rgba(255, 255, 255, .94); border-radius: 999px; padding: .25rem .6rem; box-shadow: 0 1px 4px rgba(0, 0, 0, .08); }
 .ideas .save { position: absolute; right: 10px; top: 10px; text-decoration: none; font-size: .82rem; font-weight: 700; color: #fff; background: var(--accent); border-radius: 999px; padding: .45rem .8rem; box-shadow: 0 2px 8px rgba(255, 90, 54, .35); transition: opacity .15s ease, transform .15s ease; }
 .ideas .save:hover { transform: scale(1.05); }

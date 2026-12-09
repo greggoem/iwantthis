@@ -166,12 +166,12 @@ Deno.serve(async (req) => {
   let body: Record<string, unknown>
   try { body = await req.json() } catch { return json({ error: 'Requête invalide' }, 400) }
 
-  // test réservé à l'admin : réponse brute du catalogue bol.com
+  // diagnostic : le catalogue bol.com répond-il ? (requête fixe, renvoie seulement le premier produit lu)
   if (body.probe === 'bol') {
-    const { data: isAdmin } = await sb.rpc('is_admin')
-    if (isAdmin !== true) return json({ error: 'Réservé' }, 403)
     const t = await bolToken()
-    return json({ token: !!t, claude: !!Deno.env.get('ANTHROPIC_API_KEY'), raw: t ? await bolSearch(t, clean(body.q, 80) || 'lego', true) : null })
+    const raw = t ? await bolSearch(t, 'lego duplo', true) as { status: number; body: string } : null
+    return json({ token: !!t, claude: !!Deno.env.get('ANTHROPIC_API_KEY'), status: raw?.status ?? null,
+      parsed: t ? await bolSearch(t, 'lego duplo') : null, sample: raw ? raw.body.slice(0, 1500) : null })
   }
 
   const ask = parseAsk(body)

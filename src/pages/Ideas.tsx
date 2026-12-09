@@ -53,20 +53,27 @@ function Wall({ children }: { children: ReactNode }) {
   return <div className="pins" ref={ref}>{children}</div>
 }
 
-function Photo({ src, alt }: { src: string | null; alt: string }) {
+const TILE_COLORS = ['#ffe4dc', '#e3f0ff', '#e8f6e9', '#fff3cf', '#efe6ff', '#ffe6f0']
+function Photo({ src, alt, label }: { src: string | null; alt: string; label?: string }) {
   const [broken, setBroken] = useState(false)
-  if (!src || broken) return <span className="ph" aria-hidden="true">🎁</span>
+  if (!src || broken) {
+    if (label) {
+      const bg = TILE_COLORS[[...label].reduce((n, c) => n + c.charCodeAt(0), 0) % TILE_COLORS.length]
+      return <span className="ph ph-text" style={{ background: bg }} aria-hidden="true"><span>🎁</span>{label}</span>
+    }
+    return <span className="ph" aria-hidden="true">🎁</span>
+  }
   return <img src={src} alt={alt} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setBroken(true)} />
 }
 
-function Pin({ it, canAdd = true }: { it: Idea; canAdd?: boolean }) {
+function Pin({ it, canAdd = true, textCover = false }: { it: Idea; canAdd?: boolean; textCover?: boolean }) {
   const programs = useAffiliates()
   const link = buildLink(it.url, programs)
   const href = link?.href ?? it.url
   return (
     <article className="pin">
       <div className="pin-media">
-        <a href={href} target="_blank" rel="sponsored nofollow noopener" tabIndex={-1} aria-hidden="true"><Photo src={it.image} alt={it.name} /></a>
+        <a href={href} target="_blank" rel="sponsored nofollow noopener" tabIndex={-1} aria-hidden="true"><Photo src={it.image} alt={it.name} label={textCover ? it.name : undefined} /></a>
         {it.popular && <span className="badge" title="Ajouté par au moins deux comptes I Want This">Dans plusieurs listes</span>}
         {canAdd && <Link className="save" to={addHref(it)} aria-label={`Ajouter « ${it.name} » à ma liste`}>+ Ma liste</Link>}
       </div>
@@ -185,7 +192,7 @@ function Finder({ open }: { open: boolean }) {
         <div className="finder-results">
           <Wall>
             {results.map((r, i) => (
-              <Pin key={r.title + i} canAdd={ask.who !== 'other' && !!r.product}
+              <Pin key={r.title + i} canAdd={ask.who !== 'other'} textCover
                 it={{ name: r.title, text: r.why, url: r.product?.url ?? r.searchUrl, shop: r.product?.shop ?? 'bol.com',
                   image: r.product?.image ?? null, price: r.product?.price ?? null }} />
             ))}

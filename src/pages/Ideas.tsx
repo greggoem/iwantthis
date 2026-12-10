@@ -16,9 +16,9 @@ const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string
 /* Onglet « Idées » : les mêmes sélections que les pages publiques /idees/ (données /idees/data.json),
    avec le même mur de photos, plus le trouveur d'idées sur mesure (fonction gift-ideas). */
 
-interface Idea { name: string; text: string; url: string; shop: string; image: string | null; popular?: boolean; age?: string | null; price?: number | null }
+interface Idea { name: string; text: string; url: string; shop: string; image: string | null; popular?: boolean; age?: string | null; price?: number | null; rating?: number | null; reviews?: number | null }
 interface Guide { slug: string; kicker: string; title: string; summary: string; intro: string; sections: { title: string; sub: string; items: Idea[] }[] }
-type Product = { title: string; url: string; image: string | null; price: number | null; shop: string }
+type Product = { title: string; url: string; image: string | null; price: number | null; shop: string; rating?: number | null; reviews?: number | null }
 /** product : undefined = produit encore en recherche (affichage en flux), null = pas de produit trouvé */
 interface FinderResult { title: string; why: string; searchUrl: string; source: 'ia' | 'selection'; product?: Product | null; dropped?: boolean }
 
@@ -170,6 +170,7 @@ function Pin({ it, canAdd = true, textCover = false, prefer, id, pending = false
       <div className="pin-body">
         <h3><a href={href} target="_blank" rel="sponsored nofollow noopener">{it.name}</a></h3>
         <p className="pin-shop">{it.age && <span className="chip">{it.age}</span>}<span>{it.shop}</span>{it.price ? <span>· {Math.round(it.price)} €</span> : null}</p>
+        {it.rating ? <p className="pin-rating" title="Note moyenne des acheteurs"><span aria-hidden="true">★</span> {it.rating.toLocaleString('fr-BE', { maximumFractionDigits: 1 })}/5{it.reviews ? <span> · {it.reviews.toLocaleString('fr-BE')} avis</span> : null}</p> : null}
         <p className="pin-text">{it.text}</p>
         <a className="pin-go" href={href} target="_blank" rel="sponsored nofollow noopener">Voir chez {it.shop} <span aria-hidden="true">→</span></a>
       </div>
@@ -375,7 +376,7 @@ function Finder({ open }: { open: boolean }) {
             {results.map((r, i) => r.dropped ? null : (
               <Pin key={r.title + i} id={`idee-${i}`} canAdd={ask.who !== 'other' && r.product !== undefined} pending={r.product === undefined} prefer={ask.who === 'child' ? 'child' : 'me'} textCover
                 it={{ name: r.title, text: r.why, url: r.product?.url ?? r.searchUrl, shop: r.product?.shop ?? 'bol.com',
-                  image: r.product?.image ?? null, price: r.product?.price ?? null }} />
+                  image: r.product?.image ?? null, price: r.product?.price ?? null, rating: r.product?.rating ?? null, reviews: r.product?.reviews ?? null }} />
             ))}
           </Wall>
           <div className="center"><button type="button" className="btn" disabled={busy} onClick={() => run(true)}>{busy ? 'Recherche…' : "D'autres idées"}</button></div>

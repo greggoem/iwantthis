@@ -2,6 +2,8 @@
 // 1. Claude propose des idées adaptées (pour moi / un enfant / un proche, âge, goûts, budget).
 // 2. L'IA choisit le magasin (bol, Amazon, Coolblue, DreamLand, Decathlon…). Chaque idée est reliée à une vraie page produit :
 //    chez bol par son catalogue (photo, prix) ; ailleurs par une recherche web (Serper), photo du même produit prise chez bol.
+//    Seuls les produits très bien notés par les acheteurs (≥ 4,4/5) sont gardés : étoiles Google de la page du magasin,
+//    sinon note du même produit chez bol ; sans note sûre, l'idée est retirée.
 // 3. Sans clé Claude, repli sur nos sélections /idees/ (recherche par mots-clés).
 // Secrets : ANTHROPIC_API_KEY, SERPER_API_KEY (pages produit hors bol), BOL_CATALOG_CLIENT_ID / BOL_CATALOG_CLIENT_SECRET (sinon BOL_CLIENT_ID / BOL_CLIENT_SECRET).
 // Réservée aux utilisateurs connectés ; environ 15 demandes par personne et par jour.
@@ -24,7 +26,11 @@ const USAGE = new Map<string, number[]>()
 type Who = 'me' | 'child' | 'other'
 interface Ask { who: Who; age: number | null; gender: 'h' | 'f' | 'x'; relation: string; likes: string; categories: string[]; budget: string; exclude: string[] }
 interface Idea { title: string; why: string; search: string; shop: string; q: string; budget?: string }
-interface Product { title: string; url: string; image: string | null; price: number | null; shop: string; ean?: string | null }
+interface Product { title: string; url: string; image: string | null; price: number | null; shop: string; rating?: number | null; reviews?: number | null; ean?: string | null }
+
+// Seuls les produits très bien notés par les acheteurs sont proposés (note moyenne sur 5, et nombre d'avis quand il est connu)
+const MIN_RATING = 4.4
+const MIN_REVIEWS = 10
 export interface Result { title: string; why: string; product: Product | null; searchUrl: string; source: 'ia' | 'selection' }
 
 const clean = (v: unknown, n: number) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n)
@@ -83,13 +89,14 @@ function parseIdea(line: string): Idea | null {
 async function* claudeStream(key: string, a: Ask, trending: string[] = []): AsyncGenerator<Idea> {
   const month = new Date().toLocaleDateString('fr-BE', { month: 'long', year: 'numeric' })
   const system = `Tu es le conseiller cadeaux du site belge I Want This (listes d'envies partagées). Nous sommes en ${month}.
-Propose exactement 10 idées de cadeaux concrètes, variées (pas 10 fois la même catégorie) et adaptées à l'âge, aux goûts et au budget.
+Propose exactement 12 idées de cadeaux concrètes, variées (pas 12 fois la même catégorie) et adaptées à l'âge, aux goûts et au budget.
+Ne propose que des produits connus pour être très bien notés par les acheteurs (en moyenne 4,5/5 ou plus, avec beaucoup d'avis) : des valeurs sûres, pas des nouveautés sans avis.
 Pour chaque idée, choisis le magasin en ligne belge où on la trouve le plus naturellement, parmi : ${Object.keys(SHOPS).join(', ')}.
-Varie les magasins : jouets → dreamland, sport → decathlon, high-tech → coolblue ou mediamarkt, livres/BD/musique/jeux → fnac, LEGO → lego, maison → ikea, mode → zalando ; environ 3 idées sur 10 chez amazon et 2 ou 3 chez bol.
+Varie les magasins : jouets → dreamland, sport → decathlon, high-tech → coolblue ou mediamarkt, livres/BD/musique/jeux → fnac, LEGO → lego, maison → ikea, mode → zalando ; environ 3 idées sur 12 chez amazon et 3 chez bol.
 Nomme un produit précis qu'on trouve dans ce magasin (marque et modèle quand c'est utile) ; les marques propres d'un magasin (Decathlon : Quechua, Domyos, Oxelo, Perfly… ; IKEA) restent chez ce magasin.
 Le titre, « q » et « search » désignent exactement le même produit.
 Pour un enfant : jouets et livres adaptés à son âge, rien de dangereux. Pas d'alcool, de tabac, d'arme, de médicament ni de cadeau intime.
-Réponds UNIQUEMENT avec 10 lignes, une idée par ligne, chacune un objet JSON complet sur une seule ligne, sans tableau ni texte autour :
+Réponds UNIQUEMENT avec 12 lignes, une idée par ligne, chacune un objet JSON complet sur une seule ligne, sans tableau ni texte autour :
 {"title":"nom court du cadeau en français","why":"une phrase courte qui explique pourquoi ça plaira, en vouvoyant","shop":"un des magasins de la liste","q":"recherche en français dans ce magasin, 2 à 5 mots, marque et modèle","search":"la même recherche en néerlandais pour bol.com, 2 à 5 mots","budget":"ordre de prix, ex. 25 €"}`
   const res = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
@@ -107,7 +114,7 @@ Réponds UNIQUEMENT avec 10 lignes, une idée par ligne, chacune un objet JSON c
       const line = k >= 0 ? text.slice(0, k) : text
       text = k >= 0 ? text.slice(k + 1) : ''
       const idea = parseIdea(line)
-      if (idea && n < 10) { n++; yield idea }
+      if (idea && n < 12) { n++; yield idea }
     }
   }
   while (true) {
@@ -174,11 +181,11 @@ const pick = (o: any, ...paths: string[]) => {
   return null
 }
 
-async function bolSearch(token: string, q: string, raw = false, maxPrice: number | null = null, strict = false) {
+async function bolSearch(token: string, q: string, raw = false, maxPrice: number | null = null, strict = false, rated = false) {
   const u = new URL('https://api.bol.com/marketing/catalog/v1/products/search')
   u.search = new URLSearchParams({
     'search-term': q, 'country-code': 'BE', 'page-size': '10',
-    'include-image': 'true', 'include-offer': 'true', 'include-rating': 'false',
+    'include-image': 'true', 'include-offer': 'true', 'include-rating': 'true',
   }).toString()
   const res = await fetch(u, { headers: { Accept: 'application/json', 'Accept-Language': 'nl', Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(12000) })
   if (raw) return { status: res.status, body: (await res.text()).slice(0, 4000) }
@@ -197,6 +204,7 @@ async function bolSearch(token: string, q: string, raw = false, maxPrice: number
     if (ACCESSORY.test(title) && !ACCESSORY.test(norm(q))) score -= 3
     const p = Number(pick(r, 'offer.price'))
     if (maxPrice && Number.isFinite(p) && p > maxPrice) continue   // hors budget (+20 % de tolérance) : on passe au suivant
+    if (rated && (bolRating(r) ?? 0) < MIN_RATING) continue          // produit proposé : seulement s'il est très bien noté
     if (!best || score > best.score) best = { r, prod, score }
   }
   // strict (photo d'un produit vendu ailleurs) : la plupart des mots doivent correspondre, sinon pas de photo plutôt qu'une mauvaise
@@ -207,7 +215,14 @@ async function bolSearch(token: string, q: string, raw = false, maxPrice: number
   const image = pick(prod, 'image.url', 'images.0.url', 'image.renditions.0.url', 'imageUrl') as string | null
   const ean = pick(prod, 'ean') as string | null
   const price = Number(pick(r, 'offer.price', 'offer.price.amount', 'bestOffer.price', 'offers.0.price'))
-  return { title: clean(title, 160), url, image, price: Number.isFinite(price) && price > 0 ? price : null, shop: 'bol.com', ean } as Product
+  return { title: clean(title, 160), url, image, price: Number.isFinite(price) && price > 0 ? price : null, shop: 'bol.com', rating: bolRating(r), reviews: null, ean } as Product
+}
+
+/** Note moyenne bol (sur 5) d'un résultat de recherche, ou null si le produit n'a pas d'avis */
+function bolRating(r: unknown): number | null {
+  const v = Number(pick(r, 'rating', 'rating.averageRating', 'rating.average', 'product.rating', 'averageRating'))
+  if (!Number.isFinite(v) || v <= 0) return null
+  return Math.round((v > 5 ? v / 10 : v) * 10) / 10
 }
 
 /** La recherche ne donne qu'une vignette de 250 px : on prend la première photo du produit en ~550 px
@@ -247,19 +262,26 @@ const SHOPS: Record<string, { name: string; site: string; product: RegExp; pages
 
 /** Page produit d'un magasin via une recherche web (Google, par Serper) ; null si aucune vraie page produit.
     D'abord dans la partie « fiches produit » du site (Google y renvoie sinon surtout des catégories), puis dans tout le site. */
-async function shopProduct(key: string, shop: string, q: string): Promise<{ url: string; title: string; price: number | null } | null> {
+async function shopProduct(key: string, shop: string, q: string): Promise<{ url: string; title: string; price: number | null; rating: number | null; reviews: number | null } | null> {
   const s = SHOPS[shop]
   const words = norm(q).split(/[^a-z0-9]+/).filter(w => w.length > 2)
   // le titre de la page reprend au moins une partie de la recherche (pas un autre produit du magasin)
   const close = (t: string) => { const n = norm(t); const k = words.filter(w => n.includes(w)).length; return k >= Math.max(1, Math.ceil(words.length * 0.4)) }
+  // étoiles affichées par Google sous le lien (avis des acheteurs sur la page du magasin)
+  const stars = (o: { rating?: number | string; ratingCount?: number | string }) => {
+    const r = Number(String(o.rating ?? '').replace(',', '.')), c = Number(String(o.ratingCount ?? '').replace(/[^\d]/g, ''))
+    return { rating: Number.isFinite(r) && r > 0 ? r : null, reviews: Number.isFinite(c) && c > 0 ? c : null }
+  }
+  // écarte les pages mal notées ; une page sans étoiles reste possible (la note du même produit chez bol est vérifiée ensuite)
+  const notBad = (o: { rating?: number | string; ratingCount?: number | string }) => { const st = stars(o); return st.rating === null || (st.rating >= MIN_RATING && (st.reviews === null || st.reviews >= MIN_REVIEWS)) }
   for (const site of s.pages ? [s.pages, s.site] : [s.site]) {
     const res = await fetch('https://google.serper.dev/search', {
       method: 'POST', headers: { 'X-API-KEY': key, 'Content-Type': 'application/json' },
       body: JSON.stringify({ q: `${q} site:${site}`, gl: 'be', hl: 'fr', num: 10 }), signal: AbortSignal.timeout(8000),
     })
     if (!res.ok) { console.warn('gift-ideas serper', shop, res.status); return null }
-    const j = await res.json() as { organic?: { link?: string; title?: string; price?: number | string }[] }
-    const hit = (j.organic ?? []).find(o => o.link && s.product.test(o.link.split('?')[0]) && !/\/avis$/.test(o.link) && close(`${o.title ?? ''} ${o.link}`))
+    const j = await res.json() as { organic?: { link?: string; title?: string; price?: number | string; rating?: number | string; ratingCount?: number | string }[] }
+    const hit = (j.organic ?? []).find(o => o.link && s.product.test(o.link.split('?')[0]) && !/\/avis$/.test(o.link) && close(`${o.title ?? ''} ${o.link}`) && notBad(o))
     if (!hit) continue
     let url = hit.link!.split('#')[0]
     // Amazon : adresse courte et propre (le tag partenaire est ajouté au clic, s'il existe)
@@ -267,7 +289,7 @@ async function shopProduct(key: string, shop: string, q: string): Promise<{ url:
     url = asin ? `https://www.amazon.com.be/dp/${asin}` : url.split('?')[0]
     const title = clean(String(hit.title ?? '').replace(/\s*[|:–-]\s*(Amazon|Coolblue|MediaMarkt|Fnac|Dreamland|DreamLand|Decathlon|LEGO|IKEA|Zalando)[^|]*$/i, ''), 160)
     const price = Number(String(hit.price ?? '').replace(',', '.').replace(/[^\d.]/g, ''))
-    return { url, title, price: Number.isFinite(price) && price > 0 ? price : null }
+    return { url, title, price: Number.isFinite(price) && price > 0 ? price : null, ...stars(hit) }
   }
   console.warn('gift-ideas serper sans page produit', shop, q)
   return null
@@ -283,12 +305,16 @@ async function resolve(token: string | null, i: Idea, maxPrice: number | null): 
     const p = await shopProduct(serper, i.shop, i.q).catch(() => null)
     if (p) {
       const photo = token ? await bolSearch(token, i.search, false, null, true).catch(() => null) as Product | null : null
-      const image = photo?.ean ? (await bolBigImage(token!, photo.ean).catch(() => null)) ?? photo.image : photo?.image ?? null
-      return { title: p.title || i.title, url: p.url, image, price: p.price, shop: SHOPS[i.shop].name }
+      // note : étoiles Google de la page du magasin, sinon note du même produit chez bol ; sans note sûre, on n'en veut pas
+      const rating = p.rating ?? photo?.rating ?? null
+      if (rating !== null && rating >= MIN_RATING) {
+        const image = photo?.ean ? (await bolBigImage(token!, photo.ean).catch(() => null)) ?? photo.image : photo?.image ?? null
+        return { title: p.title || i.title, url: p.url, image, price: p.price, shop: SHOPS[i.shop].name, rating, reviews: p.rating !== null ? p.reviews : null }
+      }
     }
   }
   // repli sur bol pour une idée prévue ailleurs : seulement le même produit (correspondance stricte), sinon l'idée est retirée
-  const bol = token ? await bolSearch(token, i.search, false, maxPrice, i.shop !== 'bol').catch(() => null) as Product | null : null
+  const bol = token ? await bolSearch(token, i.search, false, maxPrice, i.shop !== 'bol', true).catch(() => null) as Product | null : null
   if (!bol) return null
   if (bol.ean) bol.image = (await bolBigImage(token!, bol.ean).catch(() => null)) ?? bol.image
   delete bol.ean
@@ -364,7 +390,7 @@ Deno.serve(async (req) => {
       body: JSON.stringify({ q: `${clean(body.q, 80)} site:${SHOPS[body.shop].site}`, gl: 'be', hl: 'fr', num: 10 }),
     })
     const t = await r.json().catch(() => null) as { organic?: { link?: string; title?: string }[]; message?: string } | null
-    return json({ serper: true, status: r.status, message: t?.message ?? null, links: (t?.organic ?? []).map(o => [o.link, o.title]),
+    return json({ serper: true, status: r.status, message: t?.message ?? null, links: (t?.organic ?? []).map(o => [o.link, o.title, (o as { rating?: unknown }).rating ?? null, (o as { ratingCount?: unknown }).ratingCount ?? null]),
       found: await shopProduct(k, body.shop, clean(body.q, 80)) })
   }
 

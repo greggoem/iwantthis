@@ -37,5 +37,5 @@ Deno.test('getItems : jeton puis getItems, réponse décodée, jeton réutilisé
   eq([calls[1].body.marketplace, calls[1].body.partnerTag, calls[1].body.itemIdType, calls[1].body.resources], ['www.amazon.fr', 'iwantthis0e2-21', 'ASIN', RESOURCES])
   await getItems(['B01B134H4Y'], 'amazon.com.be', c, net)
   eq(calls.filter((x) => x.url.includes('token')).length, 1)
-  eq(calls[2].body.partnerTag, 'iwantthis016-21')
+  eq(calls[2].body.partnerTag, 'iwantthis08-21')
 })

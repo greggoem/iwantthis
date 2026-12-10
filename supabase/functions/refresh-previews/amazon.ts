@@ -13,7 +13,7 @@ export type Net = { post: (url: string, body: unknown, headers: Record<string, s
 
 /** Boutiques couvertes et ID de suivi (publics : ils apparaissent déjà dans chaque lien partenaire) */
 export const AMAZON_STORES: Record<string, { marketplace: string; tag: string }> = {
-  'amazon.com.be': { marketplace: 'www.amazon.com.be', tag: 'iwantthis016-21' },
+  'amazon.com.be': { marketplace: 'www.amazon.com.be', tag: 'iwantthis08-21' },
   'amazon.fr': { marketplace: 'www.amazon.fr', tag: 'iwantthis0e2-21' },
   'amazon.nl': { marketplace: 'www.amazon.nl', tag: 'iwantthis05-21' },
 }

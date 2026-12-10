@@ -6,8 +6,8 @@
   "seo_title": "Cadeaux de Noël 2026 pour enfants de 6 à 8 ans : jeux, livres, créativité",
   "description": "Idées de cadeaux de Noël pour enfants de 6 à 8 ans : jeux de société, livres et BD, loisirs créatifs, jouets pour bouger. Sélection tirée de vraies listes d'envies, disponible en Belgique.",
   "summary": "Jeux de société, premières BD, slime et voitures télécommandées.",
-  "updated": "2026-12-09",
-  "updated_label": "9 décembre 2026",
+  "updated": "2026-12-10",
+  "updated_label": "10 décembre 2026",
   "intro": [
     "À 6 ans, on lit ses premiers mots, on veut gagner aux jeux de société et on a des avis très tranchés sur ce qu'on veut pour Noël. Les listes d'envies de cet âge mélangent souvent un jouet vu à l'école, un livre et une activité à faire à plusieurs.",
     "Cette page rassemble des envies notées par des parents dans la liste de leur enfant sur I Want This, complétées par des valeurs sûres. Nous indiquons l'âge conseillé ; le prix exact s'affiche sur la page du magasin."
@@ -28,6 +28,11 @@
           "url": "https://www.dreamland.be/fr/produits/exploding-kittens-the-board-game-fr/02258782",
           "age": "7 ans et +",
           "text": "La version plateau du jeu de cartes aux chatons explosifs, ajoutée dans une liste sur le site. Des règles simples, beaucoup de rires, et des parties qui ne traînent pas."
+        },
+        {
+          "name": "Halli Galli (Gigamic)",
+          "url": "https://www.foxetcompagnie.com/fr/halli-galli-nf-99078593",
+          "text": "Chacun retourne une carte à son tour, et dès que cinq fruits identiques sont sur la table, il faut taper la sonnette le premier. Un jeu de rapidité, noté dans une liste d'enfant cette semaine, qui fait réviser le calcul mental sans en avoir l'air."
         },
         {
           "name": "1000 Bornes",
@@ -106,6 +111,12 @@
           "url": "https://www.dreamland.be/fr/produits/entraineur-de-tennis-jokari-luxe-en-bois/00816564",
           "age": "6 ans et +",
           "text": "La balle reliée à son socle par un élastique : on joue seul ou à deux, sans courir après la balle. Un jouet d'extérieur simple qui ne prend pas de place."
+        },
+        {
+          "name": "Kidywolf — talkie-walkie Kidytalk",
+          "url": "https://kidywolf.com/products/kidytalk-cyan-nude",
+          "age": "5 ans et +",
+          "text": "Des talkies-walkies robustes pensés pour les enfants, avec 16 canaux et une portée annoncée jusqu'à 6 km. De quoi jouer aux explorateurs au jardin ou garder le contact pendant une balade."
         }
       ]
     }

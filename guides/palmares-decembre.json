@@ -4,10 +4,10 @@
   "kicker": "Palmarès · décembre 2026",
   "title": "Le palmarès des envies de décembre",
   "seo_title": "Idées cadeaux de Noël 2026 : les envies les plus ajoutées sur I Want This",
-  "description": "Les cadeaux que les membres d'I Want This ont ajoutés à plusieurs listes d'envies en décembre 2026 : maison, mode, jeux, musique. Une sélection tirée de vraies listes, disponible en Belgique.",
+  "description": "Les cadeaux que les membres d'I Want This ont ajoutés à plusieurs listes d'envies en décembre 2026 : maison, mode, bijoux, jeux, musique, expériences. Une sélection tirée de vraies listes, disponible en Belgique.",
   "summary": "Les envies qui reviennent dans plusieurs listes ce mois-ci.",
-  "updated": "2026-12-09",
-  "updated_label": "9 décembre 2026",
+  "updated": "2026-12-10",
+  "updated_label": "10 décembre 2026",
   "intro": [
     "Ce palmarès ne sort pas d'un catalogue : il rassemble des cadeaux que plusieurs membres d'I Want This ont ajoutés, chacun de son côté, à leur liste d'envies pour Noël. Quand une même envie apparaît dans plusieurs listes, c'est souvent le signe d'un cadeau qui fait vraiment plaisir.",
     "Nous ne montrons jamais qui a ajouté quoi. Les produits sont regroupés par thème, avec quelques mots sur ce qui les rend intéressants. Chaque idée peut être gardée en un clic dans votre propre liste."
@@ -46,6 +46,12 @@
           "url": "https://www.amazon.com.be/dp/B0C6T29QR5",
           "popular": true,
           "text": "Deux vide-poches en cuir pour poser clés, montre, bijoux ou petite monnaie. Un cadeau sobre qui met de l'ordre sur un bureau ou une table de nuit."
+        },
+        {
+          "name": "Oreiller TEMPUR Symphony SmartCool",
+          "url": "https://be.tempur.com/fr/oreiller-symphony-TBE120222M.html",
+          "popular": true,
+          "text": "Un oreiller double face, plus ferme d'un côté que de l'autre, avec une housse fraîche au toucher et lavable en machine. Pensé pour ceux qui dorment sur le dos ou sur le côté : le genre de cadeau qu'on hésite à s'offrir soi-même, et qui se partage bien à plusieurs."
         }
       ]
     },
@@ -76,6 +82,24 @@
           "url": "https://www.eric-bompard.com/fr-be/products/pull-a-capuche-charles-mo1082-002",
           "popular": true,
           "text": "Le grand cadeau de la sélection : un sweat zippé, mais en cachemire. Il se prête bien à un cadeau commun, en se partageant la somme."
+        },
+        {
+          "name": "Pantalon wide leg de Stradivarius",
+          "url": "https://www.stradivarius.com/be/fr/pantalon-wide-leg-l08272198",
+          "popular": true,
+          "text": "Un pantalon fluide à jambes larges, qui se porte aussi bien avec des baskets qu'avec des talons. Ajouté par plusieurs membres début décembre : notez la taille et la couleur dans la liste, c'est tout l'intérêt."
+        },
+        {
+          "name": "Blouson à doublure polaire Uniqlo",
+          "url": "https://www.uniqlo.com/be/fr/products/E487517-000/00",
+          "popular": true,
+          "text": "Un blouson unisexe doublé de polaire, pour les jours froids où l'on ne veut pas sortir le gros manteau. Il existe en plusieurs coloris : la liste dit lequel, et dans quelle taille."
+        },
+        {
+          "name": "Petite sculpture d'oreille ITO, Ōkan Studio",
+          "url": "https://www.okan-studio.com/en-eu/products/petite-sculpture-doreille-ito",
+          "popular": true,
+          "text": "Un bijou qui se glisse sur le lobe sans qu'il faille avoir les oreilles percées, en laiton doré ou en argent, fabriqué à la main dans l'atelier de la marque. Il se vend à l'unité et se porte seul ou par deux."
         }
       ]
     },
@@ -100,6 +124,18 @@
           "url": "https://www.amazon.com.be/dp/B0G43FF84L",
           "popular": true,
           "text": "Un petit projecteur pour regarder un film sur un mur de chambre ou de salon. L'idée du cinéma à la maison revient dans plusieurs listes."
+        }
+      ]
+    },
+    {
+      "title": "Offrir une expérience",
+      "sub": "Un souvenir plutôt qu'un objet : l'idée revient aussi dans les listes.",
+      "items": [
+        {
+          "name": "Bon cadeau saut en parachute en tandem, Skydive Spa",
+          "url": "https://skydivespa.be/boutique/",
+          "popular": true,
+          "text": "Une expérience plutôt qu'un objet : un saut en tandem à offrir en bon cadeau, en Belgique. La boutique propose aussi des formules combinées avec une autre activité et des bons d'un montant libre, pratiques pour un cadeau commun."
         }
       ]
     }

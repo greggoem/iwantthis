@@ -6,8 +6,8 @@
   "seo_title": "Idées cadeaux de Noël pour elle : mode douce, beauté, maison",
   "description": "Idées de cadeaux pour une femme, tirées des listes d'envies I Want This : cachemire, linge de bain, beauté, bougies, livres. Disponibles en Belgique.",
   "summary": "Cachemire, salle de bain, beauté et bougies : les envies qui reviennent.",
-  "updated": "2026-12-09",
-  "updated_label": "9 décembre 2026",
+  "updated": "2026-12-10",
+  "updated_label": "10 décembre 2026",
   "intro": [
     "Les listes d'envies des femmes sur I Want This ont un point commun : beaucoup de matières douces et d'objets pour prendre soin de soi. Cachemire, serviettes épaisses, bougies parfumées et petits appareils de beauté y reviennent souvent.",
     "Cette sélection reprend ces envies, dont plusieurs ont été ajoutées par des membres différents. Pour les vêtements, la liste de la personne indique en général la taille et la couleur : c'est le moment de la consulter."
@@ -45,6 +45,24 @@
           "url": "https://www.sezane.com/eu-en/product/marceau-loafers/mocha",
           "popular": true,
           "text": "Des mocassins brun foncé, ajoutés par plusieurs membres. La pointure est indispensable : vérifiez-la dans la liste."
+        }
+      ]
+    },
+    {
+      "title": "À porter",
+      "sub": "Les pièces qu'on choisit selon sa taille ou son style : la liste évite de se tromper.",
+      "items": [
+        {
+          "name": "Pantalon wide leg de Stradivarius",
+          "url": "https://www.stradivarius.com/be/fr/pantalon-wide-leg-l08272198",
+          "popular": true,
+          "text": "Un pantalon fluide à jambes larges, qui se porte aussi bien avec des baskets qu'avec des talons. Ajouté par plusieurs membres début décembre : notez la taille et la couleur dans la liste, c'est tout l'intérêt."
+        },
+        {
+          "name": "Petite sculpture d'oreille ITO, Ōkan Studio",
+          "url": "https://www.okan-studio.com/en-eu/products/petite-sculpture-doreille-ito",
+          "popular": true,
+          "text": "Un bijou qui se glisse sur le lobe sans qu'il faille avoir les oreilles percées, en laiton doré ou en argent, fabriqué à la main dans l'atelier de la marque. Il se vend à l'unité et se porte seul ou par deux."
         }
       ]
     },

@@ -210,3 +210,8 @@ html[data-theme="nuit"] .ideas .ph-loading { background-image: linear-gradient(1
 .ideas .pin.is-pending { animation: ideas-in .25s ease-out; }
 @keyframes ideas-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .ideas .ph-loading, .ideas .pin.is-pending { animation: none; } }
+
+/* note moyenne des acheteurs (idées sur mesure) */
+.ideas .pin-rating { margin: -.1rem 0 .35rem; font-size: .8rem; font-weight: 650; color: var(--ink-2); }
+.ideas .pin-rating > span[aria-hidden] { color: #e8a317; }
+.ideas .pin-rating span:not([aria-hidden]) { font-weight: 400; color: var(--muted); }

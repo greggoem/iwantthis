@@ -1330,3 +1330,7 @@ button.ev-add:hover { color: var(--ink); border-color: var(--ink-3, #999); }
 .fab { position: fixed; right: max(1.25rem, env(safe-area-inset-right)); bottom: calc(1.5rem + env(safe-area-inset-bottom)); z-index: 35; width: 56px; height: 56px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--ink); color: #fff; box-shadow: 0 8px 22px rgba(0, 0, 0, .25); cursor: pointer; animation: fade .15s ease; }
 .fab:active { transform: scale(.94); }
 @media (max-width: 760px) { .fab { bottom: calc(4.6rem + env(safe-area-inset-bottom)); right: 1rem; } }
+html[data-theme="nuit"] .fab { background: var(--accent); }
+html[data-theme="menthe"] .fab { background: #0f4d36; }
+html[data-theme="fete"] .fab { background: var(--f-pink); border: 2px solid var(--ink); }
+html[data-theme="doodle"] .fab { background: #ffe9a8; color: #1a1a1a; border: 2px solid var(--ink); }

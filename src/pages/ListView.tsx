@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, Navigate, useParams } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { PersonDot } from '../components/ListPills'
 import { formatAge, kidShownIn } from '../lib/kids'
 import { useAuth } from '../lib/auth'
@@ -23,6 +23,10 @@ interface CommonEvent { id: string; name: string; event_date: string }
 
 export default function ListView() {
   const { id } = useParams()
+  const nav = useNavigate()
+  const loc = useLocation()
+  const cameIn = loc.key !== 'default' // arrivé depuis une autre page du site
+  const goBack = () => (cameIn ? nav(-1) : nav('/listes'))
   const { session } = useAuth()
   const confirm = useConfirm()
   const me = session!.user.id
@@ -285,6 +289,7 @@ export default function ListView() {
 
   return (
     <div>
+      <button type="button" className="back-btn" onClick={goBack}><span aria-hidden="true">←</span> {cameIn ? 'Retour' : 'Mes proches'}</button>
       <div className="row gap" style={{ alignItems: 'center', marginBottom: '.4rem' }}>
         {keeper && <PersonDot name={owner} color={list.child_color ?? 'corail'} size={48} />}
         <div className="title-block">

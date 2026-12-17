@@ -57,6 +57,8 @@ SHOP_NAMES = {
     "zara.com": "Zara", "uniqlo.com": "Uniqlo", "bonsoirs.com": "Bonsoirs", "sezane.com": "Sézane",
     "kujten.com": "Kujten", "intimissimi.com": "Intimissimi", "eric-bompard.com": "Eric Bompard",
     "majoliebougie.com": "Ma Jolie Bougie",
+    "zarahome.com": "Zara Home", "izipizi.com": "Izipizi", "mya-bay.com": "Mya-Bay",
+    "domainedesthermes.be": "Domaine des Thermes", "dille-kamille.be": "Dille & Kamille",
 }
 PLACEHOLDER_COLORS = ["#ffe4dc", "#e3f0ff", "#e8f6e9", "#fff3cf", "#efe6ff", "#ffe6f0"]
 

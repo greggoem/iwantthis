@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { PersonDot } from '../components/ListPills'
 import { formatAge, kidShownIn } from '../lib/kids'
@@ -27,6 +27,16 @@ export default function ListView() {
   const loc = useLocation()
   const cameIn = loc.key !== 'default' // arrivé depuis une autre page du site
   const goBack = () => (cameIn ? nav(-1) : nav('/listes'))
+  // « < » flottant quand le bouton Retour du haut n'est plus visible
+  const backRef = useRef<HTMLButtonElement>(null)
+  const [showBack, setShowBack] = useState(false)
+  useEffect(() => {
+    const el = backRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(([e]) => setShowBack(!e.isIntersecting))
+    io.observe(el)
+    return () => io.disconnect()
+  })
   const { session } = useAuth()
   const confirm = useConfirm()
   const me = session!.user.id
@@ -289,7 +299,8 @@ export default function ListView() {
 
   return (
     <div>
-      <button type="button" className="back-btn" onClick={goBack}><span aria-hidden="true">←</span> {cameIn ? 'Retour' : 'Mes proches'}</button>
+      {showBack && <button type="button" className="fab fab-back" onClick={goBack} aria-label={cameIn ? 'Retour' : 'Mes proches'} title={cameIn ? 'Retour' : 'Mes proches'}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg></button>}
+      <button type="button" className="back-btn" ref={backRef} onClick={goBack}><span aria-hidden="true">←</span> {cameIn ? 'Retour' : 'Mes proches'}</button>
       <div className="row gap" style={{ alignItems: 'center', marginBottom: '.4rem' }}>
         {keeper && <PersonDot name={owner} color={list.child_color ?? 'corail'} size={48} />}
         <div className="title-block">

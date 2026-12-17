@@ -6,8 +6,8 @@
   "seo_title": "Idées cadeaux de Noël 2026 : les envies les plus ajoutées sur I Want This",
   "description": "Les cadeaux que les membres d'I Want This ont ajoutés à plusieurs listes d'envies en décembre 2026 : maison, mode, bijoux, jeux, musique, expériences. Une sélection tirée de vraies listes, disponible en Belgique.",
   "summary": "Les envies qui reviennent dans plusieurs listes ce mois-ci.",
-  "updated": "2026-12-10",
-  "updated_label": "10 décembre 2026",
+  "updated": "2026-12-17",
+  "updated_label": "17 décembre 2026",
   "intro": [
     "Ce palmarès ne sort pas d'un catalogue : il rassemble des cadeaux que plusieurs membres d'I Want This ont ajoutés, chacun de son côté, à leur liste d'envies pour Noël. Quand une même envie apparaît dans plusieurs listes, c'est souvent le signe d'un cadeau qui fait vraiment plaisir.",
     "Nous ne montrons jamais qui a ajouté quoi. Les produits sont regroupés par thème, avec quelques mots sur ce qui les rend intéressants. Chaque idée peut être gardée en un clic dans votre propre liste."
@@ -52,6 +52,18 @@
           "url": "https://be.tempur.com/fr/oreiller-symphony-TBE120222M.html",
           "popular": true,
           "text": "Un oreiller double face, plus ferme d'un côté que de l'autre, avec une housse fraîche au toucher et lavable en machine. Pensé pour ceux qui dorment sur le dos ou sur le côté : le genre de cadeau qu'on hésite à s'offrir soi-même, et qui se partage bien à plusieurs."
+        },
+        {
+          "name": "Table cube en acier inoxydable de Zara Home",
+          "url": "https://www.zarahome.com/be/fr/table-cube-en-acier-inoxydable-l46333072",
+          "popular": true,
+          "text": "Un cube en acier brossé de 45 cm de haut, aux lignes droites, qui sert de table d'appoint ou de tabouret. Le genre de pièce qu'on repère pour soi et qu'on se fait offrir à plusieurs."
+        },
+        {
+          "name": "Design of the 20th Century, Charlotte et Peter Fiell (Taschen)",
+          "url": "https://www.amazon.com.be/dp/3836541068",
+          "popular": true,
+          "text": "Un livre illustré sur le design du XXe siècle, ses mouvements et ses grands noms. Il se feuillette autant qu'il se pose sur une table basse. L'édition ajoutée par les membres est en anglais."
         }
       ]
     },
@@ -100,6 +112,18 @@
           "url": "https://www.okan-studio.com/en-eu/products/petite-sculpture-doreille-ito",
           "popular": true,
           "text": "Un bijou qui se glisse sur le lobe sans qu'il faille avoir les oreilles percées, en laiton doré ou en argent, fabriqué à la main dans l'atelier de la marque. Il se vend à l'unité et se porte seul ou par deux."
+        },
+        {
+          "name": "Lunettes de soleil Izipizi Speed, Night Blue",
+          "url": "https://www.izipizi.com/fr-be/products/active-speed-night-blue",
+          "popular": true,
+          "text": "Une monture légère et unisexe pour le sport, bleu nuit, avec des verres miroités. Elle existe avec des verres de catégorie 3 ou de catégorie 1, pour les temps plus couverts : regardez dans la liste lesquels sont demandés."
+        },
+        {
+          "name": "Bague Victoria de Mya-Bay",
+          "url": "https://www.mya-bay.com/products/bague-victoria-ba-283-g",
+          "popular": true,
+          "text": "Une bague en laiton recyclé doré à l'or 24 carats, dessinée en Belgique, à porter seule ou avec d'autres. Elle est ajustable : pas besoin de connaître le tour de doigt pour l'offrir."
         }
       ]
     },
@@ -136,6 +160,12 @@
           "url": "https://skydivespa.be/boutique/",
           "popular": true,
           "text": "Une expérience plutôt qu'un objet : un saut en tandem à offrir en bon cadeau, en Belgique. La boutique propose aussi des formules combinées avec une autre activité et des bons d'un montant libre, pratiques pour un cadeau commun."
+        },
+        {
+          "name": "Soins et massages au Domaine des Thermes",
+          "url": "https://www.domainedesthermes.be/soins-et-massages/",
+          "popular": true,
+          "text": "Un centre de bien-être installé dans une ancienne ferme à Awans, près de Liège, avec piscine, saunas et hammams. La carte va du massage des pieds au soin du visage, et le domaine propose des bons cadeaux."
         }
       ]
     }

@@ -1325,3 +1325,8 @@ button.ev-add:hover { color: var(--ink); border-color: var(--ink-3, #999); }
 .g-head.is-claimed .g-main > strong { text-decoration: line-through; text-decoration-thickness: 1.5px; text-decoration-color: rgba(21, 128, 61, .55); opacity: .75; }
 .g-head.is-claimed .g-groupthumb img { filter: saturate(.55) brightness(.97); }
 .g-groupthumb { position: relative; }
+
+/* Bouton « + » flottant (Ma liste d'envies) */
+.fab { position: fixed; right: max(1.25rem, env(safe-area-inset-right)); bottom: calc(1.5rem + env(safe-area-inset-bottom)); z-index: 35; width: 56px; height: 56px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--ink); color: #fff; box-shadow: 0 8px 22px rgba(0, 0, 0, .25); cursor: pointer; animation: fade .15s ease; }
+.fab:active { transform: scale(.94); }
+@media (max-width: 760px) { .fab { bottom: calc(4.6rem + env(safe-area-inset-bottom)); right: 1rem; } }

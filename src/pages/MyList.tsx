@@ -455,6 +455,16 @@ export default function MyList() {
   const [items, setItems] = useState<Item[]>([])
   const [claims, setClaims] = useState<Record<string, Claim>>({})
   const [modal, setModal] = useState<ModalState>(null)
+  // Bouton « + » flottant quand le bouton Ajouter du haut n'est plus visible
+  const actionsRef = useRef<HTMLDivElement>(null)
+  const [showFab, setShowFab] = useState(false)
+  useEffect(() => {
+    const el = actionsRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(([e]) => setShowFab(!e.isIntersecting))
+    io.observe(el)
+    return () => io.disconnect()
+  })
   const [err, setErr] = useState('')
   const [msg, setMsg] = useState('')
   const [busyId, setBusyId] = useState<string | null>(null)
@@ -762,7 +772,7 @@ export default function MyList() {
           <h1 className="title-input" style={{ margin: 0, paddingLeft: 0, paddingRight: 0 }}>{kidList ? `La liste d'envies de ${list!.child_name}` : 'Ma liste d\'envies'}</h1>
           {kidList && <p className="muted title-sub">{list!.managed_kind === 'proche' ? 'Liste sans compte' : 'Liste d\'enfant'} · {managedBy(info, profile?.id)}{list!.child_age ? ` · ${formatAge(list!.child_age)}` : ''}<br />Achats cachés ici · <Link to={`/listes/${list!.id}`}>voir les achats</Link></p>}
         </div>
-        <div className="page-actions">
+        <div className="page-actions" ref={actionsRef}>
           <button className="btn" onClick={() => setModal({ kind: 'share' })}><Icon name="share" size={17} /> <span>Partager</span></button>
           <button className="btn btn-primary" onClick={() => setModal({ kind: 'add' })}><Icon name="plus" size={18} /> <span>Ajouter</span></button>
           <ActionMenu label="Plus d'options pour la liste" actions={[
@@ -777,6 +787,9 @@ export default function MyList() {
         </div>
       </div>
 
+      {showFab && !modal && items.length > 0 && (
+        <button className="fab" onClick={() => setModal({ kind: 'add' })} aria-label="Ajouter une envie" title="Ajouter une envie"><Icon name="plus" size={26} /></button>
+      )}
       <Notice>{err}</Notice><Notice kind="ok">{msg}</Notice>
       <OffersCard offers={offers} onDone={(m, id) => { setMsg(m); setParams(id ? { liste: id } : {}); load() }} />
 

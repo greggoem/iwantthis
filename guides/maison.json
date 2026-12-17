@@ -98,7 +98,8 @@
         {
           "name": "Google Home Speaker, crème",
           "url": "https://www.coolblue.be/fr/produit/980572/google-home-speaker-creme.html",
-          "text": "Une enceinte connectée pour la musique, la radio et les questions du quotidien. Notée dans une liste du site."
+          "popular": true,
+          "text": "Une enceinte connectée pour la musique, la radio et les questions du quotidien. Notée dans plusieurs listes du site."
         },
         {
           "name": "Plateau à puzzle avec tiroirs, 1000 à 1500 pièces",

@@ -1339,3 +1339,8 @@ html[data-theme="doodle"] .fab { background: #ffe9a8; color: #1a1a1a; border: 2p
 /* « < » flottant (liste d'un proche) : en bas à gauche, couleurs neutres lisibles dans tous les thèmes */
 html .fab.fab-back { right: auto; left: max(1.25rem, env(safe-area-inset-left)); width: 48px; height: 48px; background: var(--surface, #fff); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(0, 0, 0, .18); }
 @media (max-width: 760px) { html .fab.fab-back { left: 1rem; } }
+/* Sur grand écran, les boutons flottants se collent au bord de la liste plutôt qu'au bord de la fenêtre */
+@media (min-width: 761px) {
+  .fab { right: max(1.25rem, calc((100vw - 1040px) / 2 - 56px)); }
+  html .fab.fab-back { left: max(1.25rem, calc((100vw - 1040px) / 2 - 48px)); }
+}

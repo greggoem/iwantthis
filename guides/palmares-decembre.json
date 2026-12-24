@@ -6,8 +6,8 @@
   "seo_title": "Idées cadeaux de Noël 2026 : les envies les plus ajoutées sur I Want This",
   "description": "Les cadeaux que les membres d'I Want This ont ajoutés à plusieurs listes d'envies en décembre 2026 : maison, mode, bijoux, jeux, musique, expériences. Une sélection tirée de vraies listes, disponible en Belgique.",
   "summary": "Les envies qui reviennent dans plusieurs listes ce mois-ci.",
-  "updated": "2026-12-17",
-  "updated_label": "17 décembre 2026",
+  "updated": "2026-12-24",
+  "updated_label": "24 décembre 2026",
   "intro": [
     "Ce palmarès ne sort pas d'un catalogue : il rassemble des cadeaux que plusieurs membres d'I Want This ont ajoutés, chacun de son côté, à leur liste d'envies pour Noël. Quand une même envie apparaît dans plusieurs listes, c'est souvent le signe d'un cadeau qui fait vraiment plaisir.",
     "Nous ne montrons jamais qui a ajouté quoi. Les produits sont regroupés par thème, avec quelques mots sur ce qui les rend intéressants. Chaque idée peut être gardée en un clic dans votre propre liste."
@@ -64,6 +64,18 @@
           "url": "https://www.amazon.com.be/dp/3836541068",
           "popular": true,
           "text": "Un livre illustré sur le design du XXe siècle, ses mouvements et ses grands noms. Il se feuillette autant qu'il se pose sur une table basse. L'édition ajoutée par les membres est en anglais."
+        },
+        {
+          "name": "Console en acier inoxydable de Zara Home",
+          "url": "https://www.zarahome.com/be/fr/console-acier-inoxydable-l48330077",
+          "popular": true,
+          "text": "Un meuble bas en acier inoxydable de 160 cm de long, avec plusieurs compartiments ouverts, dans la même matière que la table cube ci-dessus. Un grand cadeau, à faire à plusieurs."
+        },
+        {
+          "name": "Miroir de maquillage lumineux OMNIEXA Camille",
+          "url": "https://www.mediamarkt.be/fr/product/_omniexa-camille-inclu-usb-58x46cm-miroir-de-maquillage-blanc-173117207.html",
+          "popular": true,
+          "text": "Un grand miroir rectangulaire bordé de LED, avec trois teintes de lumière, un variateur et un petit miroir grossissant aimanté. Il se pose sur une coiffeuse ou se fixe au mur, et ses prises USB rechargent le téléphone."
         }
       ]
     },
@@ -124,6 +136,18 @@
           "url": "https://www.mya-bay.com/products/bague-victoria-ba-283-g",
           "popular": true,
           "text": "Une bague en laiton recyclé doré à l'or 24 carats, dessinée en Belgique, à porter seule ou avec d'autres. Elle est ajustable : pas besoin de connaître le tour de doigt pour l'offrir."
+        },
+        {
+          "name": "Pyjama chemise et short en mousseline de coton H&M",
+          "url": "https://www2.hm.com/fr_be/productpage.1224147043.html",
+          "popular": true,
+          "text": "Une chemise à manches longues et un short à taille élastique, en mousseline de coton douce et légère. Il existe en plusieurs coloris : la liste dit lequel, et dans quelle taille."
+        },
+        {
+          "name": "Gilet de protection dorsale DBCK 500 de Decathlon, pour femme",
+          "url": "https://www.decathlon.be/fr/p/gilet-de-protection-dorsale-de-ski-snowboard-et-vtt-femme-dbck-500-noir-marine/327580/c43c382m8903323",
+          "popular": true,
+          "text": "Une dorsale souple et légère pour le ski, le snowboard ou le VTT, qui se porte sous la veste et protège le dos en cas de chute. Le cadeau utile avant les vacances au ski : vérifiez la taille dans la liste."
         }
       ]
     },
@@ -148,6 +172,12 @@
           "url": "https://www.amazon.com.be/dp/B0G43FF84L",
           "popular": true,
           "text": "Un petit projecteur pour regarder un film sur un mur de chambre ou de salon. L'idée du cinéma à la maison revient dans plusieurs listes."
+        },
+        {
+          "name": "Microduck, le petit robot de Pollen Robotics",
+          "url": "https://pollen-robotics.com/microduck/",
+          "popular": true,
+          "text": "Un robot bipède de 25 cm, avec caméra et bec qui attrape les objets, prêt à jouer dès la sortie de la boîte. Son logiciel est ouvert : on peut lui apprendre de nouveaux tours en simulation, puis les partager. En précommande sur le site de la marque, en anglais."
         }
       ]
     },

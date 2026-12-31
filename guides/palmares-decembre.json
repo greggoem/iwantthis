@@ -6,8 +6,8 @@
   "seo_title": "Idées cadeaux de Noël 2026 : les envies les plus ajoutées sur I Want This",
   "description": "Les cadeaux que les membres d'I Want This ont ajoutés à plusieurs listes d'envies en décembre 2026 : maison, mode, bijoux, jeux, musique, expériences. Une sélection tirée de vraies listes, disponible en Belgique.",
   "summary": "Les envies qui reviennent dans plusieurs listes ce mois-ci.",
-  "updated": "2026-12-24",
-  "updated_label": "24 décembre 2026",
+  "updated": "2026-12-31",
+  "updated_label": "31 décembre 2026",
   "intro": [
     "Ce palmarès ne sort pas d'un catalogue : il rassemble des cadeaux que plusieurs membres d'I Want This ont ajoutés, chacun de son côté, à leur liste d'envies pour Noël. Quand une même envie apparaît dans plusieurs listes, c'est souvent le signe d'un cadeau qui fait vraiment plaisir.",
     "Nous ne montrons jamais qui a ajouté quoi. Les produits sont regroupés par thème, avec quelques mots sur ce qui les rend intéressants. Chaque idée peut être gardée en un clic dans votre propre liste."
@@ -148,6 +148,18 @@
           "url": "https://www.decathlon.be/fr/p/gilet-de-protection-dorsale-de-ski-snowboard-et-vtt-femme-dbck-500-noir-marine/327580/c43c382m8903323",
           "popular": true,
           "text": "Une dorsale souple et légère pour le ski, le snowboard ou le VTT, qui se porte sous la veste et protège le dos en cas de chute. Le cadeau utile avant les vacances au ski : vérifiez la taille dans la liste."
+        },
+        {
+          "name": "Boucle d'oreille chaîne 2 trous « Feuilles » de Ma Boucle d'Oreille",
+          "url": "https://ma-boucle-doreille.com/products/boucle-doreille-chaine-2-trous-feuilles-dorees-argent",
+          "popular": true,
+          "text": "Une boucle en argent pensée pour deux trous de la même oreille : deux attaches fines reliées par une double chaîne, ornée de petites feuilles dorées. Elle se vend à l'unité ou par paire, un détail à préciser dans la liste."
+        },
+        {
+          "name": "Veste en velours côtelé à col montant de Coofandy",
+          "url": "https://coofandy.com/fr/products/vintage-inspired-corduroy-stand-collar-jacket",
+          "popular": true,
+          "text": "Une veste d'homme en velours côtelé au col montant, fermée par des boutons, avec deux poches à rabat et une doublure sur toute la hauteur. Elle existe en plusieurs couleurs : la taille et la teinte sont à noter dans la liste."
         }
       ]
     },
